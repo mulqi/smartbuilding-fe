@@ -1,0 +1,98 @@
+@import "tailwindcss";
+
+:root,
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg-primary: #121417;
+  --bg-surface: #181b20;
+  --bg-elevated: #20242b;
+  --border-subtle: #282d35;
+  --border-active: #3a414c;
+  --text-primary: #e6e8ec;
+  --text-secondary: #9aa1ac;
+  --text-muted: #6c737f;
+  --accent-primary: #d8dce3;
+  --text-on-accent: #121417;
+  --signal-emerald: #10b981;
+  --signal-amber: #f59e0b;
+  --signal-crimson: #ef4444;
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+  --bg-primary: #f3f4f6;
+  --bg-surface: #fafbfd;
+  --bg-elevated: #eaecef;
+  --border-subtle: #dce0e6;
+  --border-active: #c4cad3;
+  --text-primary: #1f242d;
+  --text-secondary: #5a6270;
+  --text-muted: #858e9c;
+  --accent-primary: #272d37;
+  --text-on-accent: #f3f4f6;
+  --signal-emerald: #10b981;
+  --signal-amber: #f59e0b;
+  --signal-crimson: #ef4444;
+}
+
+@theme inline {
+  --color-background: var(--bg-primary);
+  --color-foreground: var(--text-primary);
+  --color-bg-primary: var(--bg-primary);
+  --color-bg-surface: var(--bg-surface);
+  --color-bg-elevated: var(--bg-elevated);
+  --color-border-subtle: var(--border-subtle);
+  --color-border-active: var(--border-active);
+  --color-text-primary: var(--text-primary);
+  --color-text-secondary: var(--text-secondary);
+  --color-text-muted: var(--text-muted);
+  --color-accent-primary: var(--accent-primary);
+  --color-text-on-accent: var(--text-on-accent);
+  --color-signal-emerald: var(--signal-emerald);
+  --color-signal-amber: var(--signal-amber);
+  --color-signal-crimson: var(--signal-crimson);
+  --font-sans: var(--font-plus-jakarta);
+  --font-mono: var(--font-jetbrains-mono);
+}
+
+@layer base {
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+    transition-property: background-color, border-color, color;
+    transition-duration: 150ms;
+    transition-timing-function: ease-out;
+  }
+}
+
+body {
+  background: var(--bg-primary);
+  color: var(--text-primary);
+  font-family: var(--font-plus-jakarta), sans-serif;
+  font-feature-settings: "tnum";
+}
+
+button,
+select,
+input {
+  font: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+button:disabled {
+  cursor: not-allowed;
+}
+
+::selection {
+  color: var(--bg-primary);
+  background: var(--accent-primary);
+}
+
+.font-telemetry {
+  font-family: var(--font-jetbrains-mono), monospace;
+  font-variant-numeric: tabular-nums;
+}
