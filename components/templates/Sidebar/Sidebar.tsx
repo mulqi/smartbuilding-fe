@@ -25,19 +25,20 @@ import type { TranslationDictionary } from "@/lib";
 import type { SidebarProps } from "./Sidebar.interface";
 
 const activeItems: {
+	id: "overview" | "lighting" | "nodes";
 	label: keyof TranslationDictionary["sidebar"];
 	href: string;
 	icon: LucideIcon;
 }[] = [
-	{ label: "overview", href: "/", icon: Grid2X2 },
-	{ label: "lightingPower", href: "/lighting", icon: Lightbulb },
-	{ label: "deviceNodes", href: "/nodes", icon: Cpu },
+	{ id: "overview", label: "overview", href: "/", icon: Grid2X2 },
+	{ id: "lighting", label: "lightingPower", href: "/lighting", icon: Lightbulb },
+	{ id: "nodes", label: "deviceNodes", href: "/nodes", icon: Cpu },
 ];
 
-const futureItems: { category: SystemCategory; icon: LucideIcon }[] = [
-	{ category: "hvac", icon: Fan },
-	{ category: "cctv", icon: Camera },
-	{ category: "access", icon: LockKeyhole },
+const futureItems: { id: Exclude<SystemCategory, "lighting">; icon: LucideIcon }[] = [
+	{ id: "hvac", icon: Fan },
+	{ id: "cctv", icon: Camera },
+	{ id: "access", icon: LockKeyhole },
 ];
 
 export function Sidebar({ className }: SidebarProps) {
@@ -100,7 +101,7 @@ export function Sidebar({ className }: SidebarProps) {
 						className="flex items-center gap-2.5 overflow-hidden"
 					>
 						<span className="flex h-7 w-7 shrink-0 items-center justify-center rounded border border-border-active bg-bg-elevated text-accent-primary">
-							<Activity size={15} strokeWidth={1.75} />
+							<Activity size={16} className="h-4 w-4 shrink-0" strokeWidth={1.75} />
 						</span>
 						{!isCollapsed && (
 							<span className="whitespace-nowrap text-xs font-semibold tracking-[0.08em]">
@@ -115,7 +116,7 @@ export function Sidebar({ className }: SidebarProps) {
 							onClick={closeMobileSidebar}
 							className="rounded p-1 text-text-muted hover:bg-bg-elevated hover:text-text-primary"
 						>
-							<X size={18} strokeWidth={1.75} />
+							<X size={16} className="h-4 w-4 shrink-0" strokeWidth={1.75} />
 						</button>
 					) : !isCollapsed ? (
 						<button
@@ -124,7 +125,7 @@ export function Sidebar({ className }: SidebarProps) {
 							onClick={() => setCollapsed(true)}
 							className="hidden rounded p-1 text-text-muted hover:bg-bg-elevated hover:text-text-primary md:block"
 						>
-							<ChevronLeft size={16} strokeWidth={1.75} />
+							<ChevronLeft size={16} className="h-4 w-4 shrink-0" strokeWidth={1.75} />
 						</button>
 					) : null}
 				</div>
@@ -135,7 +136,7 @@ export function Sidebar({ className }: SidebarProps) {
 						onClick={() => setCollapsed(false)}
 						className="mx-auto mt-3 rounded p-1 text-text-muted hover:bg-bg-elevated hover:text-text-primary"
 					>
-						<ChevronRight size={16} strokeWidth={1.75} />
+						<ChevronRight size={16} className="h-4 w-4 shrink-0" strokeWidth={1.75} />
 					</button>
 				)}
 				<nav className="flex-1 space-y-6 overflow-y-auto px-2 py-5">
@@ -148,12 +149,12 @@ export function Sidebar({ className }: SidebarProps) {
 							</p>
 						)}
 						<div className="space-y-1">
-							{activeItems.map(({ label, href, icon: Icon }) => {
+							{activeItems.map(({ id, label, href, icon: Icon }) => {
 								const active = pathname === href;
 								const title = t.sidebar[label];
 								return (
 									<Link
-										key={href}
+										key={id}
 										href={href}
 										title={isCollapsed ? title : undefined}
 										aria-current={active ? "page" : undefined}
@@ -168,7 +169,9 @@ export function Sidebar({ className }: SidebarProps) {
 										{!isCollapsed && (
 											<span
 												className={
-													mobile ? "truncate" : "hidden truncate md:inline"
+													mobile
+														? "min-w-0 flex-1 truncate"
+														: "hidden min-w-0 flex-1 truncate md:inline"
 												}
 											>
 												{title}
@@ -188,23 +191,27 @@ export function Sidebar({ className }: SidebarProps) {
 							</p>
 						)}
 						<div className="space-y-1">
-							{futureItems.map(({ category, icon: Icon }) => (
+							{futureItems.map(({ id, icon: Icon }) => (
 								<button
 									type="button"
-									key={category}
-									title={isCollapsed ? t.systems[category] : undefined}
-									onClick={() => openModule(category, mobile)}
+									key={id}
+									title={isCollapsed ? t.systems[id] : undefined}
+									onClick={() => openModule(id, mobile)}
 									className={`flex h-9 w-full items-center gap-3 rounded-md px-2.5 text-sm text-text-secondary transition-colors hover:bg-bg-elevated hover:text-text-primary ${isCollapsed ? "justify-center" : mobile ? "" : "justify-center md:justify-start"}`}
 								>
-									<Icon size={17} strokeWidth={1.75} />
+									<Icon
+										size={16}
+										className="h-4 w-4 shrink-0"
+										strokeWidth={1.75}
+									/>
 									{!isCollapsed && (
 										<span
-											className={`w-full items-center gap-3 ${mobile ? "flex" : "hidden md:flex"}`}
+											className={`min-w-0 flex-1 items-center gap-2.5 ${mobile ? "flex" : "hidden md:flex"}`}
 										>
 											<span className="min-w-0 flex-1 truncate text-left">
-												{t.systems[category]}
+												{t.systems[id]}
 											</span>
-											<span className="rounded bg-signal-amber/10 px-1.5 py-0.5 text-[9px] font-semibold tracking-wide text-signal-amber">
+											<span className="shrink-0 rounded bg-signal-amber/10 px-1.5 py-0.5 text-[9px] font-semibold tracking-wide text-signal-amber">
 												{t.sidebar.soon}
 											</span>
 										</span>
@@ -224,7 +231,7 @@ export function Sidebar({ className }: SidebarProps) {
 						title={isCollapsed ? t.sidebar.commandPalette : undefined}
 						className={`flex h-9 w-full items-center gap-3 rounded-md px-2.5 text-xs text-text-muted hover:bg-bg-elevated hover:text-text-secondary ${isCollapsed ? "justify-center" : mobile ? "" : "justify-center md:justify-start"}`}
 					>
-						<Command size={16} strokeWidth={1.75} />
+						<Command size={16} className="h-4 w-4 shrink-0" strokeWidth={1.75} />
 						{!isCollapsed && (
 							<span
 								className={`flex-1 items-center justify-between ${mobile ? "flex" : "hidden md:flex"}`}
