@@ -1,14 +1,27 @@
 "use client";
 
 import { DeviceGrid, PageHeader, ZoneMasterControl } from "@/components";
-import { useFilteredDevices } from "@/hooks";
-import { TRANSLATIONS } from "@/lib";
-import { useUiStore } from "@/store";
+import { useFilteredDevices, useReconciliationTimestamp } from "@/hooks";
+import {
+	FLOORS,
+	getFloorLabel,
+	groupDevicesByFloor,
+	interpolate,
+	TRANSLATIONS,
+} from "@/lib";
+import { useBuildingStore, useUiStore } from "@/store";
 
 export default function LightingPage() {
 	const devices = useFilteredDevices("lighting");
+	const selectedFloor = useBuildingStore((state) => state.selectedFloor);
 	const locale = useUiStore((state) => state.locale);
 	const t = TRANSLATIONS[locale];
+	const reconciliationTimestamp = useReconciliationTimestamp();
+	const floorGroups: [number, typeof devices][] =
+		selectedFloor === "All Floors"
+			? groupDevicesByFloor(devices)
+			: [[Number(selectedFloor.replace("Floor ", "")), devices]];
+
 	return (
 		<>
 			<PageHeader
@@ -17,16 +30,39 @@ export default function LightingPage() {
 			/>
 			<ZoneMasterControl />
 			<section className="space-y-4">
-				<div className="flex items-end justify-between">
-					<h2 className="text-sm font-medium uppercase tracking-wider text-text-secondary">
-						{t.lightingPage.nodes}
-					</h2>
+				<div className="flex flex-wrap items-end justify-between gap-x-4 gap-y-1">
+					<div className="flex flex-wrap items-baseline gap-x-4 gap-y-1">
+						<h2 className="text-sm font-medium uppercase tracking-wider text-text-secondary">
+							{t.lightingPage.nodes}
+						</h2>
+						<p className="font-mono text-xs text-[var(--text-muted)]">
+							{reconciliationTimestamp}
+						</p>
+					</div>
 					<span className="font-telemetry text-[10px] text-text-muted">
 						{devices.length.toString().padStart(2, "0")}{" "}
 						{t.lightingPage.devices}
 					</span>
 				</div>
-				<DeviceGrid devices={devices} />
+				{floorGroups.length ? (
+					floorGroups.map(([floor, floorDevices]) => (
+						<section key={floor}>
+							<div className="mb-3 flex items-center justify-between border-b border-[var(--border-subtle)] pb-2">
+								<h3 className="text-xs font-mono uppercase tracking-wider text-[var(--text-secondary)]">
+									{getFloorLabel(FLOORS[floor] ?? FLOORS[0], t)}
+								</h3>
+								<span className="font-mono text-[10px] uppercase tracking-wider text-[var(--text-muted)]">
+									{interpolate(t.floorSections.nodeCount, {
+										count: floorDevices.length,
+									})}
+								</span>
+							</div>
+							<DeviceGrid devices={floorDevices} />
+						</section>
+					))
+				) : (
+					<DeviceGrid devices={devices} />
+				)}
 			</section>
 		</>
 	);

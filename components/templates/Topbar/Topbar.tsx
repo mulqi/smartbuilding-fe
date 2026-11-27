@@ -7,13 +7,13 @@ import { useBuildingStore, useUiStore } from "@/store";
 import {
 	Button,
 	LanguageSwitcher,
-	StatusBadge,
 	ThemeSwitcher,
 } from "@/components/core";
 import type { TopbarProps } from "./Topbar.interface";
 
 export function Topbar({ className }: TopbarProps) {
 	const brokerStatus = realtimeService.getBrokerStatus();
+	const brokerOnline = brokerStatus === "connected";
 	const selectedFloor = useBuildingStore((state) => state.selectedFloor);
 	const setSelectedFloor = useBuildingStore((state) => state.setSelectedFloor);
 	const emergencyMasterOff = useBuildingStore(
@@ -69,21 +69,27 @@ export function Topbar({ className }: TopbarProps) {
 				</button>
 			</div>
 			<div className="flex shrink-0 items-center gap-2 xl:gap-3">
-				<div className="hidden shrink-0 items-center md:flex">
-					<StatusBadge
-						status={brokerStatus === "connected" ? "online" : "offline"}
-						label={t.topbar.brokerLabel}
-						className="hidden shrink-0 whitespace-nowrap md:inline-flex xl:hidden"
+				<div
+					role="status"
+					aria-label={
+						brokerOnline ? t.topbar.brokerOnline : t.topbar.brokerOffline
+					}
+					className="hidden shrink-0 items-center gap-2 whitespace-nowrap md:flex"
+				>
+					<span
+						aria-hidden="true"
+						className={`h-2 w-2 rounded-full ${
+							brokerOnline ? "bg-emerald-500/85" : "bg-red-600/80"
+						}`}
 					/>
-					<StatusBadge
-						status={brokerStatus === "connected" ? "online" : "offline"}
-						label={
-							brokerStatus === "connected"
-								? t.topbar.brokerOnline
-								: t.topbar.brokerOffline
-						}
-						className="hidden shrink-0 whitespace-nowrap xl:inline-flex"
-					/>
+					<span className="font-mono text-xs tracking-wide text-[var(--text-secondary)]">
+						<span className="md:inline xl:hidden">
+							{t.topbar.brokerLabel}
+						</span>
+						<span className="hidden xl:inline">
+							{brokerOnline ? t.topbar.brokerOnline : t.topbar.brokerOffline}
+						</span>
+					</span>
 				</div>
 				<LanguageSwitcher className="shrink-0 whitespace-nowrap" />
 				<ThemeSwitcher className="shrink-0 whitespace-nowrap" />

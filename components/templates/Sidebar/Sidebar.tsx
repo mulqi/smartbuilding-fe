@@ -9,7 +9,6 @@ import {
 	Camera,
 	ChevronLeft,
 	ChevronRight,
-	Command,
 	Fan,
 	Grid2X2,
 	Lightbulb,
@@ -47,9 +46,6 @@ export function Sidebar({ className }: SidebarProps) {
 	const openComingSoonModal = useUiStore((state) => state.openComingSoonModal);
 	const isMobileSidebarOpen = useUiStore((state) => state.isMobileSidebarOpen);
 	const closeMobileSidebar = useUiStore((state) => state.closeMobileSidebar);
-	const toggleCommandPalette = useUiStore(
-		(state) => state.toggleCommandPalette,
-	);
 	const locale = useUiStore((state) => state.locale);
 	const t = TRANSLATIONS[locale];
 	const width = collapsed ? "w-16" : "w-16 md:w-60";
@@ -211,7 +207,7 @@ export function Sidebar({ className }: SidebarProps) {
 											<span className="min-w-0 flex-1 truncate text-left">
 												{t.systems[id]}
 											</span>
-											<span className="shrink-0 rounded bg-signal-amber/10 px-1.5 py-0.5 text-[9px] font-semibold tracking-wide text-signal-amber">
+											<span className="shrink-0 font-mono text-[10px] uppercase tracking-wider text-[var(--text-muted)]">
 												{t.sidebar.soon}
 											</span>
 										</span>
@@ -221,29 +217,6 @@ export function Sidebar({ className }: SidebarProps) {
 						</div>
 					</section>
 				</nav>
-				<div className="shrink-0 border-t border-border-subtle p-2">
-					<button
-						type="button"
-						onClick={() => {
-							if (mobile) closeMobileSidebar();
-							toggleCommandPalette();
-						}}
-						title={isCollapsed ? t.sidebar.commandPalette : undefined}
-						className={`flex h-9 w-full items-center gap-3 rounded-md px-2.5 text-xs text-text-muted hover:bg-bg-elevated hover:text-text-secondary ${isCollapsed ? "justify-center" : mobile ? "" : "justify-center md:justify-start"}`}
-					>
-						<Command size={16} className="h-4 w-4 shrink-0" strokeWidth={1.75} />
-						{!isCollapsed && (
-							<span
-								className={`flex-1 items-center justify-between ${mobile ? "flex" : "hidden md:flex"}`}
-							>
-								<span className="text-left">{t.sidebar.commandPalette}</span>
-								<kbd className="rounded border border-border-subtle px-1 py-0.5 font-telemetry text-[9px]">
-									⌘K
-								</kbd>
-							</span>
-						)}
-					</button>
-				</div>
 			</>
 		);
 	};

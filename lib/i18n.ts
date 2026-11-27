@@ -73,6 +73,13 @@ export const EN = {
 		cameras: "CAMERAS",
 		noCameras: "No camera preview data available.",
 	},
+	floorSections: {
+		nodeCount: "{{count}} NODES",
+	},
+	reconciliation: {
+		lastReconciled: "Last reconciled: {{elapsed}} ago",
+		waiting: "Waiting for a confirmed device state",
+	},
 	lightingPage: {
 		title: "Lighting & Power",
 		subtitle: "Control lighting relays and monitor ESP32 synchronization.",
@@ -252,6 +259,13 @@ export const ID: TranslationDictionary = {
 		cameraPreview: "Pratinjau infrastruktur kamera, tahap 2.",
 		cameras: "KAMERA",
 		noCameras: "Data pratinjau kamera tidak tersedia.",
+	},
+	floorSections: {
+		nodeCount: "{{count}} NODE",
+	},
+	reconciliation: {
+		lastReconciled: "Sinkronisasi terakhir: {{elapsed}} lalu",
+		waiting: "Menunggu status perangkat terkonfirmasi",
 	},
 	lightingPage: {
 		title: "Pencahayaan & Daya",

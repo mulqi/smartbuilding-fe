@@ -16,6 +16,7 @@ interface BuildingState {
   devices: BuildingDevice[];
   selectedFloor: FloorFilter;
   selectedZone: string;
+  lastReconciledAt: number | null;
   fetchDevices: () => Promise<void>;
   setSelectedFloor: (floor: FloorFilter) => void;
   setSelectedZone: (zone: string) => void;
@@ -28,6 +29,7 @@ export const useBuildingStore = create<BuildingState>((set, get) => ({
   devices: [],
   selectedFloor: "All Floors",
   selectedZone: ALL_ZONES,
+  lastReconciledAt: null,
   fetchDevices: async () => {
     const devices = await getDevices();
     set({ devices });
@@ -66,6 +68,7 @@ export const useBuildingStore = create<BuildingState>((set, get) => ({
         item.id === deviceId && item.category === "lighting",
     );
     if (reconciledDevice?.targetState === targetState) {
+      set({ lastReconciledAt: Date.now() });
       const t = TRANSLATIONS[useUiStore.getState().locale];
       toast.success(
         interpolate(targetState ? t.notifications.nodeOn : t.notifications.nodeOff, {
@@ -83,6 +86,7 @@ export const useBuildingStore = create<BuildingState>((set, get) => ({
         (floor === undefined || device.floor === floor),
     );
     await Promise.all(devices.map((device) => get().toggleDevice(device.id, false)));
+    set({ lastReconciledAt: Date.now() });
     const t = TRANSLATIONS[useUiStore.getState().locale];
     toast.success(interpolate(t.notifications.masterOff, { count: devices.length }));
   },

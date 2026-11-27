@@ -1,6 +1,6 @@
 export { ALL_ZONES, CATEGORY_LABELS, FLOORS, SUBSYSTEMS } from "./constants";
 export type { FloorFilter } from "./constants";
-export { cn } from "./utils";
+export { cn, formatElapsedTime, groupDevicesByFloor } from "./utils";
 export {
   EN,
   ID,
