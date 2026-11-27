@@ -15,7 +15,7 @@ export default function LoginPage() {
 							<Activity size={18} strokeWidth={1.75} />
 						</span>
 						<span className="text-xs font-semibold tracking-[0.08em]">
-							NORTHSTAR <span className="text-text-muted">BMS</span>
+							GardaVolt <span className="text-text-muted">BMS</span>
 						</span>
 					</Link>
 					<StatusBadge status="online" label="SYSTEM READY" />
@@ -45,7 +45,7 @@ export default function LoginPage() {
 								type="email"
 								required
 								autoComplete="username"
-								placeholder="operator@northstar.building"
+								placeholder="operator@gardavolt.building"
 								className="h-10 w-full rounded-md border border-border-subtle bg-bg-primary px-3 text-sm text-text-primary outline-none placeholder:text-text-muted focus:border-border-active"
 							/>
 						</label>
