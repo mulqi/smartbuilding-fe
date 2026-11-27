@@ -35,7 +35,7 @@ export function TactileSwitch({
 				transition={{ type: "spring", stiffness: 500, damping: 35 }}
 				className={cn(
 					"h-5 w-5 rounded-full",
-					checked ? "bg-signal-emerald" : "bg-text-secondary",
+					checked ? "bg-signal-emerald/85" : "bg-text-secondary",
 				)}
 			/>
 			{isSyncing && (

@@ -6,10 +6,10 @@ import { useUiStore } from "@/store";
 import type { StatusBadgeProps } from "./StatusBadge.interface";
 
 const styles = {
-  online: "bg-signal-emerald/10 text-signal-emerald",
-  syncing: "bg-signal-amber/10 text-signal-amber",
-  offline: "bg-signal-crimson/10 text-signal-crimson",
-  soon: "bg-signal-amber/10 text-signal-amber",
+  online: "bg-signal-emerald/10 text-signal-emerald/85",
+  syncing: "bg-signal-amber/10 text-signal-amber/85",
+  offline: "bg-signal-crimson/10 text-signal-crimson/85",
+  soon: "bg-signal-amber/10 text-signal-amber/85",
 };
 
 export function StatusBadge({ status, label, className }: StatusBadgeProps) {

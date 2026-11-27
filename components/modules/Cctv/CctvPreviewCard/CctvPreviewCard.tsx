@@ -26,7 +26,7 @@ export function CctvPreviewCard({ device }: CctvPreviewCardProps) {
             <span className="font-telemetry text-[10px]">{t.cctv.noSignal}</span>
           </div>
           <span className="absolute left-3 top-3 flex items-center gap-1.5 rounded bg-bg-primary/90 px-2 py-1 font-telemetry text-[10px] text-text-secondary">
-            <span className="h-1.5 w-1.5 rounded-full bg-signal-crimson" /> {t.cctv.recording}
+            <span className="h-1.5 w-1.5 rounded-full bg-signal-crimson/80" /> {t.cctv.recording}
           </span>
           <span className="absolute bottom-3 right-3">
             <StatusBadge status="soon" label={t.cctv.comingSoon} />
