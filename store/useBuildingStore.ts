@@ -1,0 +1,83 @@
+"use client";
+
+import { create } from "zustand";
+import { toast } from "sonner";
+import type { BuildingDevice, SwitchableDevice } from "@/types";
+import { getDevices, reconcileDeviceState } from "@/services";
+import { interpolate, TRANSLATIONS, type FloorFilter } from "@/lib";
+import { useUiStore } from "./useUiStore";
+
+interface BuildingState {
+  devices: BuildingDevice[];
+  selectedFloor: FloorFilter;
+  fetchDevices: () => Promise<void>;
+  setSelectedFloor: (floor: FloorFilter) => void;
+  toggleDevice: (deviceId: string, targetState?: boolean) => Promise<void>;
+  masterFloorOff: (floor?: number) => Promise<void>;
+  emergencyMasterOff: () => Promise<void>;
+}
+
+export const useBuildingStore = create<BuildingState>((set, get) => ({
+  devices: [],
+  selectedFloor: "All Floors",
+  fetchDevices: async () => {
+    const devices = await getDevices();
+    set({ devices });
+  },
+  setSelectedFloor: (selectedFloor) => set({ selectedFloor }),
+  toggleDevice: async (deviceId, requestedState) => {
+    const device = get().devices.find((item) => item.id === deviceId);
+    if (!device || device.category !== "lighting") return;
+    if (!device.isOnline) {
+      const t = TRANSLATIONS[useUiStore.getState().locale];
+      toast.warning(
+        interpolate(t.notifications.nodeOffline, { nodeCode: device.nodeCode }),
+      );
+      return;
+    }
+
+    const targetState = requestedState ?? !device.targetState;
+    set((state) => ({
+      devices: state.devices.map((item) =>
+        item.id === deviceId ? { ...item, targetState } : item,
+      ),
+    }));
+
+    const actualState = await reconcileDeviceState(device, targetState);
+    set((state) => ({
+      devices: state.devices.map((item) =>
+        item.id === deviceId && item.category === "lighting" && item.targetState === targetState
+          ? { ...item, actualState }
+          : item,
+      ),
+    }));
+    const reconciledDevice = get().devices.find(
+      (item): item is SwitchableDevice =>
+        item.id === deviceId && item.category === "lighting",
+    );
+    if (reconciledDevice?.targetState === targetState) {
+      const t = TRANSLATIONS[useUiStore.getState().locale];
+      toast.success(
+        interpolate(targetState ? t.notifications.nodeOn : t.notifications.nodeOff, {
+          nodeCode: device.nodeCode,
+        }),
+      );
+    }
+  },
+  masterFloorOff: async (floor) => {
+    const devices = get().devices.filter(
+      (device): device is SwitchableDevice =>
+        device.category === "lighting" &&
+        device.isAvailable &&
+        device.isOnline &&
+        (floor === undefined || device.floor === floor),
+    );
+    await Promise.all(devices.map((device) => get().toggleDevice(device.id, false)));
+    const t = TRANSLATIONS[useUiStore.getState().locale];
+    toast.success(interpolate(t.notifications.masterOff, { count: devices.length }));
+  },
+  emergencyMasterOff: async () => {
+    await get().masterFloorOff();
+    toast.warning(TRANSLATIONS[useUiStore.getState().locale].notifications.emergencyOff);
+  },
+}));
