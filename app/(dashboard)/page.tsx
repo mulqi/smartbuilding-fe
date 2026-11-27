@@ -158,7 +158,7 @@ export default function OverviewPage() {
 						);
 					})}
 				</div>
-				<ZoneMasterControl />
+				<ZoneMasterControl scope="devices" />
 				{floorGroups.length ? (
 					floorGroups.map(([floor, floorDevices]) => (
 						<section key={floor}>

@@ -143,6 +143,7 @@ export const EN = {
 	zones: {
 		title: "Area Control",
 		count: "{{count}} lights selected",
+		deviceCount: "{{count}} devices selected",
 		select: "Select an area",
 		all: "All areas",
 		turnAllOn: "Turn all on",
@@ -346,6 +347,7 @@ export const ID: TranslationDictionary = {
 	zones: {
 		title: "Kontrol Area",
 		count: "{{count}} lampu terpilih",
+		deviceCount: "{{count}} perangkat terpilih",
 		select: "Pilih area",
 		all: "Semua area",
 		turnAllOn: "Nyalakan semua",

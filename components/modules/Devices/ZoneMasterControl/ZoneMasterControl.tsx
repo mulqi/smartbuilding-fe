@@ -3,12 +3,15 @@
 import { useMemo } from "react";
 import { Power, Radio } from "lucide-react";
 import { Button, PanelCard } from "@/components/core";
-import { ALL_ZONES, getZoneName, TRANSLATIONS } from "@/lib";
+import { ALL_ZONES, getZoneName, interpolate, TRANSLATIONS } from "@/lib";
 import { useBuildingStore, useUiStore } from "@/store";
 import type { SwitchableDevice } from "@/types";
 import type { ZoneMasterControlProps } from "./ZoneMasterControl.interface";
 
-export function ZoneMasterControl({ floor }: ZoneMasterControlProps) {
+export function ZoneMasterControl({
+  floor,
+  scope = "lights",
+}: ZoneMasterControlProps) {
   const devices = useBuildingStore((state) => state.devices);
   const selectedFloor = useBuildingStore((state) => state.selectedFloor);
   const selectedZone = useBuildingStore((state) => state.selectedZone);
@@ -27,17 +30,26 @@ export function ZoneMasterControl({ floor }: ZoneMasterControlProps) {
       .filter((device) => device.category === "lighting" && (effectiveFloor === undefined || device.floor === effectiveFloor))
       .map((device) => device.zone),
   )];
-  const lighting = useMemo(
+  const scopedDevices = useMemo(
     () =>
       devices.filter(
-        (device): device is SwitchableDevice =>
-          device.category === "lighting" &&
-          device.isAvailable &&
+        (device) =>
           (effectiveFloor === undefined || device.floor === effectiveFloor) &&
           (selectedZone === ALL_ZONES || device.zone === selectedZone),
       ),
     [devices, effectiveFloor, selectedZone],
   );
+  const lighting = useMemo(
+    () =>
+      scopedDevices.filter(
+        (device): device is SwitchableDevice =>
+          device.category === "lighting" && device.isAvailable,
+      ),
+    [scopedDevices],
+  );
+  const count = scope === "devices" ? scopedDevices.length : lighting.length;
+  const countLabel =
+    scope === "devices" ? t.zones.deviceCount : t.zones.count;
   const setAll = async (target: boolean) => {
     if (!target && selectedZone === ALL_ZONES) {
       await masterFloorOff(effectiveFloor);
@@ -58,7 +70,9 @@ export function ZoneMasterControl({ floor }: ZoneMasterControlProps) {
         </span>
         <div>
           <p className="text-sm font-medium">{t.zones.title}</p>
-            <p className="mt-1 text-xs text-text-muted">{t.zones.count.replace("{{count}}", String(lighting.length))}</p>
+          <p className="mt-1 text-xs text-text-muted">
+            {interpolate(countLabel, { count })}
+          </p>
         </div>
       </div>
       <div className="flex flex-wrap items-center gap-2">
