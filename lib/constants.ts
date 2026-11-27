@@ -2,6 +2,7 @@ import type { ComingSoonPayload, SystemCategory } from "@/types";
 
 export const FLOORS = ["All Floors", "Floor 1", "Floor 2", "Floor 3"] as const;
 export type FloorFilter = (typeof FLOORS)[number];
+export const ALL_ZONES = "ALL";
 
 export const SUBSYSTEMS: Record<
   SystemCategory,

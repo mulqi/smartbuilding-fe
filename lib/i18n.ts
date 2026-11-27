@@ -102,7 +102,7 @@ export const EN = {
     synchronizing: "Synchronizing",
     module: "module",
     details: "Details",
-    empty: "No devices match this filter.",
+    empty: "No devices match the selected floor and zone.",
     toggleLabel: "Toggle {{name}}",
   },
   deviceNames: {
@@ -282,7 +282,7 @@ export const ID: TranslationDictionary = {
     synchronizing: "Menyinkronkan",
     module: "modul",
     details: "Detail",
-    empty: "Tidak ada perangkat yang cocok dengan filter ini.",
+    empty: "Tidak ada perangkat yang cocok dengan lantai dan zona yang dipilih.",
     toggleLabel: "Alihkan {{name}}",
   },
   deviceNames: {

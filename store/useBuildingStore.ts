@@ -4,14 +4,21 @@ import { create } from "zustand";
 import { toast } from "sonner";
 import type { BuildingDevice, SwitchableDevice } from "@/types";
 import { getDevices, reconcileDeviceState } from "@/services";
-import { interpolate, TRANSLATIONS, type FloorFilter } from "@/lib";
+import {
+  ALL_ZONES,
+  interpolate,
+  TRANSLATIONS,
+  type FloorFilter,
+} from "@/lib";
 import { useUiStore } from "./useUiStore";
 
 interface BuildingState {
   devices: BuildingDevice[];
   selectedFloor: FloorFilter;
+  selectedZone: string;
   fetchDevices: () => Promise<void>;
   setSelectedFloor: (floor: FloorFilter) => void;
+  setSelectedZone: (zone: string) => void;
   toggleDevice: (deviceId: string, targetState?: boolean) => Promise<void>;
   masterFloorOff: (floor?: number) => Promise<void>;
   emergencyMasterOff: () => Promise<void>;
@@ -20,11 +27,14 @@ interface BuildingState {
 export const useBuildingStore = create<BuildingState>((set, get) => ({
   devices: [],
   selectedFloor: "All Floors",
+  selectedZone: ALL_ZONES,
   fetchDevices: async () => {
     const devices = await getDevices();
     set({ devices });
   },
-  setSelectedFloor: (selectedFloor) => set({ selectedFloor }),
+  setSelectedFloor: (selectedFloor) =>
+    set({ selectedFloor, selectedZone: ALL_ZONES }),
+  setSelectedZone: (selectedZone) => set({ selectedZone }),
   toggleDevice: async (deviceId, requestedState) => {
     const device = get().devices.find((item) => item.id === deviceId);
     if (!device || device.category !== "lighting") return;

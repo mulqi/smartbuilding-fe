@@ -1,9 +1,9 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useMemo } from "react";
 import { Power, Radio } from "lucide-react";
 import { Button, PanelCard } from "@/components/core";
-import { getZoneName, TRANSLATIONS } from "@/lib";
+import { ALL_ZONES, getZoneName, TRANSLATIONS } from "@/lib";
 import { useBuildingStore, useUiStore } from "@/store";
 import type { SwitchableDevice } from "@/types";
 import type { ZoneMasterControlProps } from "./ZoneMasterControl.interface";
@@ -11,11 +11,12 @@ import type { ZoneMasterControlProps } from "./ZoneMasterControl.interface";
 export function ZoneMasterControl({ floor }: ZoneMasterControlProps) {
   const devices = useBuildingStore((state) => state.devices);
   const selectedFloor = useBuildingStore((state) => state.selectedFloor);
+  const selectedZone = useBuildingStore((state) => state.selectedZone);
+  const setSelectedZone = useBuildingStore((state) => state.setSelectedZone);
   const masterFloorOff = useBuildingStore((state) => state.masterFloorOff);
   const toggleDevice = useBuildingStore((state) => state.toggleDevice);
   const locale = useUiStore((state) => state.locale);
   const t = TRANSLATIONS[locale];
-  const [zone, setZone] = useState("All zones");
   const effectiveFloor =
     floor ??
     (selectedFloor === "All Floors"
@@ -26,7 +27,6 @@ export function ZoneMasterControl({ floor }: ZoneMasterControlProps) {
       .filter((device) => device.category === "lighting" && (effectiveFloor === undefined || device.floor === effectiveFloor))
       .map((device) => device.zone),
   )];
-  const effectiveZone = zones.includes(zone) ? zone : "All zones";
   const lighting = useMemo(
     () =>
       devices.filter(
@@ -34,12 +34,12 @@ export function ZoneMasterControl({ floor }: ZoneMasterControlProps) {
           device.category === "lighting" &&
           device.isAvailable &&
           (effectiveFloor === undefined || device.floor === effectiveFloor) &&
-          (effectiveZone === "All zones" || device.zone === effectiveZone),
+          (selectedZone === ALL_ZONES || device.zone === selectedZone),
       ),
-    [devices, effectiveFloor, effectiveZone],
+    [devices, effectiveFloor, selectedZone],
   );
   const setAll = async (target: boolean) => {
-    if (!target && effectiveZone === "All zones") {
+    if (!target && selectedZone === ALL_ZONES) {
       await masterFloorOff(effectiveFloor);
       return;
     }
@@ -64,11 +64,11 @@ export function ZoneMasterControl({ floor }: ZoneMasterControlProps) {
       <div className="flex flex-wrap items-center gap-2">
         <select
           aria-label={t.zones.select}
-          value={effectiveZone}
-          onChange={(event) => setZone(event.target.value)}
+          value={selectedZone}
+          onChange={(event) => setSelectedZone(event.target.value)}
           className="h-9 rounded-md border border-border-subtle bg-bg-primary px-3 text-xs text-text-secondary outline-none focus:border-border-active"
         >
-          <option value="All zones">{t.zones.all}</option>
+          <option value={ALL_ZONES}>{t.zones.all}</option>
           {zones.map((item) => <option key={item} value={item}>{getZoneName(item, t)}</option>)}
         </select>
         <Button size="sm" onClick={() => void setAll(true)}>
