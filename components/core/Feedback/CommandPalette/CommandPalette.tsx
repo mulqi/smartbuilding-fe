@@ -1,0 +1,162 @@
+"use client";
+
+import { useEffect, useMemo, useState } from "react";
+import { Command } from "cmdk";
+import { ArrowDownToLine, Building2, Lightbulb, Search } from "lucide-react";
+import {
+	FLOORS,
+	getDeviceName,
+	getFloorLabel,
+	getSystemName,
+	getZoneName,
+	TRANSLATIONS,
+} from "@/lib";
+import { useBuildingStore, useUiStore } from "@/store";
+import type { SwitchableDevice, SystemCategory } from "@/types";
+import type { CommandPaletteProps } from "./CommandPalette.interface";
+
+const upcoming: SystemCategory[] = ["hvac", "cctv", "access"];
+
+export function CommandPalette({ className }: CommandPaletteProps) {
+	const isOpen = useUiStore((state) => state.commandPalette.isOpen);
+	const setOpen = useUiStore((state) => state.setCommandPaletteOpen);
+	const toggleCommandPalette = useUiStore(
+		(state) => state.toggleCommandPalette,
+	);
+	const openComingSoonModal = useUiStore((state) => state.openComingSoonModal);
+	const devices = useBuildingStore((state) => state.devices);
+	const setSelectedFloor = useBuildingStore((state) => state.setSelectedFloor);
+	const toggleDevice = useBuildingStore((state) => state.toggleDevice);
+	const locale = useUiStore((state) => state.locale);
+	const t = TRANSLATIONS[locale];
+	const [query, setQuery] = useState("");
+
+	useEffect(() => {
+		const onKeyDown = (event: KeyboardEvent) => {
+			if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
+				event.preventDefault();
+				toggleCommandPalette();
+			}
+			if (event.key === "Escape") setOpen(false);
+		};
+		window.addEventListener("keydown", onKeyDown);
+		return () => window.removeEventListener("keydown", onKeyDown);
+	}, [setOpen, toggleCommandPalette]);
+
+	const lights = useMemo(
+		() =>
+			devices.filter(
+				(device): device is SwitchableDevice =>
+					device.category === "lighting" &&
+					`${device.nodeCode} ${device.name} ${getDeviceName(device.id, device.name, t)} ${device.zone} ${getZoneName(device.zone, t)}`
+						.toLowerCase()
+						.includes(query.toLowerCase()),
+			),
+		[devices, query, t],
+	);
+
+	const selectUpcoming = (category: SystemCategory) => {
+		openComingSoonModal({
+			title: getSystemName(category, t),
+			category,
+			note: t.comingSoon.notes[category],
+		});
+		setOpen(false);
+	};
+
+	return (
+		<Command.Dialog
+			open={isOpen}
+			onOpenChange={(open) => {
+				setOpen(open);
+				if (open) setQuery("");
+			}}
+			label={t.commandPalette.label}
+			className={`fixed left-1/2 top-[18vh] z-60 w-[min(560px,calc(100vw-32px))] -translate-x-1/2 overflow-hidden rounded-lg border border-border-subtle bg-bg-surface shadow-none ${className ?? ""}`}
+		>
+			<div className="flex items-center gap-3 border-b border-border-subtle px-4">
+				<Search className="h-4 w-4 text-text-muted" strokeWidth={1.75} />
+				<Command.Input
+					value={query}
+					onValueChange={setQuery}
+					placeholder={t.commandPalette.placeholder}
+					className="h-12 w-full bg-transparent text-sm text-text-primary outline-none placeholder:text-text-muted"
+				/>
+				<kbd className="rounded border border-border-subtle px-1.5 py-0.5 text-[10px] text-text-muted">
+					{t.commandPalette.escape}
+				</kbd>
+			</div>
+			<Command.List className="max-h-[min(420px,60vh)] overflow-y-auto p-2">
+				<Command.Empty className="px-3 py-8 text-center text-sm text-text-muted">
+					{t.commandPalette.noMatches}
+				</Command.Empty>
+				<Command.Group
+					heading={t.commandPalette.floors}
+					className="px-1 py-2 text-[10px] font-semibold tracking-widest text-text-muted **:[[cmdk-group-items]]:mt-2"
+				>
+					{FLOORS.map((floor) => (
+						<Command.Item
+							key={floor}
+							value={`floor ${floor} ${getFloorLabel(floor, t)}`}
+							onSelect={() => {
+								setSelectedFloor(floor);
+								setOpen(false);
+							}}
+							className="flex cursor-pointer items-center gap-3 rounded px-3 py-2.5 text-sm text-text-secondary aria-selected:bg-bg-elevated aria-selected:text-text-primary"
+						>
+							<Building2 size={16} strokeWidth={1.75} />{" "}
+							{getFloorLabel(floor, t)}
+						</Command.Item>
+					))}
+				</Command.Group>
+				<Command.Group
+					heading={t.commandPalette.lightingNodes}
+					className="px-1 py-2 text-[10px] font-semibold tracking-widest text-text-muted **:[[cmdk-group-items]]:mt-2"
+				>
+					{lights.map((device) => (
+						<Command.Item
+							key={device.id}
+							value={`${device.nodeCode} ${device.name} ${getDeviceName(device.id, device.name, t)} ${device.zone} ${getZoneName(device.zone, t)}`}
+							onSelect={() => {
+								void toggleDevice(device.id);
+								setOpen(false);
+							}}
+							className="flex cursor-pointer items-center justify-between gap-3 rounded px-3 py-2.5 text-sm text-text-secondary aria-selected:bg-bg-elevated aria-selected:text-text-primary"
+						>
+							<span className="flex min-w-0 items-center gap-3">
+								<Lightbulb size={16} strokeWidth={1.75} />
+								<span className="truncate">
+									{getDeviceName(device.id, device.name, t)}{" "}
+									<span className="font-telemetry text-xs text-text-muted">
+										{device.nodeCode}
+									</span>
+								</span>
+							</span>
+							<span className="flex shrink-0 items-center gap-2 text-xs text-text-muted">
+								<ArrowDownToLine size={13} />{" "}
+								{device.targetState
+									? t.commandPalette.turnOff
+									: t.commandPalette.turnOn}
+							</span>
+						</Command.Item>
+					))}
+				</Command.Group>
+				<Command.Group
+					heading={t.commandPalette.phase2Systems}
+					className="px-1 py-2 text-[10px] font-semibold tracking-widest text-text-muted **:[[cmdk-group-items]]:mt-2"
+				>
+					{upcoming.map((category) => (
+						<Command.Item
+							key={category}
+							value={`${t.categories[category]} ${getSystemName(category, t)}`}
+							onSelect={() => selectUpcoming(category)}
+							className="cursor-pointer rounded px-3 py-2.5 text-sm text-text-secondary aria-selected:bg-bg-elevated aria-selected:text-text-primary"
+						>
+							{getSystemName(category, t)}
+						</Command.Item>
+					))}
+				</Command.Group>
+			</Command.List>
+		</Command.Dialog>
+	);
+}
