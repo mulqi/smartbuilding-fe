@@ -7,3 +7,4 @@ export type {
   SystemCategory,
   UpcomingDevice,
 } from "./building";
+// Smart Building Type Definitions
