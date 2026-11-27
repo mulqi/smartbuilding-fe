@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import {
 	useBuildingMetrics,
 	useFilteredDevices,
@@ -22,7 +23,7 @@ import {
 	TRANSLATIONS,
 } from "@/lib";
 import { useBuildingStore, useUiStore } from "@/store";
-import type { BuildingDevice } from "@/types";
+import type { BuildingDevice, SystemCategory } from "@/types";
 
 export default function OverviewPage() {
 	const metrics = useBuildingMetrics();
@@ -35,6 +36,9 @@ export default function OverviewPage() {
 	);
 	const cameras = useFilteredDevices("cctv");
 	const reconciliationTimestamp = useReconciliationTimestamp();
+	const openComingSoonModal = useUiStore(
+		(state) => state.openComingSoonModal,
+	);
 	const floorGroups: [number, typeof overviewDevices][] =
 		selectedFloor === "All Floors"
 			? groupDevicesByFloor(overviewDevices)
@@ -79,29 +83,92 @@ export default function OverviewPage() {
 				<div>
 					<div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
 						<h2 className="text-sm font-medium uppercase tracking-wider text-text-secondary">
-							{t.overview.lightingControls}
+							{t.overview.systemsOverview}
 						</h2>
-						<p className="font-mono text-xs text-[var(--text-muted)]">
+						<p className="font-mono text-xs text-text-muted">
 							{reconciliationTimestamp}
 						</p>
 					</div>
 					<p className="mt-1 text-xs text-text-muted">
-						{t.overview.lightingControlsDetail}
+						{t.overview.systemsOverviewDetail}
 					</p>
+				</div>
+				<div
+					role="group"
+					aria-label={t.overview.systemsOverview}
+					className="grid grid-cols-2 gap-3 xl:grid-cols-4"
+				>
+					{(
+						[
+							{ category: "lighting", active: true },
+							{ category: "hvac", active: false },
+							{ category: "cctv", active: false },
+							{ category: "access", active: false },
+						] satisfies { category: SystemCategory; active: boolean }[]
+					).map(({ category, active }) => {
+						const status = active
+							? t.overview.systemActive
+							: t.overview.systemPhaseTwo;
+						const cardContent = (
+							<>
+								<span className="truncate text-xs font-medium text-text-primary">
+									{t.systems[category]}
+								</span>
+								<span className="flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-wide text-text-secondary">
+									<span
+										aria-hidden="true"
+										className={`h-2 w-2 shrink-0 rounded-full ${
+											active
+												? "bg-signal-emerald/85"
+												: "bg-signal-amber/85"
+										}`}
+									/>
+									{status}
+								</span>
+							</>
+						);
+						const className =
+							"flex min-w-0 flex-col gap-2 rounded-md border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-3 text-left transition-colors hover:border-[var(--border-active)]";
+
+						return active ? (
+							<Link
+								key={category}
+								href="/lighting"
+								aria-label={`${t.systems[category]}: ${status}`}
+								className={className}
+							>
+								{cardContent}
+							</Link>
+						) : (
+							<button
+								key={category}
+								type="button"
+								aria-label={`${t.systems[category]}: ${status}`}
+								onClick={() =>
+									openComingSoonModal({
+										title: t.systems[category],
+										category,
+										note: t.comingSoon.notes[category],
+									})
+								}
+								className={className}
+							>
+								{cardContent}
+							</button>
+						);
+					})}
 				</div>
 				<ZoneMasterControl />
 				{floorGroups.length ? (
 					floorGroups.map(([floor, floorDevices]) => (
 						<section key={floor}>
-							<div className="mb-3 flex items-center justify-between border-b border-[var(--border-subtle)] pb-2">
-								<h3 className="text-xs font-mono uppercase tracking-wider text-[var(--text-secondary)]">
+							<div className="mb-3 flex items-center justify-between border-b border-border-subtle pb-2">
+								<h3 className="text-xs font-mono uppercase tracking-wider text-text-secondary">
 									{getFloorLabel(FLOORS[floor] ?? FLOORS[0], t)}
 								</h3>
-								<span className="font-mono text-[10px] uppercase tracking-wider text-[var(--text-muted)]">
-									{interpolate(t.floorSections.nodeCount, {
-										count: floorDevices.filter(
-											(device) => device.category === "lighting",
-										).length,
+								<span className="font-mono text-[10px] uppercase tracking-wider text-text-muted">
+									{interpolate(t.floorSections.deviceCount, {
+										count: floorDevices.length,
 									})}
 								</span>
 							</div>
