@@ -84,7 +84,9 @@ export function Topbar({ className }: TopbarProps) {
 					/>
 					<span className="font-mono text-xs tracking-wide text-[var(--text-secondary)]">
 						<span className="md:inline xl:hidden">
-							{t.topbar.brokerLabel}
+						{brokerOnline
+							? t.topbar.brokerCompactOnline
+							: t.topbar.brokerCompactOffline}
 						</span>
 						<span className="hidden xl:inline">
 							{brokerOnline ? t.topbar.brokerOnline : t.topbar.brokerOffline}

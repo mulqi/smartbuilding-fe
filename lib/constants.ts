@@ -10,25 +10,25 @@ export const SUBSYSTEMS: Record<
 > = {
   lighting: {
     title: "Lighting & Power",
-    note: "ESP32 relay integration is active for lighting controls.",
+    note: "Lighting controls are ready to use.",
   },
   hvac: {
-    title: "HVAC & Climate",
-    note: "HVAC gateway and environmental sensor integration is scheduled for Phase 2.",
+    title: "Climate control",
+    note: "Room temperature controls will be available in a future update.",
   },
   cctv: {
-    title: "CCTV & Security",
-    note: "Camera stream and recording gateway integration is scheduled for Phase 2.",
+    title: "Camera security",
+    note: "Live camera viewing will be available in a future update.",
   },
   access: {
-    title: "Access Control",
-    note: "Door controller and credential management integration is scheduled for Phase 2.",
+    title: "Door access",
+    note: "Door access controls will be available in a future update.",
   },
 };
 
 export const CATEGORY_LABELS: Record<SystemCategory, string> = {
   lighting: "Lighting",
-  hvac: "HVAC",
-  cctv: "CCTV",
-  access: "Access",
+  hvac: "Climate control",
+  cctv: "Cameras",
+  access: "Door access",
 };

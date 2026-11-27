@@ -6,6 +6,7 @@ import type { BuildingDevice, SwitchableDevice } from "@/types";
 import { getDevices, reconcileDeviceState } from "@/services";
 import {
   ALL_ZONES,
+  getZoneName,
   interpolate,
   TRANSLATIONS,
   type FloorFilter,
@@ -43,7 +44,9 @@ export const useBuildingStore = create<BuildingState>((set, get) => ({
     if (!device.isOnline) {
       const t = TRANSLATIONS[useUiStore.getState().locale];
       toast.warning(
-        interpolate(t.notifications.nodeOffline, { nodeCode: device.nodeCode }),
+        interpolate(t.notifications.nodeOffline, {
+          roomName: getZoneName(device.zone, t),
+        }),
       );
       return;
     }
@@ -72,7 +75,7 @@ export const useBuildingStore = create<BuildingState>((set, get) => ({
       const t = TRANSLATIONS[useUiStore.getState().locale];
       toast.success(
         interpolate(targetState ? t.notifications.nodeOn : t.notifications.nodeOff, {
-          nodeCode: device.nodeCode,
+          roomName: getZoneName(reconciledDevice.zone, t),
         }),
       );
     }

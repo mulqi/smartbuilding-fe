@@ -24,6 +24,6 @@ export function useReconciliationTimestamp() {
   if (lastReconciledAt === null) return messages.waiting;
 
   return interpolate(messages.lastReconciled, {
-    elapsed: formatElapsedTime(lastReconciledAt, now ?? lastReconciledAt),
+    time: formatElapsedTime(lastReconciledAt, now ?? lastReconciledAt),
   });
 }
