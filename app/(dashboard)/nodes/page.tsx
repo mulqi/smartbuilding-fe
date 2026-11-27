@@ -1,0 +1,80 @@
+"use client";
+
+import { Cpu, Radio } from "lucide-react";
+import { PageHeader, PanelCard, StatusBadge } from "@/components";
+import { useFilteredDevices } from "@/hooks";
+import { FLOORS, getFloorLabel, getZoneName, TRANSLATIONS } from "@/lib";
+import { useUiStore } from "@/store";
+
+export default function NodesPage() {
+	const nodes = useFilteredDevices("lighting");
+	const locale = useUiStore((state) => state.locale);
+	const t = TRANSLATIONS[locale];
+	return (
+		<>
+			<PageHeader title={t.nodesPage.title} subtitle={t.nodesPage.subtitle} />
+			<PanelCard padding="sm" className="overflow-x-auto">
+				<table className="w-full min-w-175 text-left">
+					<thead>
+						<tr className="border-b border-border-subtle text-[10px] font-semibold uppercase tracking-widest text-text-muted">
+							<th className="px-3 py-3">{t.nodesPage.node}</th>
+							<th className="px-3 py-3">{t.nodesPage.assignment}</th>
+							<th className="px-3 py-3">{t.nodesPage.system}</th>
+							<th className="px-3 py-3">{t.nodesPage.status}</th>
+							<th className="px-3 py-3">{t.nodesPage.lastHeartbeat}</th>
+						</tr>
+					</thead>
+					<tbody>
+						{nodes.map((node) => (
+							<tr
+								key={node.id}
+								className="border-b border-border-subtle/70 last:border-0"
+							>
+								<td className="px-3 py-4">
+									<div className="flex items-center gap-2.5">
+										<Cpu
+											size={15}
+											className="text-text-secondary"
+											strokeWidth={1.75}
+										/>
+										<span className="font-telemetry text-xs text-text-primary">
+											{node.nodeCode}
+										</span>
+									</div>
+								</td>
+								<td className="px-3 py-4 text-xs text-text-secondary">
+									{getFloorLabel(FLOORS[node.floor] ?? FLOORS[0], t)} /{" "}
+									{getZoneName(node.zone, t)}
+								</td>
+								<td className="px-3 py-4 text-xs text-text-secondary">
+									{t.nodesPage.lightingRelay}
+								</td>
+								<td className="px-3 py-4">
+									<StatusBadge
+										status={node.isOnline ? "online" : "offline"}
+										label={node.isOnline ? t.devices.online : t.devices.offline}
+									/>
+								</td>
+								<td className="px-3 py-4">
+									<span className="flex items-center gap-2 font-telemetry text-[11px] text-text-muted">
+										<Radio size={13} strokeWidth={1.75} />
+										{node.lastHeartbeat === "Not connected"
+											? t.nodesPage.notConnected
+											: new Date(node.lastHeartbeat).toLocaleTimeString(
+													locale === "id" ? "id-ID" : "en-GB",
+													{
+														hour: "2-digit",
+														minute: "2-digit",
+														second: "2-digit",
+													},
+												)}
+									</span>
+								</td>
+							</tr>
+						))}
+					</tbody>
+				</table>
+			</PanelCard>
+		</>
+	);
+}
