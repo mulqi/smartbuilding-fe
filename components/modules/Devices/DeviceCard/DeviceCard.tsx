@@ -16,9 +16,7 @@ import {
 } from "lucide-react";
 import {
   cn,
-  FLOORS,
   getDeviceName,
-  getFloorLabel,
   getZoneName,
   TRANSLATIONS,
 } from "@/lib";
@@ -48,6 +46,22 @@ function getDeviceIcon(device: DeviceCardProps["device"]): LucideIcon {
   }
 }
 
+function getDeviceIconColor(
+  category: SystemCategory,
+  isActiveCircuit: boolean,
+): string {
+  switch (category) {
+    case "lighting":
+      return isActiveCircuit ? "text-amber-400/90" : "text-text-muted";
+    case "hvac":
+      return "text-sky-400/75";
+    case "access":
+      return "text-indigo-400/75";
+    case "cctv":
+      return "text-text-muted";
+  }
+}
+
 export function DeviceCard({ device }: DeviceCardProps) {
   const toggleDevice = useBuildingStore((state) => state.toggleDevice);
   const openComingSoonModal = useUiStore((state) => state.openComingSoonModal);
@@ -59,6 +73,7 @@ export function DeviceCard({ device }: DeviceCardProps) {
   const connectionLabel = device.isOnline
     ? t.devices.online
     : t.devices.offline;
+  const categoryLabel = t.categories[device.category];
 
   const openModule = (category: SystemCategory) => {
     openComingSoonModal({
@@ -88,6 +103,7 @@ export function DeviceCard({ device }: DeviceCardProps) {
               isActiveCircuit
                 ? "bg-bg-elevated text-text-secondary"
                 : "bg-bg-primary text-text-muted",
+              getDeviceIconColor(device.category, isActiveCircuit),
             )}
           >
             {createElement(getDeviceIcon(device), {
@@ -111,16 +127,14 @@ export function DeviceCard({ device }: DeviceCardProps) {
               />
             </div>
             <p className="mt-1 text-xs text-text-muted">
-              {getZoneName(device.zone, t)} ·{" "}
-              {getFloorLabel(FLOORS[device.floor] ?? FLOORS[0], t)}
+              {categoryLabel} · {getZoneName(device.zone, t)}
             </p>
           </div>
         </div>
-        {!device.isAvailable && (
-          <span className="shrink-0 rounded-sm border border-signal-amber/25 bg-signal-amber/5 px-1.5 py-0.5 text-[9px] font-semibold tracking-wider text-signal-amber/85">
-            {t.devices.phase2}
-          </span>
-        )}
+        <span className="shrink-0 whitespace-nowrap text-[10px] font-mono uppercase tracking-wider text-text-muted">
+          {categoryLabel}
+          {!device.isAvailable && ` · ${t.devices.phase2}`}
+        </span>
       </div>
       <div className="mt-5 flex items-center justify-between gap-3 border-t border-border-subtle pt-4">
         <div className="flex min-w-0 items-center gap-2.5">

@@ -30,9 +30,9 @@ export const EN = {
 	},
 	categories: {
 		lighting: "Lighting",
-		hvac: "Climate Control",
-		cctv: "Cameras",
-		access: "Door Access",
+		hvac: "Climate",
+		cctv: "Security",
+		access: "Access",
 	},
 	topbar: {
 		selectedFloor: "Selected floor",
@@ -234,9 +234,9 @@ export const ID: TranslationDictionary = {
 	},
 	categories: {
 		lighting: "Pencahayaan",
-		hvac: "Pengatur Suhu",
-		cctv: "Kamera",
-		access: "Akses Pintu",
+		hvac: "Suhu",
+		cctv: "Keamanan",
+		access: "Akses",
 	},
 	topbar: {
 		selectedFloor: "Lantai terpilih",
