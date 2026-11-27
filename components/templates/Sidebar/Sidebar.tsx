@@ -6,6 +6,7 @@ import { usePathname } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
 import {
 	Activity,
+	Camera,
 	ChevronLeft,
 	ChevronRight,
 	Command,
@@ -13,7 +14,6 @@ import {
 	Grid2X2,
 	Lightbulb,
 	LockKeyhole,
-	Shield,
 	Cpu,
 	X,
 	type LucideIcon,
@@ -36,7 +36,7 @@ const activeItems: {
 
 const futureItems: { category: SystemCategory; icon: LucideIcon }[] = [
 	{ category: "hvac", icon: Fan },
-	{ category: "cctv", icon: Shield },
+	{ category: "cctv", icon: Camera },
 	{ category: "access", icon: LockKeyhole },
 ];
 
@@ -160,7 +160,11 @@ export function Sidebar({ className }: SidebarProps) {
 										onClick={closeAfterNavigation}
 										className={`flex h-9 items-center gap-3 rounded-md px-2.5 text-sm transition-colors ${active ? "bg-bg-elevated text-text-primary" : "text-text-secondary hover:bg-bg-elevated hover:text-text-primary"} ${isCollapsed ? "justify-center" : mobile ? "" : "justify-center md:justify-start"}`}
 									>
-										<Icon size={17} strokeWidth={1.75} />
+										<Icon
+											size={16}
+											className="h-4 w-4 shrink-0"
+											strokeWidth={1.75}
+										/>
 										{!isCollapsed && (
 											<span
 												className={

@@ -23,6 +23,11 @@ export function DeviceCard({ device }: DeviceCardProps) {
   const isSyncing =
     isLighting && device.targetState !== device.actualState;
   const ModuleIcon = categoryIcons[device.category];
+  const powerStateLabel = isLighting
+    ? device.actualState
+      ? t.devices.powerOn
+      : t.devices.powerOff
+    : "";
   const openModule = (category: SystemCategory) => {
     openComingSoonModal({
       title: t.systems[category],
@@ -30,11 +35,9 @@ export function DeviceCard({ device }: DeviceCardProps) {
       note: t.comingSoon.notes[category],
     });
   };
-  const statusLabel = !device.isOnline
-    ? t.devices.offline
-    : isSyncing
-      ? t.devices.syncing
-      : t.devices.online;
+  const connectionLabel = device.isOnline
+    ? t.devices.online
+    : t.devices.offline;
 
   return (
     <PanelCard
@@ -43,7 +46,7 @@ export function DeviceCard({ device }: DeviceCardProps) {
     >
       <div className="flex items-start justify-between gap-3">
         <div className="flex min-w-0 items-center gap-3">
-          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md border border-border-subtle bg-bg-elevated text-text-secondary">
+          <span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-md border border-border-subtle ${isLighting && !device.actualState ? "bg-bg-surface text-text-muted" : "bg-bg-elevated text-text-secondary"}`}>
             <ModuleIcon size={17} strokeWidth={1.75} />
           </span>
           <div className="min-w-0">
@@ -52,7 +55,16 @@ export function DeviceCard({ device }: DeviceCardProps) {
           </div>
         </div>
         {isLighting ? (
-          <StatusBadge status={device.isOnline ? (isSyncing ? "syncing" : "online") : "offline"} label={statusLabel} />
+          <div className="flex shrink-0 items-center gap-1.5">
+            <StatusBadge
+              status={device.isOnline ? "online" : "offline"}
+              label={connectionLabel}
+              className="whitespace-nowrap"
+            />
+            {device.isOnline && isSyncing && (
+              <StatusBadge status="syncing" label={t.devices.syncing} />
+            )}
+          </div>
         ) : (
           <StatusBadge status="soon" label={t.devices.phase2} />
         )}
@@ -61,9 +73,21 @@ export function DeviceCard({ device }: DeviceCardProps) {
         <div>
           <p className="font-telemetry text-xs text-text-muted">{device.nodeCode}</p>
           {isLighting ? (
-            <p className="mt-1 text-xs text-text-secondary">
-              {device.wattage} W {isSyncing ? `· ${t.devices.synchronizing}` : ""}
-            </p>
+            <div className="mt-1 flex flex-wrap items-center gap-2">
+              <p className={`font-telemetry text-xs tabular-nums ${device.actualState ? "text-text-secondary" : "text-text-muted"}`}>
+                {device.actualState ? device.wattage : 0} W
+              </p>
+              {device.isOnline && (
+                <span className={`inline-flex h-5 items-center rounded border px-1.5 font-telemetry text-[9px] font-semibold tracking-wider ${device.actualState ? "border-signal-emerald/30 bg-signal-emerald/10 text-signal-emerald" : "border-border-subtle bg-bg-elevated text-text-muted"}`}>
+                  {powerStateLabel}
+                </span>
+              )}
+              {isSyncing && (
+                <span className="text-xs text-signal-amber">
+                  {t.devices.synchronizing}
+                </span>
+              )}
+            </div>
           ) : (
             <p className="mt-1 text-xs text-text-secondary">{t.categories[device.category]} {t.devices.module}</p>
           )}
