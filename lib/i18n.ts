@@ -60,12 +60,12 @@ export const EN = {
 	overview: {
 		title: "Building overview",
 		subtitle: "Live status and control for GardaVolt operations.",
-		activeLights: "Active Lights",
-		activeLightsDetail: "Currently turned on",
+		activeDevices: "Active Devices",
+		activeDevicesDetail: "Currently active across systems",
 		totalPower: "Total Power",
 		totalPowerDetail: "Current electricity usage",
 		onlineNodes: "Connected Devices",
-		onlineNodesDetail: "Ready to control",
+		onlineNodesDetail: "Connected across building systems",
 		activeSubsystems: "Active Systems",
 		activeSubsystemsDetail: "Of 4 building facilities",
 		systemsOverview: "BUILDING SYSTEMS OVERVIEW",
@@ -107,8 +107,8 @@ export const EN = {
 	schedules: {
 		title: "Automated Schedules",
 		subtitle:
-			"Automate daily ON/OFF times for lighting zones and circuits. Climate and access schedules will unlock in Phase 2.",
-		newSchedule: "New Schedule",
+			"Automate daily schedules across building systems. Lighting schedules are active; climate and access schedules are previewed for Phase 2.",
+		newSchedule: "Create Schedule",
 		createTitle: "Create schedule",
 		editTitle: "Edit schedule",
 		save: "Save schedule",
@@ -133,6 +133,30 @@ export const EN = {
 		everyDay: "Every Day",
 		weekdays: "Weekdays",
 		daysOfWeek: "Days",
+		system: "Building system",
+		activeSystem: "ACTIVE",
+		phaseTwo: "PHASE 2",
+		openPhaseTwo: "Open Phase 2 preview",
+		previewToggle: "Preview schedule toggle",
+		systemLabels: {
+			lighting: "Lighting",
+			climate: "Climate",
+			access: "Door Access",
+		},
+		previewCategories: {
+			climate: "Climate",
+			access: "Access",
+		},
+		phaseTwoPreviews: {
+			climate: {
+				title: "After-Hours Climate Eco Mode",
+				target: "Mechanical Room",
+			},
+			access: {
+				title: "Main Lobby Night Lockdown",
+				target: "Main Lobby",
+			},
+		},
 		seedNames: {
 			mainLobby: "Main Lobby Operational Hours",
 			officeWorkday: "Office Workday Lighting",
@@ -160,7 +184,7 @@ export const EN = {
 		editAction: "Edit schedule",
 		deleteAction: "Delete schedule",
 		activeSchedule: "Active schedule",
-		empty: "No schedules yet. Create a rule to automate a zone or device.",
+		empty: "No active lighting schedules yet.",
 		noDevices: "No controllable lighting devices are available yet.",
 		validation: {
 			name: "Enter a schedule name.",
@@ -336,12 +360,12 @@ export const ID: TranslationDictionary = {
 	overview: {
 		title: "Ringkasan gedung",
 		subtitle: "Status langsung dan kontrol operasional GardaVolt.",
-		activeLights: "Lampu Aktif",
-		activeLightsDetail: "Sedang menyala",
+		activeDevices: "Perangkat Aktif",
+		activeDevicesDetail: "Aktif di seluruh fasilitas",
 		totalPower: "Total Daya",
 		totalPowerDetail: "Pemakaian listrik saat ini",
 		onlineNodes: "Perangkat Terhubung",
-		onlineNodesDetail: "Siap dikendalikan",
+		onlineNodesDetail: "Terhubung di seluruh fasilitas",
 		activeSubsystems: "Sistem Aktif",
 		activeSubsystemsDetail: "Dari 4 fasilitas gedung",
 		systemsOverview: "KONTROL FASILITAS GEDUNG",
@@ -383,7 +407,7 @@ export const ID: TranslationDictionary = {
 	schedules: {
 		title: "Jadwal Otomatis",
 		subtitle:
-			"Atur jadwal nyala dan mati otomatis untuk area dan sirkuit pencahayaan. Jadwal pengatur suhu & akses pintu akan hadir di Tahap 2.",
+			"Atur jadwal otomatis untuk seluruh fasilitas gedung. Jadwal pencahayaan sudah aktif; pengatur suhu dan akses pintu tersedia dalam pratinjau Tahap 2.",
 		newSchedule: "Buat Jadwal",
 		createTitle: "Buat jadwal",
 		editTitle: "Ubah jadwal",
@@ -409,6 +433,30 @@ export const ID: TranslationDictionary = {
 		everyDay: "Setiap Hari",
 		weekdays: "Hari Kerja",
 		daysOfWeek: "Hari",
+		system: "Fasilitas gedung",
+		activeSystem: "AKTIF",
+		phaseTwo: "TAHAP 2",
+		openPhaseTwo: "Buka pratinjau Tahap 2",
+		previewToggle: "Pratinjau tombol jadwal",
+		systemLabels: {
+			lighting: "Pencahayaan",
+			climate: "Pengatur Suhu",
+			access: "Akses Pintu",
+		},
+		previewCategories: {
+			climate: "Pengatur Suhu",
+			access: "Akses Pintu",
+		},
+		phaseTwoPreviews: {
+			climate: {
+				title: "Mode Hemat Pengatur Suhu Malam",
+				target: "Ruang Mekanis",
+			},
+			access: {
+				title: "Kunci Otomatis Pintu Lobi",
+				target: "Lobi Utama",
+			},
+		},
 		seedNames: {
 			mainLobby: "Operasional Lobi Utama",
 			officeWorkday: "Jam Kerja Kantor",
@@ -436,7 +484,7 @@ export const ID: TranslationDictionary = {
 		editAction: "Ubah jadwal",
 		deleteAction: "Hapus jadwal",
 		activeSchedule: "Jadwal aktif",
-		empty: "Belum ada jadwal. Buat aturan untuk otomatisasi area atau perangkat.",
+		empty: "Belum ada jadwal pencahayaan yang aktif.",
 		noDevices: "Belum ada perangkat pencahayaan yang dapat dikendalikan.",
 		validation: {
 			name: "Masukkan nama jadwal.",

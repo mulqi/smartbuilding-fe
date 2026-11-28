@@ -5,5 +5,6 @@ export interface ScheduleDialogProps {
   schedule: ScheduleRule | null;
   devices: SwitchableDevice[];
   onClose: () => void;
+  onOpenPhase2: (category: "hvac" | "access") => void;
   onSave: (schedule: Omit<ScheduleRule, "id">) => void;
 }

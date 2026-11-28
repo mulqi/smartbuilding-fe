@@ -7,16 +7,24 @@ export function useBuildingMetrics() {
   const devices = useBuildingStore((state) => state.devices);
   return useMemo(() => {
     const lights = devices.filter((device) => device.category === "lighting");
-    const onlineNodes = lights.filter((device) => device.isOnline).length;
     const activeLights = lights.filter(
       (device) => device.isOnline && device.actualState,
     );
+    const activeDevices = devices.filter(
+      (device) =>
+        device.isOnline &&
+        device.isAvailable &&
+        (device.category !== "lighting" || device.actualState),
+    );
+    const connectedDevices = devices.filter((device) => device.isOnline);
     return {
-      activeLights: activeLights.length,
+      activeDevices: activeDevices.length,
       totalWattage: activeLights.reduce((total, device) => total + device.wattage, 0),
-      onlineNodes,
+      connectedDevices: connectedDevices.length,
       activeSubsystems: new Set(
-        lights.filter((device) => device.isOnline).map((device) => device.category),
+        connectedDevices
+          .filter((device) => device.isAvailable)
+          .map((device) => device.category),
       ).size,
     };
   }, [devices]);

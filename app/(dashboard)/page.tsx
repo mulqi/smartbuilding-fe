@@ -14,7 +14,7 @@ import {
 	PanelCard,
 	ZoneMasterControl,
 } from "@/components";
-import { Cpu, Layers, Lightbulb, Zap } from "lucide-react";
+import { Cpu, Layers, Power, Zap } from "lucide-react";
 import {
 	FLOORS,
 	getFloorLabel,
@@ -52,10 +52,10 @@ export default function OverviewPage() {
 				className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4"
 			>
 				<MetricCounter
-					label={t.overview.activeLights}
-					value={metrics.activeLights}
-					icon={Lightbulb}
-					detail={t.overview.activeLightsDetail}
+					label={t.overview.activeDevices}
+					value={metrics.activeDevices}
+					icon={Power}
+					detail={t.overview.activeDevicesDetail}
 				/>
 				<MetricCounter
 					label={t.overview.totalPower}
@@ -68,7 +68,7 @@ export default function OverviewPage() {
 				/>
 				<MetricCounter
 					label={t.overview.onlineNodes}
-					value={metrics.onlineNodes}
+					value={metrics.connectedDevices}
 					icon={Cpu}
 					detail={t.overview.onlineNodesDetail}
 				/>

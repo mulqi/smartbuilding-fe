@@ -50,6 +50,7 @@ function ScheduleDialogForm({
   schedule,
   devices,
   onClose,
+  onOpenPhase2,
   onSave,
 }: Omit<ScheduleDialogProps, "open">) {
   const locale = useUiStore((state) => state.locale);
@@ -188,6 +189,39 @@ function ScheduleDialogForm({
         </h2>
 
         <form className="mt-5 space-y-4" onSubmit={handleSubmit}>
+          <fieldset>
+            <legend className="mb-2 text-xs font-medium text-text-secondary">
+              {t.schedules.system}
+            </legend>
+            <div className="grid grid-cols-3 gap-2">
+              <span className="flex min-h-11 flex-col justify-center rounded-md border border-signal-emerald/30 bg-signal-emerald/5 px-2.5">
+                <span className="text-xs font-medium text-text-primary">
+                  {t.schedules.systemLabels.lighting}
+                </span>
+                <span className="mt-0.5 font-mono text-[9px] uppercase tracking-wider text-signal-emerald/85">
+                  {t.schedules.activeSystem}
+                </span>
+              </span>
+              {(["hvac", "access"] as const).map((category) => (
+                <button
+                  key={category}
+                  type="button"
+                  onClick={() => onOpenPhase2(category)}
+                  className="flex min-h-11 flex-col justify-center rounded-md border border-border-subtle bg-bg-primary px-2.5 text-left transition-colors hover:border-signal-amber/30 hover:bg-bg-elevated"
+                >
+                  <span className="text-xs font-medium text-text-secondary">
+                    {t.schedules.systemLabels[
+                      category === "hvac" ? "climate" : "access"
+                    ]}
+                  </span>
+                  <span className="mt-0.5 font-mono text-[9px] uppercase tracking-wider text-signal-amber/85">
+                    {t.schedules.phaseTwo}
+                  </span>
+                </button>
+              ))}
+            </div>
+          </fieldset>
+
               <div>
                 <label
                   htmlFor="schedule-name"
