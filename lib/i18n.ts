@@ -86,6 +86,7 @@ export const EN = {
 	},
 	reconciliation: {
 		lastReconciled: "Updated {{time}} ago",
+		justNow: "Just now",
 		waiting: "Waiting for the first update",
 	},
 	lightingPage: {
@@ -442,6 +443,7 @@ export const ID: TranslationDictionary = {
 	},
 	reconciliation: {
 		lastReconciled: "Diperbarui {{time}} lalu",
+		justNow: "Baru saja",
 		waiting: "Menunggu pembaruan pertama",
 	},
 	lightingPage: {

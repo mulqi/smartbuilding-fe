@@ -1,5 +1,6 @@
 import { clsx, type ClassValue } from "clsx";
 import { twMerge } from "tailwind-merge";
+import type { Locale } from "./i18n";
 import type { BuildingDevice } from "@/types";
 
 export function cn(...inputs: ClassValue[]): string {
@@ -23,15 +24,23 @@ export function groupDevicesByFloor<T extends Pick<BuildingDevice, "floor">>(
   return [...groups.entries()].sort(([floorA], [floorB]) => floorA - floorB);
 }
 
-export function formatElapsedTime(timestamp: number, now: number): string {
+export function formatElapsedTime(
+  timestamp: number,
+  now: number,
+  locale: Locale,
+): string {
   const seconds = Math.max(1, Math.floor((now - timestamp) / 1000));
-  if (seconds < 60) return `${seconds}s`;
+  const units =
+    locale === "id"
+      ? { second: "d", minute: "m", hour: "j", day: "h" }
+      : { second: "s", minute: "m", hour: "h", day: "d" };
+  if (seconds < 60) return `${seconds}${units.second}`;
 
   const minutes = Math.floor(seconds / 60);
-  if (minutes < 60) return `${minutes}m`;
+  if (minutes < 60) return `${minutes}${units.minute}`;
 
   const hours = Math.floor(minutes / 60);
-  if (hours < 24) return `${hours}h`;
+  if (hours < 24) return `${hours}${units.hour}`;
 
-  return `${Math.floor(hours / 24)}d`;
+  return `${Math.floor(hours / 24)}${units.day}`;
 }

@@ -23,7 +23,10 @@ export function useReconciliationTimestamp() {
   const messages = TRANSLATIONS[locale].reconciliation;
   if (lastReconciledAt === null) return messages.waiting;
 
+  const currentTime = now ?? lastReconciledAt;
+  if (currentTime - lastReconciledAt < 1000) return messages.justNow;
+
   return interpolate(messages.lastReconciled, {
-    time: formatElapsedTime(lastReconciledAt, now ?? lastReconciledAt),
+    time: formatElapsedTime(lastReconciledAt, currentTime, locale),
   });
 }
