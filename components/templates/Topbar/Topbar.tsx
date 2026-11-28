@@ -2,15 +2,18 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { ChevronDown, Command, LogOut, Menu, Siren, UserRound } from "lucide-react";
+import {
+	ChevronDown,
+	Command,
+	LogOut,
+	Menu,
+	Siren,
+	UserRound,
+} from "lucide-react";
 import { FLOORS, getFloorLabel, TRANSLATIONS, type FloorFilter } from "@/lib";
 import { realtimeService } from "@/services";
 import { useAuthStore, useBuildingStore, useUiStore } from "@/store";
-import {
-	Button,
-	LanguageSwitcher,
-	ThemeSwitcher,
-} from "@/components/core";
+import { Button, LanguageSwitcher, ThemeSwitcher } from "@/components/core";
 import type { TopbarProps } from "./Topbar.interface";
 
 export function Topbar({ className }: TopbarProps) {
@@ -116,7 +119,7 @@ export function Topbar({ className }: TopbarProps) {
 							brokerOnline ? "bg-emerald-500/85" : "bg-red-600/80"
 						}`}
 					/>
-					<span className="font-mono text-xs tracking-wide text-[var(--text-secondary)]">
+					<span className="font-mono text-xs tracking-wide text-text-secondary">
 						<span className="md:inline xl:hidden">
 							{brokerOnline
 								? t.topbar.brokerCompactOnline
