@@ -1,3 +1,4 @@
+export * from "./AddDeviceModal";
 export * from "./DeviceCard";
 export * from "./DeleteDeviceModal";
 export * from "./DeviceGrid";

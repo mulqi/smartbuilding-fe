@@ -32,3 +32,11 @@ export const CATEGORY_LABELS: Record<SystemCategory, string> = {
   cctv: "Cameras",
   access: "Door access",
 };
+
+export const TECHNICIAN_MODULES = [
+  { id: "ESP32_L1_01", floor: 1 },
+  { id: "ESP32_L2_01", floor: 2 },
+  { id: "ESP32_L3_01", floor: 3 },
+] as const;
+
+export const CHANNEL_GPIO_PINS = [26, 27, 14, 12, 33, 32, 25, 23] as const;

@@ -1,15 +1,31 @@
 "use client";
 
+import { useState, type FormEvent } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { Activity, ArrowRight, LockKeyhole } from "lucide-react";
 import { toast } from "sonner";
 import { Button, PanelCard, StatusBadge } from "@/components";
 import { TRANSLATIONS } from "@/lib";
-import { useUiStore } from "@/store";
+import { useAuthStore, useUiStore } from "@/store";
 
 export default function LoginPage() {
+	const router = useRouter();
 	const locale = useUiStore((state) => state.locale);
+	const login = useAuthStore((state) => state.login);
 	const t = TRANSLATIONS[locale];
+	const [email, setEmail] = useState("admin@gardavolt.id");
+	const [password, setPassword] = useState("");
+
+	const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
+		event.preventDefault();
+		if (!login(email, password)) {
+			toast.error(t.loginPage.signInFailed);
+			return;
+		}
+		toast.success(t.loginPage.signedIn);
+		router.replace("/");
+	};
 
 	return (
 		<main className="flex min-h-screen items-center justify-center bg-bg-primary p-5">
@@ -35,18 +51,14 @@ export default function LoginPage() {
 					<p className="mt-2 text-sm leading-6 text-text-secondary">
 						{t.loginPage.description}
 					</p>
-					<form
-						className="mt-6 space-y-4"
-						onSubmit={(event) => {
-							event.preventDefault();
-							toast.info(t.loginPage.authUnavailable);
-						}}
-					>
+					<form className="mt-6 space-y-4" onSubmit={handleSubmit}>
 						<label className="block space-y-2 text-xs font-medium text-text-secondary">
 							{t.loginPage.email}
 							<input
 								type="email"
 								required
+								value={email}
+								onChange={(event) => setEmail(event.target.value)}
 								autoComplete="username"
 								placeholder={t.loginPage.emailPlaceholder}
 								className="h-10 w-full rounded-md border border-border-subtle bg-bg-primary px-3 text-sm text-text-primary outline-none placeholder:text-text-muted focus:border-border-active"
@@ -57,6 +69,8 @@ export default function LoginPage() {
 							<input
 								type="password"
 								required
+								value={password}
+								onChange={(event) => setPassword(event.target.value)}
 								autoComplete="current-password"
 								placeholder={t.loginPage.passwordPlaceholder}
 								className="h-10 w-full rounded-md border border-border-subtle bg-bg-primary px-3 text-sm text-text-primary outline-none placeholder:text-text-muted focus:border-border-active"
@@ -67,6 +81,9 @@ export default function LoginPage() {
 							<ArrowRight size={15} strokeWidth={1.75} />
 						</Button>
 					</form>
+					<p className="mt-4 text-xs leading-5 text-text-muted">
+						{t.loginPage.demoHint}
+					</p>
 					<p className="mt-5 border-t border-border-subtle pt-4 text-center text-xs text-text-muted">
 						{t.loginPage.accessNote}
 					</p>

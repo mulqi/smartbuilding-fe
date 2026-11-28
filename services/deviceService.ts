@@ -1,4 +1,9 @@
-import type { BuildingDevice, SwitchableDevice } from "@/types";
+import type {
+  BuildingDevice,
+  DeviceRegistrationInput,
+  SwitchableDevice,
+} from "@/types";
+import { CHANNEL_GPIO_PINS } from "@/lib";
 import { apiClient } from "./apiClient";
 
 const initialDevices: BuildingDevice[] = [
@@ -161,6 +166,57 @@ const initialDevices: BuildingDevice[] = [
 
 export async function getDevices(): Promise<BuildingDevice[]> {
   return apiClient.get(initialDevices.map((device) => ({ ...device })));
+}
+
+export function createRegisteredDevice(
+  input: DeviceRegistrationInput,
+  devices: BuildingDevice[],
+): BuildingDevice {
+  const controllerModule = devices.find(
+    (device) => (device.controllerId ?? device.nodeCode) === input.controllerId,
+  );
+  const common = {
+    id: crypto.randomUUID(),
+    nodeCode: input.controllerId,
+    controllerId: input.controllerId,
+    channel: input.channel,
+    gpioPin: CHANNEL_GPIO_PINS[input.channel - 1],
+    contactMode: "NO" as const,
+    mqttTopic: `gardavolt/${input.controllerId}/ch${input.channel}/command`,
+    name: input.name.trim(),
+    floor: input.floor,
+    zone: input.zone.trim(),
+    isOnline: controllerModule?.isOnline ?? false,
+    lastHeartbeat: controllerModule?.isOnline
+      ? new Date().toISOString()
+      : "Not connected",
+  };
+
+  switch (input.category) {
+    case "lighting":
+      return {
+        ...common,
+        category: "lighting",
+        isAvailable: true,
+        targetState: false,
+        actualState: false,
+        wattage: 0,
+      };
+    case "cctv":
+      return {
+        ...common,
+        category: "cctv",
+        isAvailable: false,
+        resolution: "1080p",
+      };
+    case "hvac":
+    case "access":
+      return {
+        ...common,
+        category: input.category,
+        isAvailable: false,
+      };
+  }
 }
 
 export async function reconcileDeviceState(

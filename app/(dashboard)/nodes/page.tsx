@@ -1,8 +1,10 @@
 "use client";
 
 import { useState } from "react";
-import { Cpu, Radio, Trash2 } from "lucide-react";
+import { Cpu, Plus, Radio, Trash2 } from "lucide-react";
 import {
+	AddDeviceModal,
+	Button,
 	DeleteDeviceModal,
 	PageHeader,
 	PanelCard,
@@ -25,9 +27,24 @@ export default function NodesPage() {
 	const t = TRANSLATIONS[locale];
 	const [deviceToRemove, setDeviceToRemove] =
 		useState<BuildingDevice | null>(null);
+	const [addDeviceOpen, setAddDeviceOpen] = useState(false);
 	return (
 		<>
-			<PageHeader title={t.nodesPage.title} subtitle={t.nodesPage.subtitle} />
+			<PageHeader
+				title={t.nodesPage.title}
+				subtitle={t.nodesPage.subtitle}
+				action={
+					<Button
+						type="button"
+						variant="primary"
+						onClick={() => setAddDeviceOpen(true)}
+						className="shrink-0"
+					>
+						<Plus size={16} className="h-4 w-4" strokeWidth={1.75} />
+						{t.addDevice.addButton}
+					</Button>
+				}
+			/>
 			<PanelCard padding="sm" className="overflow-x-auto">
 				<table className="w-full min-w-175 text-left">
 					<thead>
@@ -115,6 +132,10 @@ export default function NodesPage() {
 					removeDevice(deviceId);
 					setDeviceToRemove(null);
 				}}
+			/>
+			<AddDeviceModal
+				open={addDeviceOpen}
+				onClose={() => setAddDeviceOpen(false)}
 			/>
 		</>
 	);

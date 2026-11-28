@@ -165,11 +165,14 @@ export function DeviceCard({ device }: DeviceCardProps) {
             <>
               <p
                 className={cn(
-                  "shrink-0 whitespace-nowrap font-mono text-lg font-semibold tracking-tight tabular-nums",
+                  "shrink-0 whitespace-nowrap font-mono font-semibold tracking-tight tabular-nums",
+                  device.wattage === 0 ? "text-[10px]" : "text-lg",
                   isActiveCircuit ? "text-text-primary" : "text-text-muted",
                 )}
               >
-                {isActiveCircuit ? device.wattage : 0} W
+                {device.wattage === 0
+                  ? t.devices.powerNotConfigured
+                  : `${isActiveCircuit ? device.wattage : 0} W`}
               </p>
               <span
                 aria-hidden="true"
@@ -181,6 +184,7 @@ export function DeviceCard({ device }: DeviceCardProps) {
           )}
           <p className="min-w-0 truncate font-mono text-[11px] tabular-nums text-text-muted">
             {device.nodeCode}
+            {device.channel ? ` · CH${device.channel}` : ""}
           </p>
           <button
             type="button"

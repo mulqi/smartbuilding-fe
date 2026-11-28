@@ -12,6 +12,11 @@ export type ScheduleDay =
 export interface BaseDevice {
   id: string;
   nodeCode: string;
+  controllerId?: string;
+  channel?: number;
+  gpioPin?: number;
+  contactMode?: "NO";
+  mqttTopic?: string;
   name: string;
   category: SystemCategory;
   floor: number;
@@ -27,6 +32,15 @@ export interface SwitchableDevice extends BaseDevice {
   targetState: boolean;
   actualState: boolean;
   wattage: number;
+}
+
+export interface DeviceRegistrationInput {
+  name: string;
+  category: SystemCategory;
+  floor: number;
+  zone: string;
+  controllerId: string;
+  channel: number;
 }
 
 export interface CctvDevice extends BaseDevice {

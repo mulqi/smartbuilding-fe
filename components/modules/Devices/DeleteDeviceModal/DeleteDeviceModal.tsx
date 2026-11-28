@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 import { createPortal } from "react-dom";
 import { AnimatePresence, motion } from "framer-motion";
 import { Button } from "@/components/core";
@@ -22,11 +22,6 @@ export function DeleteDeviceModal({
 }: DeleteDeviceModalProps) {
   const locale = useUiStore((state) => state.locale);
   const t = TRANSLATIONS[locale];
-  const [mounted, setMounted] = useState(false);
-
-  useEffect(() => {
-    setMounted(true);
-  }, []);
 
   useEffect(() => {
     if (!open) return;
@@ -37,7 +32,7 @@ export function DeleteDeviceModal({
     return () => window.removeEventListener("keydown", closeOnEscape);
   }, [open, onClose]);
 
-  return mounted
+  return typeof document !== "undefined"
     ? createPortal(
         <AnimatePresence>
           {open && device && (

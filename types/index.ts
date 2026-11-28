@@ -3,6 +3,7 @@ export type {
   BuildingDevice,
   ComingSoonPayload,
   CctvDevice,
+  DeviceRegistrationInput,
   ScheduleDay,
   ScheduleRule,
   ScheduleTargetType,

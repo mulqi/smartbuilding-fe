@@ -1,9 +1,11 @@
 "use client";
 
-import { Command, Menu, Siren } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { useRouter } from "next/navigation";
+import { ChevronDown, Command, LogOut, Menu, Siren, UserRound } from "lucide-react";
 import { FLOORS, getFloorLabel, TRANSLATIONS, type FloorFilter } from "@/lib";
 import { realtimeService } from "@/services";
-import { useBuildingStore, useUiStore } from "@/store";
+import { useAuthStore, useBuildingStore, useUiStore } from "@/store";
 import {
 	Button,
 	LanguageSwitcher,
@@ -12,6 +14,9 @@ import {
 import type { TopbarProps } from "./Topbar.interface";
 
 export function Topbar({ className }: TopbarProps) {
+	const router = useRouter();
+	const accountMenuRef = useRef<HTMLDivElement>(null);
+	const [accountMenuOpen, setAccountMenuOpen] = useState(false);
 	const brokerStatus = realtimeService.getBrokerStatus();
 	const brokerOnline = brokerStatus === "connected";
 	const selectedFloor = useBuildingStore((state) => state.selectedFloor);
@@ -23,8 +28,37 @@ export function Topbar({ className }: TopbarProps) {
 		(state) => state.toggleCommandPalette,
 	);
 	const toggleMobileSidebar = useUiStore((state) => state.toggleMobileSidebar);
+	const adminUser = useAuthStore((state) => state.adminUser);
+	const logout = useAuthStore((state) => state.logout);
 	const locale = useUiStore((state) => state.locale);
 	const t = TRANSLATIONS[locale];
+
+	useEffect(() => {
+		if (!accountMenuOpen) return;
+		const closeOnOutsideClick = (event: PointerEvent) => {
+			if (
+				event.target instanceof Node &&
+				!accountMenuRef.current?.contains(event.target)
+			) {
+				setAccountMenuOpen(false);
+			}
+		};
+		const closeOnEscape = (event: KeyboardEvent) => {
+			if (event.key === "Escape") setAccountMenuOpen(false);
+		};
+		document.addEventListener("pointerdown", closeOnOutsideClick);
+		document.addEventListener("keydown", closeOnEscape);
+		return () => {
+			document.removeEventListener("pointerdown", closeOnOutsideClick);
+			document.removeEventListener("keydown", closeOnEscape);
+		};
+	}, [accountMenuOpen]);
+
+	const handleSignOut = () => {
+		logout();
+		setAccountMenuOpen(false);
+		router.replace("/login");
+	};
 
 	return (
 		<header
@@ -110,6 +144,52 @@ export function Topbar({ className }: TopbarProps) {
 						{t.topbar.emergencyMasterOff}
 					</span>
 				</Button>
+				<div ref={accountMenuRef} className="relative">
+					<button
+						type="button"
+						aria-label={`${t.topbar.adminAccount}: ${adminUser.name}`}
+						aria-haspopup="menu"
+						aria-expanded={accountMenuOpen}
+						onClick={() => setAccountMenuOpen((isOpen) => !isOpen)}
+						className="inline-flex h-9 max-w-40 shrink-0 items-center gap-2 rounded-md border border-border-subtle bg-bg-surface px-2.5 text-text-secondary transition-colors hover:border-border-active hover:bg-bg-elevated hover:text-text-primary xl:max-w-52"
+					>
+						<UserRound size={15} className="shrink-0" strokeWidth={1.75} />
+						<span className="hidden truncate text-xs font-medium lg:inline">
+							{adminUser.name}
+						</span>
+						<ChevronDown
+							size={13}
+							className="hidden shrink-0 lg:block"
+							strokeWidth={1.75}
+							aria-hidden="true"
+						/>
+					</button>
+					{accountMenuOpen && (
+						<div
+							role="menu"
+							aria-label={t.topbar.adminAccount}
+							className="absolute right-0 top-full z-40 mt-2 w-64 rounded-md border border-border-subtle bg-bg-surface p-2"
+						>
+							<div className="border-b border-border-subtle px-3 py-2">
+								<p className="truncate text-sm font-medium text-text-primary">
+									{adminUser.name}
+								</p>
+								<p className="mt-1 truncate font-mono text-[11px] text-text-muted">
+									{adminUser.email}
+								</p>
+							</div>
+							<button
+								type="button"
+								role="menuitem"
+								onClick={handleSignOut}
+								className="mt-1 flex w-full items-center gap-2 rounded px-3 py-2 text-left text-xs text-text-secondary transition-colors hover:bg-bg-elevated hover:text-text-primary"
+							>
+								<LogOut size={14} strokeWidth={1.75} />
+								{t.topbar.signOut}
+							</button>
+						</div>
+					)}
+				</div>
 			</div>
 		</header>
 	);

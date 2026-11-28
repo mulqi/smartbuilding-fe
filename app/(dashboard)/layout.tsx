@@ -1,15 +1,24 @@
 "use client";
 
 import { useEffect } from "react";
+import { useRouter } from "next/navigation";
 import { CommandPalette, ComingSoonModal, Sidebar, Topbar } from "@/components";
-import { useBuildingStore } from "@/store";
+import { useAuthStore, useBuildingStore } from "@/store";
 
 export default function DashboardLayout({ children }: LayoutProps<"/">) {
+  const router = useRouter();
+  const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
   const fetchDevices = useBuildingStore((state) => state.fetchDevices);
 
   useEffect(() => {
+    if (!isAuthenticated) {
+      router.replace("/login");
+      return;
+    }
     void fetchDevices();
-  }, [fetchDevices]);
+  }, [fetchDevices, isAuthenticated, router]);
+
+  if (!isAuthenticated) return null;
 
   return (
     <div className="flex h-screen overflow-hidden bg-bg-primary">

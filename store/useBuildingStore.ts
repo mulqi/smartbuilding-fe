@@ -4,11 +4,16 @@ import { create } from "zustand";
 import { toast } from "sonner";
 import type {
   BuildingDevice,
+  DeviceRegistrationInput,
   ScheduleDay,
   ScheduleRule,
   SwitchableDevice,
 } from "@/types";
-import { getDevices, reconcileDeviceState } from "@/services";
+import {
+  createRegisteredDevice,
+  getDevices,
+  reconcileDeviceState,
+} from "@/services";
 import {
   ALL_ZONES,
   getDeviceName,
@@ -26,6 +31,7 @@ interface BuildingState {
   selectedZone: string;
   lastReconciledAt: number | null;
   fetchDevices: () => Promise<void>;
+  addDevice: (device: DeviceRegistrationInput) => boolean;
   addSchedule: (schedule: Omit<ScheduleRule, "id">) => void;
   toggleSchedule: (scheduleId: string, enabled?: boolean) => void;
   updateSchedule: (schedule: ScheduleRule) => void;
@@ -83,6 +89,44 @@ export const useBuildingStore = create<BuildingState>((set, get) => ({
   fetchDevices: async () => {
     const devices = await getDevices();
     set({ devices });
+  },
+  addDevice: (registration) => {
+    const t = TRANSLATIONS[useUiStore.getState().locale];
+    const controllerId = registration.controllerId.trim();
+    const isValidControllerId = /^[A-Za-z0-9_-]+$/.test(controllerId);
+    if (
+      !isValidControllerId ||
+      !Number.isInteger(registration.channel) ||
+      registration.channel < 1 ||
+      registration.channel > 8
+    ) {
+      toast.error(t.addDevice.validation.module);
+      return false;
+    }
+
+    const devices = get().devices;
+    const channelInUse = devices.some(
+      (device) =>
+        (device.controllerId ?? device.nodeCode) === controllerId &&
+        (device.channel ?? 1) === registration.channel,
+    );
+    if (channelInUse) {
+      toast.error(t.notifications.channelAlreadyUsed);
+      return false;
+    }
+
+    const device = createRegisteredDevice(
+      { ...registration, controllerId },
+      devices,
+    );
+    set((state) => ({
+      devices: [...state.devices, device],
+      lastReconciledAt: Date.now(),
+    }));
+    toast.success(
+      interpolate(t.notifications.deviceAdded, { name: device.name }),
+    );
+    return true;
   },
   addSchedule: (schedule) => {
     set((state) => ({
