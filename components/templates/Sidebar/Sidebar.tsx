@@ -9,6 +9,7 @@ import {
 	Camera,
 	ChevronLeft,
 	ChevronRight,
+	Clock,
 	Fan,
 	Grid2X2,
 	Lightbulb,
@@ -24,7 +25,7 @@ import type { TranslationDictionary } from "@/lib";
 import type { SidebarProps } from "./Sidebar.interface";
 
 const activeItems: {
-	id: "overview" | "lighting" | "nodes";
+	id: "overview" | "lighting" | "nodes" | "schedules";
 	label: keyof TranslationDictionary["sidebar"];
 	href: string;
 	icon: LucideIcon;
@@ -32,6 +33,7 @@ const activeItems: {
 	{ id: "overview", label: "overview", href: "/", icon: Grid2X2 },
 	{ id: "lighting", label: "lightingPower", href: "/lighting", icon: Lightbulb },
 	{ id: "nodes", label: "deviceNodes", href: "/nodes", icon: Cpu },
+	{ id: "schedules", label: "schedules", href: "/schedules", icon: Clock },
 ];
 
 const futureItems: { id: Exclude<SystemCategory, "lighting">; icon: LucideIcon }[] = [

@@ -2,7 +2,12 @@
 
 import { create } from "zustand";
 import { toast } from "sonner";
-import type { BuildingDevice, SwitchableDevice } from "@/types";
+import type {
+  BuildingDevice,
+  ScheduleDay,
+  ScheduleRule,
+  SwitchableDevice,
+} from "@/types";
 import { getDevices, reconcileDeviceState } from "@/services";
 import {
   ALL_ZONES,
@@ -15,10 +20,15 @@ import { useUiStore } from "./useUiStore";
 
 interface BuildingState {
   devices: BuildingDevice[];
+  schedules: ScheduleRule[];
   selectedFloor: FloorFilter;
   selectedZone: string;
   lastReconciledAt: number | null;
   fetchDevices: () => Promise<void>;
+  addSchedule: (schedule: Omit<ScheduleRule, "id">) => void;
+  toggleSchedule: (scheduleId: string, enabled?: boolean) => void;
+  updateSchedule: (schedule: ScheduleRule) => void;
+  deleteSchedule: (scheduleId: string) => void;
   setSelectedFloor: (floor: FloorFilter) => void;
   setSelectedZone: (zone: string) => void;
   toggleDevice: (deviceId: string, targetState?: boolean) => Promise<void>;
@@ -26,14 +36,89 @@ interface BuildingState {
   emergencyMasterOff: () => Promise<void>;
 }
 
+const EVERY_DAY: ScheduleDay[] = [
+  "MON",
+  "TUE",
+  "WED",
+  "THU",
+  "FRI",
+  "SAT",
+  "SUN",
+];
+const WEEKDAYS: ScheduleDay[] = ["MON", "TUE", "WED", "THU", "FRI"];
+
+const initialSchedules: ScheduleRule[] = [
+  {
+    id: "schedule-main-lobby",
+    name: "Main Lobby Operational Hours",
+    targetType: "ZONE",
+    targetId: "Main Lobby",
+    targetLabel: "Main Lobby",
+    onTime: "07:00",
+    offTime: "22:00",
+    days: EVERY_DAY,
+    enabled: true,
+  },
+  {
+    id: "schedule-office-workday",
+    name: "Office Workday Lighting",
+    targetType: "DEVICE",
+    targetId: "light-l2-open",
+    targetLabel: "Open office",
+    onTime: "07:30",
+    offTime: "19:00",
+    days: WEEKDAYS,
+    enabled: true,
+  },
+];
+
 export const useBuildingStore = create<BuildingState>((set, get) => ({
   devices: [],
+  schedules: initialSchedules,
   selectedFloor: "All Floors",
   selectedZone: ALL_ZONES,
   lastReconciledAt: null,
   fetchDevices: async () => {
     const devices = await getDevices();
     set({ devices });
+  },
+  addSchedule: (schedule) => {
+    set((state) => ({
+      schedules: [...state.schedules, { ...schedule, id: crypto.randomUUID() }],
+    }));
+    toast.success(TRANSLATIONS[useUiStore.getState().locale].schedules.created);
+  },
+  toggleSchedule: (scheduleId, requestedEnabled) => {
+    const schedule = get().schedules.find((item) => item.id === scheduleId);
+    if (!schedule) return;
+    const enabled = requestedEnabled ?? !schedule.enabled;
+    set((state) => ({
+      schedules: state.schedules.map((item) =>
+        item.id === scheduleId ? { ...item, enabled } : item,
+      ),
+    }));
+    const t = TRANSLATIONS[useUiStore.getState().locale].schedules;
+    toast.success(
+      interpolate(enabled ? t.enabledToast : t.disabledToast, {
+        name: schedule.name,
+      }),
+    );
+  },
+  updateSchedule: (schedule) => {
+    if (!get().schedules.some((item) => item.id === schedule.id)) return;
+    set((state) => ({
+      schedules: state.schedules.map((item) =>
+        item.id === schedule.id ? schedule : item,
+      ),
+    }));
+    toast.success(TRANSLATIONS[useUiStore.getState().locale].schedules.updated);
+  },
+  deleteSchedule: (scheduleId) => {
+    if (!get().schedules.some((item) => item.id === scheduleId)) return;
+    set((state) => ({
+      schedules: state.schedules.filter((item) => item.id !== scheduleId),
+    }));
+    toast.success(TRANSLATIONS[useUiStore.getState().locale].schedules.deleted);
   },
   setSelectedFloor: (selectedFloor) =>
     set({ selectedFloor, selectedZone: ALL_ZONES }),

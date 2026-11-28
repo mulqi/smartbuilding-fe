@@ -4,6 +4,7 @@ import { createElement } from "react";
 import {
   ArrowUpRight,
   Camera,
+  Clock,
   Columns,
   DoorClosed,
   LampCeiling,
@@ -74,6 +75,24 @@ export function DeviceCard({ device }: DeviceCardProps) {
     ? t.devices.online
     : t.devices.offline;
   const categoryLabel = t.categories[device.category];
+  const activeSchedule = useBuildingStore((state) => {
+    const matchingSchedules = state.schedules.filter(
+      (schedule) =>
+        schedule.enabled &&
+        ((schedule.targetType === "DEVICE" &&
+          (schedule.targetId === device.id ||
+            schedule.targetId === device.nodeCode)) ||
+          (schedule.targetType === "ZONE" &&
+            schedule.targetId === device.zone)),
+    );
+    return (
+      matchingSchedules.find((schedule) => schedule.targetType === "DEVICE") ??
+      matchingSchedules.find((schedule) => schedule.targetType === "ZONE")
+    );
+  });
+  const scheduleLabel = activeSchedule
+    ? `${t.schedules.activeSchedule}: ${activeSchedule.onTime} - ${activeSchedule.offTime}`
+    : "";
 
   const openModule = (category: SystemCategory) => {
     openComingSoonModal({
@@ -159,6 +178,21 @@ export function DeviceCard({ device }: DeviceCardProps) {
           <p className="min-w-0 truncate font-mono text-[11px] tabular-nums text-text-muted">
             {device.nodeCode}
           </p>
+          {activeSchedule && (
+            <span
+              role="img"
+              aria-label={scheduleLabel}
+              title={scheduleLabel}
+              className="shrink-0 text-text-muted"
+            >
+              <Clock
+                size={12}
+                className="h-3 w-3"
+                strokeWidth={1.75}
+                aria-hidden="true"
+              />
+            </span>
+          )}
         </div>
         {isLighting ? (
           <TactileSwitch

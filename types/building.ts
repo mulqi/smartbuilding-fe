@@ -1,4 +1,13 @@
 export type SystemCategory = "lighting" | "hvac" | "cctv" | "access";
+export type ScheduleTargetType = "ZONE" | "DEVICE";
+export type ScheduleDay =
+  | "MON"
+  | "TUE"
+  | "WED"
+  | "THU"
+  | "FRI"
+  | "SAT"
+  | "SUN";
 
 export interface BaseDevice {
   id: string;
@@ -37,4 +46,16 @@ export interface ComingSoonPayload {
   title: string;
   category: SystemCategory;
   note: string;
+}
+
+export interface ScheduleRule {
+  id: string;
+  name: string;
+  targetType: ScheduleTargetType;
+  targetId: string;
+  targetLabel: string;
+  onTime: string;
+  offTime: string;
+  days: ScheduleDay[];
+  enabled: boolean;
 }
