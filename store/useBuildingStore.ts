@@ -11,6 +11,7 @@ import type {
 import { getDevices, reconcileDeviceState } from "@/services";
 import {
   ALL_ZONES,
+  getDeviceName,
   getZoneName,
   interpolate,
   TRANSLATIONS,
@@ -32,6 +33,7 @@ interface BuildingState {
   setSelectedFloor: (floor: FloorFilter) => void;
   setSelectedZone: (zone: string) => void;
   toggleDevice: (deviceId: string, targetState?: boolean) => Promise<void>;
+  removeDevice: (deviceId: string) => void;
   masterFloorOff: (floor?: number) => Promise<void>;
   emergencyMasterOff: () => Promise<void>;
 }
@@ -123,6 +125,26 @@ export const useBuildingStore = create<BuildingState>((set, get) => ({
   setSelectedFloor: (selectedFloor) =>
     set({ selectedFloor, selectedZone: ALL_ZONES }),
   setSelectedZone: (selectedZone) => set({ selectedZone }),
+  removeDevice: (deviceId) => {
+    const device = get().devices.find((item) => item.id === deviceId);
+    if (!device) return;
+
+    set((state) => ({
+      devices: state.devices.filter((item) => item.id !== deviceId),
+      schedules: state.schedules.filter(
+        (schedule) =>
+          schedule.targetType !== "DEVICE" || schedule.targetId !== deviceId,
+      ),
+      lastReconciledAt: Date.now(),
+    }));
+
+    const t = TRANSLATIONS[useUiStore.getState().locale];
+    toast.success(
+      interpolate(t.notifications.deviceRemoved, {
+        name: getDeviceName(device.id, device.name, t),
+      }),
+    );
+  },
   toggleDevice: async (deviceId, requestedState) => {
     const device = get().devices.find((item) => item.id === deviceId);
     if (!device || device.category !== "lighting") return;

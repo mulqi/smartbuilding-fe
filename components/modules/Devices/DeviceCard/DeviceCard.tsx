@@ -1,6 +1,6 @@
 "use client";
 
-import { createElement } from "react";
+import { createElement, useState } from "react";
 import {
   ArrowUpRight,
   Camera,
@@ -13,6 +13,7 @@ import {
   PanelTop,
   Spotlight,
   Thermometer,
+  Trash2,
   type LucideIcon,
 } from "lucide-react";
 import {
@@ -24,6 +25,7 @@ import {
 import { useBuildingStore, useUiStore } from "@/store";
 import { PanelCard, TactileSwitch } from "@/components/core";
 import type { SystemCategory } from "@/types";
+import { DeleteDeviceModal } from "../DeleteDeviceModal";
 import type { DeviceCardProps } from "./DeviceCard.interface";
 
 function getDeviceIcon(device: DeviceCardProps["device"]): LucideIcon {
@@ -65,9 +67,11 @@ function getDeviceIconColor(
 
 export function DeviceCard({ device }: DeviceCardProps) {
   const toggleDevice = useBuildingStore((state) => state.toggleDevice);
+  const removeDevice = useBuildingStore((state) => state.removeDevice);
   const openComingSoonModal = useUiStore((state) => state.openComingSoonModal);
   const locale = useUiStore((state) => state.locale);
   const t = TRANSLATIONS[locale];
+  const [deleteModalOpen, setDeleteModalOpen] = useState(false);
   const isLighting = device.category === "lighting";
   const isActiveCircuit =
     isLighting && device.isOnline && device.actualState;
@@ -178,6 +182,23 @@ export function DeviceCard({ device }: DeviceCardProps) {
           <p className="min-w-0 truncate font-mono text-[11px] tabular-nums text-text-muted">
             {device.nodeCode}
           </p>
+          <button
+            type="button"
+            aria-label={`${t.deleteDevice.removeFor}: ${getDeviceName(device.id, device.name, t)}`}
+            title={t.deleteDevice.title}
+            onClick={(event) => {
+              event.stopPropagation();
+              setDeleteModalOpen(true);
+            }}
+            className="shrink-0 rounded p-1 text-text-muted transition-colors hover:text-red-400 focus-visible:outline-2 focus-visible:outline-border-active"
+          >
+            <Trash2
+              size={14}
+              className="h-3.5 w-3.5"
+              strokeWidth={1.75}
+              aria-hidden="true"
+            />
+          </button>
           {activeSchedule && (
             <span
               role="img"
@@ -212,6 +233,15 @@ export function DeviceCard({ device }: DeviceCardProps) {
           </span>
         )}
       </div>
+      <DeleteDeviceModal
+        device={device}
+        open={deleteModalOpen}
+        onClose={() => setDeleteModalOpen(false)}
+        onConfirm={(deviceId) => {
+          removeDevice(deviceId);
+          setDeleteModalOpen(false);
+        }}
+      />
     </PanelCard>
   );
 }

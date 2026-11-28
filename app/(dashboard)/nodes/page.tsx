@@ -1,15 +1,30 @@
 "use client";
 
-import { Cpu, Radio } from "lucide-react";
-import { PageHeader, PanelCard, StatusBadge } from "@/components";
-import { useFilteredDevices } from "@/hooks";
-import { FLOORS, getFloorLabel, getZoneName, TRANSLATIONS } from "@/lib";
-import { useUiStore } from "@/store";
+import { useState } from "react";
+import { Cpu, Radio, Trash2 } from "lucide-react";
+import {
+	DeleteDeviceModal,
+	PageHeader,
+	PanelCard,
+	StatusBadge,
+} from "@/components";
+import {
+	FLOORS,
+	getDeviceName,
+	getFloorLabel,
+	getZoneName,
+	TRANSLATIONS,
+} from "@/lib";
+import { useBuildingStore, useUiStore } from "@/store";
+import type { BuildingDevice } from "@/types";
 
 export default function NodesPage() {
-	const nodes = useFilteredDevices("lighting");
+	const nodes = useBuildingStore((state) => state.devices);
+	const removeDevice = useBuildingStore((state) => state.removeDevice);
 	const locale = useUiStore((state) => state.locale);
 	const t = TRANSLATIONS[locale];
+	const [deviceToRemove, setDeviceToRemove] =
+		useState<BuildingDevice | null>(null);
 	return (
 		<>
 			<PageHeader title={t.nodesPage.title} subtitle={t.nodesPage.subtitle} />
@@ -22,6 +37,7 @@ export default function NodesPage() {
 							<th className="px-3 py-3">{t.nodesPage.system}</th>
 							<th className="px-3 py-3">{t.nodesPage.status}</th>
 							<th className="px-3 py-3">{t.nodesPage.lastHeartbeat}</th>
+							<th className="px-3 py-3 text-right">{t.deleteDevice.actions}</th>
 						</tr>
 					</thead>
 					<tbody>
@@ -47,7 +63,7 @@ export default function NodesPage() {
 									{getZoneName(node.zone, t)}
 								</td>
 								<td className="px-3 py-4 text-xs text-text-secondary">
-									{t.nodesPage.lightingRelay}
+									{t.categories[node.category]}
 								</td>
 								<td className="px-3 py-4">
 									<StatusBadge
@@ -70,11 +86,36 @@ export default function NodesPage() {
 												)}
 									</span>
 								</td>
+								<td className="px-3 py-4 text-right">
+									<button
+										type="button"
+										aria-label={`${t.deleteDevice.removeFor}: ${getDeviceName(node.id, node.name, t)}`}
+										title={t.deleteDevice.title}
+										onClick={() => setDeviceToRemove(node)}
+										className="rounded p-1 text-text-muted transition-colors hover:text-red-400 focus-visible:outline-2 focus-visible:outline-border-active"
+									>
+										<Trash2
+											size={16}
+											className="h-4 w-4"
+											strokeWidth={1.75}
+											aria-hidden="true"
+										/>
+									</button>
+								</td>
 							</tr>
 						))}
 					</tbody>
 				</table>
 			</PanelCard>
+			<DeleteDeviceModal
+				device={deviceToRemove}
+				open={deviceToRemove !== null}
+				onClose={() => setDeviceToRemove(null)}
+				onConfirm={(deviceId) => {
+					removeDevice(deviceId);
+					setDeviceToRemove(null);
+				}}
+			/>
 		</>
 	);
 }

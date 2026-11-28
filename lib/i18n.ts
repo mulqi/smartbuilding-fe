@@ -211,6 +211,17 @@ export const EN = {
 		empty: "No devices found for this floor and area.",
 		toggleLabel: "Toggle {{name}}",
 	},
+	deleteDevice: {
+		title: "Remove Device",
+		advisory:
+			"Removing this device disconnects it from active controls and removes any automated schedules assigned directly to it.",
+		cancel: "Cancel",
+		confirm: "Remove Device",
+		removeFor: "Remove device",
+		actions: "Actions",
+		wiringLabel: "Wiring reference",
+		wiringNotConfigured: "Channel and MQTT route are not configured.",
+	},
 	deviceNames: {
 		"light-l1-lobby": "Lobby downlights",
 		"light-l1-west": "West corridor",
@@ -275,6 +286,7 @@ export const EN = {
 		},
 	},
 	notifications: {
+		deviceRemoved: "{{name}} removed from building devices",
 		nodeOffline: "Lights in {{roomName}} are offline. No changes were made.",
 		nodeOn: "{{roomName}} turned ON",
 		nodeOff: "{{roomName}} turned OFF",
@@ -511,6 +523,17 @@ export const ID: TranslationDictionary = {
 		empty: "Tidak ada perangkat di lantai dan area ini.",
 		toggleLabel: "Alihkan {{name}}",
 	},
+	deleteDevice: {
+		title: "Hapus Perangkat",
+		advisory:
+			"Penghapusan perangkat akan memutusnya dari kontrol aktif dan menghapus jadwal otomatis yang ditujukan khusus ke perangkat ini.",
+		cancel: "Batal",
+		confirm: "Hapus Perangkat",
+		removeFor: "Hapus perangkat",
+		actions: "Tindakan",
+		wiringLabel: "Referensi kabel",
+		wiringNotConfigured: "Kanal dan rute MQTT belum dikonfigurasi.",
+	},
 	deviceNames: {
 		"light-l1-lobby": "Lampu downlight lobi",
 		"light-l1-west": "Koridor barat",
@@ -575,6 +598,7 @@ export const ID: TranslationDictionary = {
 		},
 	},
 	notifications: {
+		deviceRemoved: "{{name}} dihapus dari daftar perangkat",
 		nodeOffline: "Lampu di {{roomName}} sedang offline. Tidak ada perubahan.",
 		nodeOn: "{{roomName}} dinyalakan",
 		nodeOff: "{{roomName}} dimatikan",
