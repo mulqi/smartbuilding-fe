@@ -75,6 +75,8 @@ export function DeviceCard({ device }: DeviceCardProps) {
   const isLighting = device.category === "lighting";
   const isActiveCircuit =
     isLighting && device.isOnline && device.actualState;
+  const isSyncing =
+    isLighting && device.isOnline && device.targetState !== device.actualState;
   const connectionLabel = device.isOnline
     ? t.devices.online
     : t.devices.offline;
@@ -186,6 +188,11 @@ export function DeviceCard({ device }: DeviceCardProps) {
             {device.nodeCode}
             {device.channel ? ` · CH${device.channel}` : ""}
           </p>
+          {isSyncing && (
+            <span className="shrink-0 animate-pulse font-mono text-[10px] text-text-muted">
+              {t.devices.synchronizing}
+            </span>
+          )}
           <button
             type="button"
             aria-label={`${t.deleteDevice.removeFor}: ${getDeviceName(device.id, device.name, t)}`}
@@ -223,7 +230,7 @@ export function DeviceCard({ device }: DeviceCardProps) {
           <TactileSwitch
             checked={device.targetState}
             disabled={!device.isOnline}
-            isSyncing={device.targetState !== device.actualState}
+            isSyncing={isSyncing}
             label={t.devices.toggleLabel.replace(
               "{{name}}",
               getDeviceName(device.id, device.name, t),

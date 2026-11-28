@@ -13,7 +13,11 @@ import {
   TRANSLATIONS,
 } from "@/lib";
 import { useUiStore } from "@/store";
-import type { ScheduleDay, ScheduleTargetType } from "@/types";
+import type {
+  ScheduleDay,
+  ScheduleTargetType,
+  SwitchableDevice,
+} from "@/types";
 import type { ScheduleDialogProps } from "./ScheduleDialog.interface";
 
 const DAYS: ScheduleDay[] = [
@@ -59,6 +63,14 @@ function ScheduleDialogForm({
     () => Array.from(new Set(devices.map((device) => device.zone))),
     [devices],
   );
+  const lightingDevices = useMemo(
+    () =>
+      devices.filter(
+        (device): device is SwitchableDevice =>
+          device.category === "lighting" && device.isAvailable,
+      ),
+    [devices],
+  );
   const [name, setName] = useState(() =>
     schedule ? getScheduleName(schedule, t) : "",
   );
@@ -68,7 +80,9 @@ function ScheduleDialogForm({
   const [targetId, setTargetId] = useState(
     () =>
       schedule?.targetId ??
-      (schedule?.targetType === "DEVICE" ? devices[0]?.id : zones[0]) ??
+      (schedule?.targetType === "DEVICE"
+        ? lightingDevices[0]?.id
+        : zones[0]) ??
       "",
   );
   const [onTime, setOnTime] = useState(() => schedule?.onTime ?? "07:00");
@@ -100,7 +114,7 @@ function ScheduleDialogForm({
             ),
           }),
         }))
-      : devices.map((device) => ({
+      : lightingDevices.map((device) => ({
           id: device.id,
           label: interpolate(t.schedules.deviceOption, {
             name: getDeviceName(device.id, device.name, t),
@@ -261,7 +275,9 @@ function ScheduleDialogForm({
                       onClick={() => {
                         setTargetType(type);
                         setTargetId(
-                          type === "ZONE" ? zones[0] ?? "" : devices[0]?.id ?? "",
+                          type === "ZONE"
+                            ? zones[0] ?? ""
+                            : lightingDevices[0]?.id ?? "",
                         );
                         setError("");
                       }}
@@ -306,7 +322,7 @@ function ScheduleDialogForm({
                     </option>
                   ))}
                 </select>
-                {targetType === "DEVICE" && !devices.length && (
+                {targetType === "DEVICE" && !lightingDevices.length && (
                   <p className="mt-1.5 text-xs text-text-muted">
                     {t.schedules.noDevices}
                   </p>

@@ -14,7 +14,9 @@ export interface BaseDevice {
   nodeCode: string;
   controllerId?: string;
   channel?: number;
+  relayChannel?: number;
   gpioPin?: number;
+  ratedWattage?: number;
   contactMode?: "NO";
   mqttTopic?: string;
   name: string;
@@ -24,6 +26,15 @@ export interface BaseDevice {
   isOnline: boolean;
   isAvailable: boolean;
   lastHeartbeat: string;
+}
+
+export interface Device extends BaseDevice {
+  category: SystemCategory;
+  isAvailable: boolean;
+  targetState?: boolean;
+  actualState?: boolean;
+  wattage?: number;
+  resolution?: "1080p" | "4K";
 }
 
 export interface SwitchableDevice extends BaseDevice {
@@ -41,6 +52,7 @@ export interface DeviceRegistrationInput {
   zone: string;
   controllerId: string;
   channel: number;
+  ratedWattage?: number;
 }
 
 export interface CctvDevice extends BaseDevice {

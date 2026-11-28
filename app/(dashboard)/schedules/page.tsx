@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useState } from "react";
 import { Plus } from "lucide-react";
 import {
   Button,
@@ -12,7 +12,7 @@ import {
 } from "@/components";
 import { TRANSLATIONS } from "@/lib";
 import { useBuildingStore, useUiStore } from "@/store";
-import type { ScheduleDay, ScheduleRule, SwitchableDevice } from "@/types";
+import type { ScheduleDay, ScheduleRule } from "@/types";
 
 const WEEKDAYS: ScheduleDay[] = ["MON", "TUE", "WED", "THU", "FRI"];
 const EVERY_DAY: ScheduleDay[] = [
@@ -36,14 +36,6 @@ export default function SchedulesPage() {
   const t = TRANSLATIONS[locale];
   const openComingSoonModal = useUiStore(
     (state) => state.openComingSoonModal,
-  );
-  const lightingDevices = useMemo(
-    () =>
-      devices.filter(
-        (device): device is SwitchableDevice =>
-          device.category === "lighting" && device.isAvailable,
-      ),
-    [devices],
   );
   const [dialogOpen, setDialogOpen] = useState(false);
   const [editingSchedule, setEditingSchedule] =
@@ -135,7 +127,7 @@ export default function SchedulesPage() {
       <ScheduleDialog
         open={dialogOpen}
         schedule={editingSchedule}
-        devices={lightingDevices}
+        devices={devices}
         onClose={closeDialog}
         onOpenPhase2={openPhaseTwo}
         onSave={handleSave}

@@ -25,11 +25,20 @@ export function ZoneMasterControl({
     (selectedFloor === "All Floors"
       ? undefined
       : Number(selectedFloor.replace("Floor ", "")));
-  const zones = [...new Set(
-    devices
-      .filter((device) => device.category === "lighting" && (effectiveFloor === undefined || device.floor === effectiveFloor))
-      .map((device) => device.zone),
-  )];
+  const zones = useMemo(
+    () =>
+      Array.from(
+        new Set(
+          devices
+            .filter(
+              (device) =>
+                effectiveFloor === undefined || device.floor === effectiveFloor,
+            )
+            .map((device) => device.zone),
+        ),
+      ),
+    [devices, effectiveFloor],
+  );
   const scopedDevices = useMemo(
     () =>
       devices.filter(

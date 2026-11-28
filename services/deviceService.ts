@@ -1,5 +1,6 @@
 import type {
   BuildingDevice,
+  Device,
   DeviceRegistrationInput,
   SwitchableDevice,
 } from "@/types";
@@ -164,8 +165,11 @@ const initialDevices: BuildingDevice[] = [
   },
 ];
 
+const USE_MOCK = process.env.NEXT_PUBLIC_USE_MOCK !== "false";
+
 export async function getDevices(): Promise<BuildingDevice[]> {
-  return apiClient.get(initialDevices.map((device) => ({ ...device })));
+  if (!USE_MOCK) return apiClient.get<BuildingDevice[]>("/devices");
+  return initialDevices.map((device) => ({ ...device }));
 }
 
 export function createRegisteredDevice(
@@ -180,6 +184,7 @@ export function createRegisteredDevice(
     nodeCode: input.controllerId,
     controllerId: input.controllerId,
     channel: input.channel,
+    relayChannel: input.channel,
     gpioPin: CHANNEL_GPIO_PINS[input.channel - 1],
     contactMode: "NO" as const,
     mqttTopic: `gardavolt/${input.controllerId}/ch${input.channel}/command`,
@@ -200,7 +205,8 @@ export function createRegisteredDevice(
         isAvailable: true,
         targetState: false,
         actualState: false,
-        wattage: 0,
+        wattage: input.ratedWattage ?? 0,
+        ratedWattage: input.ratedWattage ?? 0,
       };
     case "cctv":
       return {
@@ -217,6 +223,67 @@ export function createRegisteredDevice(
         isAvailable: false,
       };
   }
+}
+
+export function updateRegisteredDevice(
+  device: BuildingDevice,
+  updates: Partial<Device>,
+): BuildingDevice {
+  const controllerId = updates.controllerId?.trim() ||
+    device.controllerId ||
+    device.nodeCode;
+  const relayChannel =
+    updates.relayChannel ??
+    updates.channel ??
+    device.relayChannel ??
+    device.channel;
+  const ratedWattage =
+    updates.ratedWattage ??
+    (device.category === "lighting" ? updates.wattage : undefined) ??
+    device.ratedWattage ??
+    (device.category === "lighting" ? device.wattage : undefined);
+  const updated = {
+    ...device,
+    ...updates,
+    category: device.category,
+    nodeCode: updates.controllerId ? controllerId : device.nodeCode,
+    controllerId,
+    channel: relayChannel,
+    relayChannel,
+    gpioPin:
+      relayChannel === undefined
+        ? device.gpioPin
+        : CHANNEL_GPIO_PINS[relayChannel - 1],
+    mqttTopic:
+      relayChannel === undefined
+        ? device.mqttTopic
+        : `gardavolt/${controllerId}/ch${relayChannel}/command`,
+  };
+
+  if (device.category === "lighting") {
+    return {
+      ...updated,
+      category: "lighting",
+      isAvailable: true,
+      targetState: device.targetState,
+      actualState: device.actualState,
+      wattage: ratedWattage ?? device.wattage,
+      ratedWattage: ratedWattage ?? device.wattage,
+    };
+  }
+  if (device.category === "cctv") {
+    return {
+      ...updated,
+      category: "cctv",
+      isAvailable: false,
+      resolution: device.resolution,
+    };
+  }
+  return {
+    ...updated,
+    category: device.category,
+    isAvailable: false,
+  };
 }
 
 export async function reconcileDeviceState(

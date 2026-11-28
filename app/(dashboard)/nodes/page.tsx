@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Cpu, Plus, Radio, Trash2 } from "lucide-react";
+import { Cpu, Pencil, Plus, Radio, Trash2 } from "lucide-react";
 import {
 	AddDeviceModal,
 	Button,
@@ -28,6 +28,8 @@ export default function NodesPage() {
 	const [deviceToRemove, setDeviceToRemove] =
 		useState<BuildingDevice | null>(null);
 	const [addDeviceOpen, setAddDeviceOpen] = useState(false);
+	const [deviceToEdit, setDeviceToEdit] =
+		useState<BuildingDevice | null>(null);
 	return (
 		<>
 			<PageHeader
@@ -37,7 +39,10 @@ export default function NodesPage() {
 					<Button
 						type="button"
 						variant="primary"
-						onClick={() => setAddDeviceOpen(true)}
+						onClick={() => {
+							setDeviceToEdit(null);
+							setAddDeviceOpen(true);
+						}}
 						className="shrink-0"
 					>
 						<Plus size={16} className="h-4 w-4" strokeWidth={1.75} />
@@ -104,20 +109,36 @@ export default function NodesPage() {
 									</span>
 								</td>
 								<td className="px-3 py-4 text-right">
-									<button
-										type="button"
-										aria-label={`${t.deleteDevice.removeFor}: ${getDeviceName(node.id, node.name, t)}`}
-										title={t.deleteDevice.title}
-										onClick={() => setDeviceToRemove(node)}
-										className="rounded p-1 text-text-muted transition-colors hover:text-red-400 focus-visible:outline-2 focus-visible:outline-border-active"
-									>
-										<Trash2
-											size={16}
-											className="h-4 w-4"
-											strokeWidth={1.75}
-											aria-hidden="true"
-										/>
-									</button>
+									<div className="flex items-center justify-end gap-1">
+										<button
+											type="button"
+											aria-label={`${t.addDevice.editButton}: ${getDeviceName(node.id, node.name, t)}`}
+											title={t.addDevice.editButton}
+											onClick={() => setDeviceToEdit(node)}
+											className="rounded p-1 text-text-muted transition-colors hover:text-text-primary focus-visible:outline-2 focus-visible:outline-border-active"
+										>
+											<Pencil
+												size={16}
+												className="h-4 w-4"
+												strokeWidth={1.75}
+												aria-hidden="true"
+											/>
+										</button>
+										<button
+											type="button"
+											aria-label={`${t.deleteDevice.removeFor}: ${getDeviceName(node.id, node.name, t)}`}
+											title={t.deleteDevice.title}
+											onClick={() => setDeviceToRemove(node)}
+											className="rounded p-1 text-text-muted transition-colors hover:text-red-400 focus-visible:outline-2 focus-visible:outline-border-active"
+										>
+											<Trash2
+												size={16}
+												className="h-4 w-4"
+												strokeWidth={1.75}
+												aria-hidden="true"
+											/>
+										</button>
+									</div>
 								</td>
 							</tr>
 						))}
@@ -134,8 +155,12 @@ export default function NodesPage() {
 				}}
 			/>
 			<AddDeviceModal
-				open={addDeviceOpen}
-				onClose={() => setAddDeviceOpen(false)}
+				device={deviceToEdit ?? undefined}
+				open={addDeviceOpen || deviceToEdit !== null}
+				onClose={() => {
+					setAddDeviceOpen(false);
+					setDeviceToEdit(null);
+				}}
 			/>
 		</>
 	);

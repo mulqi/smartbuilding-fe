@@ -11,7 +11,7 @@ import {
   TRANSLATIONS,
 } from "@/lib";
 import { useBuildingStore, useUiStore } from "@/store";
-import type { BuildingDevice, SystemCategory } from "@/types";
+import type { BuildingDevice, Device, SystemCategory } from "@/types";
 import type { AddDeviceModalProps } from "./AddDeviceModal.interface";
 
 const CATEGORIES: SystemCategory[] = ["lighting", "hvac", "cctv", "access"];
@@ -21,14 +21,16 @@ const NEW_MODULE = "new-module";
 function getAvailableChannels(
   controllerId: string,
   devices: BuildingDevice[],
+  excludeDeviceId?: string,
 ): number[] {
   const usedChannels = new Set(
     devices
       .filter(
         (device) =>
+          device.id !== excludeDeviceId &&
           (device.controllerId ?? device.nodeCode) === controllerId,
       )
-      .map((device) => device.channel ?? 1),
+      .map((device) => device.relayChannel ?? device.channel ?? 1),
   );
   return CHANNELS.filter((channel) => !usedChannels.has(channel));
 }
@@ -36,39 +38,80 @@ function getAvailableChannels(
 function getNextAvailableChannel(
   controllerId: string,
   devices: BuildingDevice[],
+  excludeDeviceId?: string,
 ): number {
-  return getAvailableChannels(controllerId, devices)[0] ?? 0;
+  return getAvailableChannels(controllerId, devices, excludeDeviceId)[0] ?? 0;
 }
 
-export function AddDeviceModal({ open, onClose }: AddDeviceModalProps) {
+export function AddDeviceModal({
+  open,
+  onClose,
+  device,
+}: AddDeviceModalProps) {
   return (
     <AnimatePresence>
-      {open && <AddDeviceForm key="add-device" onClose={onClose} />}
+      {open && (
+        <AddDeviceForm
+          key={device?.id ?? "add-device"}
+          device={device}
+          onClose={onClose}
+        />
+      )}
     </AnimatePresence>
   );
 }
 
-function AddDeviceForm({ onClose }: Pick<AddDeviceModalProps, "onClose">) {
+function AddDeviceForm({
+  onClose,
+  device,
+}: Pick<AddDeviceModalProps, "device" | "onClose">) {
   const devices = useBuildingStore((state) => state.devices);
   const addDevice = useBuildingStore((state) => state.addDevice);
+  const updateDevice = useBuildingStore((state) => state.updateDevice);
   const locale = useUiStore((state) => state.locale);
   const t = TRANSLATIONS[locale];
-  const [name, setName] = useState("");
-  const [category, setCategory] = useState<SystemCategory>("lighting");
-  const [floor, setFloor] = useState(1);
-  const [area, setArea] = useState("");
-  const [moduleOption, setModuleOption] = useState<string>(
-    TECHNICIAN_MODULES[0].id,
+  const initialControllerId =
+    device?.controllerId ?? device?.nodeCode ?? TECHNICIAN_MODULES[0].id;
+  const isInstalledModule = TECHNICIAN_MODULES.some(
+    (module) => module.id === initialControllerId,
   );
-  const [newModuleCode, setNewModuleCode] = useState("");
+  const [name, setName] = useState(device?.name ?? "");
+  const [category, setCategory] = useState<SystemCategory>(
+    device?.category ?? "lighting",
+  );
+  const [floor, setFloor] = useState(device?.floor ?? 1);
+  const [area, setArea] = useState(device?.zone ?? "");
+  const [ratedWattage, setRatedWattage] = useState(() =>
+    device?.category === "lighting"
+      ? String(device.ratedWattage ?? device.wattage)
+      : "",
+  );
+  const [moduleOption, setModuleOption] = useState<string>(
+    isInstalledModule ? initialControllerId : NEW_MODULE,
+  );
+  const [newModuleCode, setNewModuleCode] = useState(
+    isInstalledModule ? "" : initialControllerId,
+  );
   const [selectedChannel, setSelectedChannel] = useState(() =>
-    getNextAvailableChannel(TECHNICIAN_MODULES[0].id, devices),
+    device?.relayChannel ??
+      device?.channel ??
+      getNextAvailableChannel(
+        TECHNICIAN_MODULES[0].id,
+        devices,
+        device?.id,
+      ),
   );
   const [error, setError] = useState("");
 
   const controllerId =
-    moduleOption === NEW_MODULE ? newModuleCode.trim().toUpperCase() : moduleOption;
-  const availableChannels = getAvailableChannels(controllerId, devices);
+    moduleOption === NEW_MODULE
+      ? newModuleCode.trim().toUpperCase()
+      : moduleOption;
+  const availableChannels = getAvailableChannels(
+    controllerId,
+    devices,
+    device?.id,
+  );
   const channel = availableChannels.includes(selectedChannel)
     ? selectedChannel
     : availableChannels[0] ?? 0;
@@ -88,7 +131,9 @@ function AddDeviceForm({ onClose }: Pick<AddDeviceModalProps, "onClose">) {
     );
     if (installedModule) {
       setFloor(installedModule.floor);
-      setSelectedChannel(getNextAvailableChannel(installedModule.id, devices));
+      setSelectedChannel(
+        getNextAvailableChannel(installedModule.id, devices, device?.id),
+      );
     } else {
       setSelectedChannel(1);
     }
@@ -116,14 +161,27 @@ function AddDeviceForm({ onClose }: Pick<AddDeviceModalProps, "onClose">) {
       return;
     }
 
-    const wasAdded = addDevice({
-      name: trimmedName,
-      category,
-      floor,
-      zone: trimmedArea,
-      controllerId,
-      channel,
-    });
+    const wasAdded = device
+      ? updateDevice(device.id, {
+          name: trimmedName,
+          floor,
+          zone: trimmedArea,
+          controllerId,
+          channel,
+          relayChannel: channel,
+          ...(category === "lighting" && {
+            wattage: Number(ratedWattage) || 0,
+            ratedWattage: Number(ratedWattage) || 0,
+          }),
+        } satisfies Partial<Device>)
+      : addDevice({
+          name: trimmedName,
+          category,
+          floor,
+          zone: trimmedArea,
+          controllerId,
+          channel,
+        });
     if (wasAdded) onClose();
   };
 
@@ -151,7 +209,7 @@ function AddDeviceForm({ onClose }: Pick<AddDeviceModalProps, "onClose">) {
           id="add-device-title"
           className="text-lg font-semibold tracking-tight text-text-primary"
         >
-          {t.addDevice.title}
+          {device ? t.addDevice.editTitle : t.addDevice.title}
         </h2>
         <form className="mt-5 space-y-4" onSubmit={handleSubmit}>
           <div className="grid gap-4 sm:grid-cols-2">
@@ -177,6 +235,7 @@ function AddDeviceForm({ onClose }: Pick<AddDeviceModalProps, "onClose">) {
                   setCategory(event.target.value as SystemCategory);
                   setError("");
                 }}
+                disabled={device !== undefined}
                 className="h-10 w-full rounded-md border border-border-subtle bg-bg-primary px-3 text-sm text-text-primary outline-none focus:border-border-active"
               >
                 {CATEGORIES.map((item) => (
@@ -215,6 +274,20 @@ function AddDeviceForm({ onClose }: Pick<AddDeviceModalProps, "onClose">) {
               />
             </label>
           </div>
+
+          {device?.category === "lighting" && (
+            <label className="block space-y-1.5 text-xs font-medium text-text-secondary">
+              {t.addDevice.ratedWattage}
+              <input
+                type="number"
+                min={0}
+                step={1}
+                value={ratedWattage}
+                onChange={(event) => setRatedWattage(event.target.value)}
+                className="h-10 w-full rounded-md border border-border-subtle bg-bg-primary px-3 font-mono text-sm tabular-nums text-text-primary outline-none focus:border-border-active"
+              />
+            </label>
+          )}
 
           {category !== "lighting" && (
             <p className="rounded-md border border-signal-amber/20 bg-signal-amber/5 px-3 py-2 text-xs leading-5 text-signal-amber/90">
@@ -263,7 +336,7 @@ function AddDeviceForm({ onClose }: Pick<AddDeviceModalProps, "onClose">) {
                     const moduleCode = event.target.value.trim().toUpperCase();
                     setNewModuleCode(moduleCode);
                     setSelectedChannel(
-                      getNextAvailableChannel(moduleCode, devices),
+                      getNextAvailableChannel(moduleCode, devices, device?.id),
                     );
                     setError("");
                   }}
@@ -327,7 +400,7 @@ function AddDeviceForm({ onClose }: Pick<AddDeviceModalProps, "onClose">) {
                 !availableChannels.includes(channel)
               }
             >
-              {t.addDevice.save}
+              {device ? t.addDevice.update : t.addDevice.save}
             </Button>
           </div>
         </form>

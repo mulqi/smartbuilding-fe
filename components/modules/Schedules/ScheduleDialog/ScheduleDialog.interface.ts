@@ -1,9 +1,9 @@
-import type { ScheduleRule, SwitchableDevice } from "@/types";
+import type { BuildingDevice, ScheduleRule } from "@/types";
 
 export interface ScheduleDialogProps {
   open: boolean;
   schedule: ScheduleRule | null;
-  devices: SwitchableDevice[];
+  devices: BuildingDevice[];
   onClose: () => void;
   onOpenPhase2: (category: "hvac" | "access") => void;
   onSave: (schedule: Omit<ScheduleRule, "id">) => void;

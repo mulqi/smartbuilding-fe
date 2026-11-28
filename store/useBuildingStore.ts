@@ -4,6 +4,7 @@ import { create } from "zustand";
 import { toast } from "sonner";
 import type {
   BuildingDevice,
+  Device,
   DeviceRegistrationInput,
   ScheduleDay,
   ScheduleRule,
@@ -13,6 +14,7 @@ import {
   createRegisteredDevice,
   getDevices,
   reconcileDeviceState,
+  updateRegisteredDevice,
 } from "@/services";
 import {
   ALL_ZONES,
@@ -32,6 +34,7 @@ interface BuildingState {
   lastReconciledAt: number | null;
   fetchDevices: () => Promise<void>;
   addDevice: (device: DeviceRegistrationInput) => boolean;
+  updateDevice: (deviceId: string, updates: Partial<Device>) => boolean;
   addSchedule: (schedule: Omit<ScheduleRule, "id">) => void;
   toggleSchedule: (scheduleId: string, enabled?: boolean) => void;
   updateSchedule: (schedule: ScheduleRule) => void;
@@ -125,6 +128,100 @@ export const useBuildingStore = create<BuildingState>((set, get) => ({
     }));
     toast.success(
       interpolate(t.notifications.deviceAdded, { name: device.name }),
+    );
+    return true;
+  },
+  updateDevice: (deviceId, updates) => {
+    const currentDevice = get().devices.find((device) => device.id === deviceId);
+    if (!currentDevice) return false;
+
+    const t = TRANSLATIONS[useUiStore.getState().locale];
+    const controllerId = (
+      updates.controllerId ??
+      currentDevice.controllerId ??
+      currentDevice.nodeCode
+    ).trim();
+    const channel =
+      updates.relayChannel ??
+      updates.channel ??
+      currentDevice.relayChannel ??
+      currentDevice.channel ??
+      1;
+    if (
+      !/^[A-Za-z0-9_-]+$/.test(controllerId)
+    ) {
+      toast.error(t.addDevice.validation.module);
+      return false;
+    }
+    if (!Number.isInteger(channel) || channel < 1 || channel > 8) {
+      toast.error(t.addDevice.validation.channel);
+      return false;
+    }
+    const nextWattage = updates.ratedWattage ?? updates.wattage;
+    if (
+      nextWattage !== undefined &&
+      (!Number.isFinite(nextWattage) || nextWattage < 0)
+    ) {
+      toast.error(t.addDevice.validation.wattage);
+      return false;
+    }
+    const channelInUse = get().devices.some(
+      (device) =>
+        device.id !== deviceId &&
+        (device.controllerId ?? device.nodeCode) === controllerId &&
+        (device.relayChannel ?? device.channel ?? 1) === channel,
+    );
+    if (channelInUse) {
+      toast.error(t.notifications.channelAlreadyUsed);
+      return false;
+    }
+
+    const normalizedUpdates = {
+      ...updates,
+      name: updates.name?.trim() ?? currentDevice.name,
+      zone: updates.zone?.trim() ?? currentDevice.zone,
+      controllerId,
+      channel,
+      relayChannel: channel,
+    };
+    if (!normalizedUpdates.name) {
+      toast.error(t.addDevice.validation.name);
+      return false;
+    }
+    const updatedDevice = updateRegisteredDevice(
+      currentDevice,
+      normalizedUpdates,
+    );
+    const nameChanged = updatedDevice.name !== currentDevice.name;
+    const controllerChanged =
+      updatedDevice.nodeCode !== currentDevice.nodeCode;
+    set((state) => ({
+      devices: state.devices.map((device) =>
+        device.id === deviceId ? updatedDevice : device,
+      ),
+      schedules: state.schedules.map((schedule) => {
+        if (
+          schedule.targetType !== "DEVICE" ||
+          (schedule.targetId !== currentDevice.id &&
+            schedule.targetId !== currentDevice.nodeCode)
+        ) {
+          return schedule;
+        }
+        return {
+          ...schedule,
+          targetId:
+            controllerChanged && schedule.targetId === currentDevice.nodeCode
+              ? updatedDevice.nodeCode
+              : schedule.targetId,
+          targetLabel: nameChanged ? updatedDevice.name : schedule.targetLabel,
+        };
+      }),
+      lastReconciledAt: Date.now(),
+    }));
+    toast.success(
+      interpolate(t.notifications.deviceUpdated, {
+        name: getDeviceName(updatedDevice.id, updatedDevice.name, t),
+      }),
     );
     return true;
   },

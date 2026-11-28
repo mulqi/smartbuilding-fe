@@ -36,6 +36,7 @@ export function TactileSwitch({
 				className={cn(
 					"h-5 w-5 rounded-full",
 					checked ? "bg-signal-emerald/85" : "bg-text-secondary",
+					isSyncing && "animate-pulse",
 				)}
 			/>
 			{isSyncing && (
