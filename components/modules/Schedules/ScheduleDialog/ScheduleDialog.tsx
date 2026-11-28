@@ -3,7 +3,15 @@
 import { useEffect, useMemo, useState, type FormEvent } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { Button } from "@/components/core";
-import { getDeviceName, getZoneName, TRANSLATIONS } from "@/lib";
+import {
+  FLOORS,
+  getDeviceName,
+  getFloorLabel,
+  getScheduleName,
+  getZoneName,
+  interpolate,
+  TRANSLATIONS,
+} from "@/lib";
 import { useUiStore } from "@/store";
 import type { ScheduleDay, ScheduleTargetType } from "@/types";
 import type { ScheduleDialogProps } from "./ScheduleDialog.interface";
@@ -50,7 +58,9 @@ function ScheduleDialogForm({
     () => Array.from(new Set(devices.map((device) => device.zone))),
     [devices],
   );
-  const [name, setName] = useState(() => schedule?.name ?? "");
+  const [name, setName] = useState(() =>
+    schedule ? getScheduleName(schedule, t) : "",
+  );
   const [targetType, setTargetType] = useState<ScheduleTargetType>(
     () => schedule?.targetType ?? "ZONE",
   );
@@ -79,11 +89,23 @@ function ScheduleDialogForm({
     targetType === "ZONE"
       ? zones.map((zone) => ({
           id: zone,
-          label: getZoneName(zone, t),
+          label: interpolate(t.schedules.zoneOption, {
+            zone: getZoneName(zone, t),
+            category: t.categories.lighting,
+            floor: getFloorLabel(
+              FLOORS[devices.find((device) => device.zone === zone)?.floor ?? 0] ??
+                FLOORS[0],
+              t,
+            ),
+          }),
         }))
       : devices.map((device) => ({
           id: device.id,
-          label: getDeviceName(device.id, device.name, t),
+          label: interpolate(t.schedules.deviceOption, {
+            name: getDeviceName(device.id, device.name, t),
+            category: t.categories.lighting,
+            floor: getFloorLabel(FLOORS[device.floor] ?? FLOORS[0], t),
+          }),
         }));
 
   const setPresetDays = (preset: ScheduleDay[]) => {

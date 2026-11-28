@@ -7,6 +7,7 @@ export {
   TRANSLATIONS,
   getDeviceName,
   getFloorLabel,
+  getScheduleName,
   getSystemName,
   getZoneName,
   interpolate,

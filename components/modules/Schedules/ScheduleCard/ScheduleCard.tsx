@@ -1,7 +1,12 @@
 "use client";
 
 import { ArrowRight, Pencil, Trash2 } from "lucide-react";
-import { getDeviceName, getZoneName, TRANSLATIONS } from "@/lib";
+import {
+  getDeviceName,
+  getScheduleName,
+  getZoneName,
+  TRANSLATIONS,
+} from "@/lib";
 import { useUiStore } from "@/store";
 import type { ScheduleDay } from "@/types";
 import { Button, PanelCard, TactileSwitch } from "@/components/core";
@@ -27,8 +32,9 @@ export function ScheduleCard({
   const t = TRANSLATIONS[locale];
   const targetLabel =
     schedule.targetType === "ZONE"
-        ? getZoneName(schedule.targetId, t)
+      ? getZoneName(schedule.targetId, t)
       : getDeviceName(schedule.targetId, schedule.targetLabel, t);
+  const scheduleName = getScheduleName(schedule, t);
   const daysSummary =
     schedule.days.length === DAYS.length
       ? t.schedules.everyDay
@@ -42,9 +48,10 @@ export function ScheduleCard({
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
           <h2 className="truncate text-sm font-medium text-text-primary">
-            {schedule.name}
+            {scheduleName}
           </h2>
           <p className="mt-1 truncate font-mono text-[10px] uppercase tracking-wider text-text-muted">
+            {t.categories.lighting} ·{" "}
             {t.schedules.targetTypes[schedule.targetType]} · {targetLabel}
           </p>
         </div>
@@ -53,7 +60,7 @@ export function ScheduleCard({
             type="button"
             variant="ghost"
             size="sm"
-            aria-label={`${t.schedules.editAction}: ${schedule.name}`}
+            aria-label={`${t.schedules.editAction}: ${scheduleName}`}
             title={t.schedules.editAction}
             onClick={() => onEdit(schedule)}
             className="h-8 w-8 px-0"
@@ -64,7 +71,7 @@ export function ScheduleCard({
             type="button"
             variant="ghost"
             size="sm"
-            aria-label={`${t.schedules.deleteAction}: ${schedule.name}`}
+            aria-label={`${t.schedules.deleteAction}: ${scheduleName}`}
             title={t.schedules.deleteAction}
             onClick={() => onDelete(schedule.id)}
             className="h-8 w-8 px-0 text-text-muted hover:text-signal-crimson"
@@ -98,7 +105,7 @@ export function ScheduleCard({
       <div
         role="group"
         aria-label={t.schedules.daysOfWeek}
-        className="flex items-center justify-between gap-1"
+        className="flex items-center gap-1.5"
       >
         {DAYS.map((day) => {
           const isActive = schedule.days.includes(day);
@@ -124,7 +131,7 @@ export function ScheduleCard({
         <div className="flex items-center gap-2">
           <TactileSwitch
             checked={schedule.enabled}
-            label={`${schedule.enabled ? t.schedules.enabled : t.schedules.disabled}: ${schedule.name}`}
+            label={`${schedule.enabled ? t.schedules.enabled : t.schedules.disabled}: ${scheduleName}`}
             onCheckedChange={(enabled) => onToggle(schedule.id, enabled)}
           />
           <span className="text-xs text-text-secondary">

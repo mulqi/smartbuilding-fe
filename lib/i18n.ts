@@ -1,5 +1,5 @@
 import type { FloorFilter } from "./constants";
-import type { SystemCategory } from "@/types";
+import type { ScheduleRule, SystemCategory } from "@/types";
 
 export const EN = {
 	floors: {
@@ -107,7 +107,7 @@ export const EN = {
 	schedules: {
 		title: "Automated Schedules",
 		subtitle:
-			"Set recurring on and off times for zones or devices. When connected, the building server applies each rule automatically.",
+			"Automate daily ON/OFF times for lighting zones and circuits. Climate and access schedules will unlock in Phase 2.",
 		newSchedule: "New Schedule",
 		createTitle: "Create schedule",
 		editTitle: "Edit schedule",
@@ -122,6 +122,8 @@ export const EN = {
 			ZONE: "ZONE",
 			DEVICE: "DEVICE",
 		},
+		zoneOption: "{{zone}} · {{category}} zone ({{floor}})",
+		deviceOption: "{{name}} · {{category}} ({{floor}})",
 		selectZone: "Select a zone",
 		selectDevice: "Select a device",
 		onTime: "Turn on time",
@@ -131,6 +133,10 @@ export const EN = {
 		everyDay: "Every Day",
 		weekdays: "Weekdays",
 		daysOfWeek: "Days",
+		seedNames: {
+			mainLobby: "Main Lobby Operational Hours",
+			officeWorkday: "Office Workday Lighting",
+		},
 		days: {
 			MON: "Mon",
 			TUE: "Tue",
@@ -377,7 +383,7 @@ export const ID: TranslationDictionary = {
 	schedules: {
 		title: "Jadwal Otomatis",
 		subtitle:
-			"Atur waktu nyala dan mati berulang untuk area atau perangkat. Saat terhubung, server gedung akan menjalankan setiap jadwal secara otomatis.",
+			"Atur jadwal nyala dan mati otomatis untuk area dan sirkuit pencahayaan. Jadwal pengatur suhu & akses pintu akan hadir di Tahap 2.",
 		newSchedule: "Buat Jadwal",
 		createTitle: "Buat jadwal",
 		editTitle: "Ubah jadwal",
@@ -392,6 +398,8 @@ export const ID: TranslationDictionary = {
 			ZONE: "AREA",
 			DEVICE: "PERANGKAT",
 		},
+		zoneOption: "{{zone}} · Area {{category}} ({{floor}})",
+		deviceOption: "{{name}} · {{category}} ({{floor}})",
 		selectZone: "Pilih area",
 		selectDevice: "Pilih perangkat",
 		onTime: "Jam Nyala",
@@ -401,6 +409,10 @@ export const ID: TranslationDictionary = {
 		everyDay: "Setiap Hari",
 		weekdays: "Hari Kerja",
 		daysOfWeek: "Hari",
+		seedNames: {
+			mainLobby: "Operasional Lobi Utama",
+			officeWorkday: "Jam Kerja Kantor",
+		},
 		days: {
 			MON: "Sen",
 			TUE: "Sel",
@@ -540,6 +552,27 @@ export const TRANSLATIONS: Record<Locale, TranslationDictionary> = {
 	en: EN,
 	id: ID,
 };
+
+export function getScheduleName(
+	schedule: Pick<ScheduleRule, "id" | "name">,
+	translations: TranslationDictionary,
+): string {
+	if (
+		schedule.id === "schedule-main-lobby" &&
+		(schedule.name === EN.schedules.seedNames.mainLobby ||
+			schedule.name === ID.schedules.seedNames.mainLobby)
+	) {
+		return translations.schedules.seedNames.mainLobby;
+	}
+	if (
+		schedule.id === "schedule-office-workday" &&
+		(schedule.name === EN.schedules.seedNames.officeWorkday ||
+			schedule.name === ID.schedules.seedNames.officeWorkday)
+	) {
+		return translations.schedules.seedNames.officeWorkday;
+	}
+	return schedule.name;
+}
 
 const FLOOR_KEYS: Record<FloorFilter, keyof TranslationDictionary["floors"]> = {
 	"All Floors": "all",
