@@ -30,12 +30,18 @@ interface UiState {
 export const useUiStore = create<UiState>((set, get) => ({
   locale: "en",
   setLocale: (locale) => set({ locale }),
-  theme: "dark",
+  theme: "light",
   toggleTheme: () => get().setTheme(get().theme === "dark" ? "light" : "dark"),
   setTheme: (theme) => {
     set({ theme });
     if (typeof document !== "undefined") {
       document.documentElement.dataset.theme = theme;
+      const themeColor = document.querySelector<HTMLMetaElement>(
+        'meta[name="theme-color"]',
+      );
+      if (themeColor) {
+        themeColor.content = theme === "light" ? "#F4F5F7" : "#0F1115";
+      }
     }
     if (typeof window !== "undefined") {
       window.localStorage.setItem("smartbuilding-theme", theme);

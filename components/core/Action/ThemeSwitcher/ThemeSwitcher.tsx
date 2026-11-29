@@ -20,7 +20,7 @@ export function ThemeSwitcher({ className }: ThemeSwitcherProps) {
 
   useEffect(() => {
     const storedTheme = window.localStorage.getItem("smartbuilding-theme");
-    setTheme(isTheme(storedTheme) ? storedTheme : "dark");
+    setTheme(isTheme(storedTheme) ? storedTheme : "light");
   }, [setTheme]);
 
   const label =

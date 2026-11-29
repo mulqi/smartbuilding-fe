@@ -33,14 +33,14 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-	themeColor: "#0F1115",
+	themeColor: "#F4F5F7",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
 	return (
 		<html
 			lang="en"
-			data-theme="dark"
+			data-theme="light"
 			className={`${plusJakarta.variable} ${jetBrainsMono.variable} h-full antialiased`}
 		>
 			<body className="min-h-full flex flex-col">

@@ -1,11 +1,11 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
 import {
-	Activity,
 	Camera,
 	ChevronLeft,
 	ChevronRight,
@@ -98,9 +98,15 @@ export function Sidebar({ className }: SidebarProps) {
 						onClick={closeAfterNavigation}
 						className="flex items-center gap-2.5 overflow-hidden"
 					>
-						<span className="flex h-7 w-7 shrink-0 items-center justify-center rounded border border-border-active bg-bg-elevated text-accent-primary">
-							<Activity size={16} className="h-4 w-4 shrink-0" strokeWidth={1.75} />
-						</span>
+						<Image
+							src="/icon.svg"
+							alt=""
+							width={28}
+							height={28}
+							priority
+							unoptimized
+							className="h-7 w-7 shrink-0 rounded-lg"
+						/>
 						{!isCollapsed && (
 							<span className="whitespace-nowrap text-xs font-semibold tracking-[0.08em]">
 								GardaVolt <span className="text-text-muted">BMS</span>
