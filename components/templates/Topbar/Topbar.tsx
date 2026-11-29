@@ -10,6 +10,7 @@ import {
 	Siren,
 	UserRound,
 } from "lucide-react";
+import { toast } from "sonner";
 import { FLOORS, getFloorLabel, TRANSLATIONS, type FloorFilter } from "@/lib";
 import { realtimeService } from "@/services";
 import { useAuthStore, useBuildingStore, useUiStore } from "@/store";
@@ -57,10 +58,15 @@ export function Topbar({ className }: TopbarProps) {
 		};
 	}, [accountMenuOpen]);
 
-	const handleSignOut = () => {
-		logout();
-		setAccountMenuOpen(false);
-		router.replace("/login");
+	const handleSignOut = async () => {
+		try {
+			await logout();
+			setAccountMenuOpen(false);
+			router.replace("/login");
+		} catch (error) {
+			console.error("Unable to sign out.", error);
+			toast.error(t.topbar.signOutFailed);
+		}
 	};
 
 	return (

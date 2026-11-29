@@ -48,6 +48,7 @@ export const EN = {
 		openNavigation: "Open navigation",
 		adminAccount: "Admin account",
 		signOut: "Sign Out",
+		signOutFailed: "Unable to sign out. Try again.",
 	},
 	languageSwitcher: {
 		label: "Choose language",
@@ -355,6 +356,7 @@ export const EN = {
 		demoHint:
 			"Demo access uses admin@gardavolt.id and any non-empty password. Passwords are not verified in this preview.",
 		signInFailed: "Use admin@gardavolt.id and enter a password.",
+		signInUnavailable: "Unable to sign in right now. Try again.",
 		signedIn: "Signed in successfully.",
 	},
 } as const;
@@ -411,6 +413,7 @@ export const ID: TranslationDictionary = {
 		openNavigation: "Buka navigasi",
 		adminAccount: "Akun admin",
 		signOut: "Keluar",
+		signOutFailed: "Tidak dapat keluar. Silakan coba lagi.",
 	},
 	languageSwitcher: {
 		label: "Pilih bahasa",
@@ -719,6 +722,7 @@ export const ID: TranslationDictionary = {
 		demoHint:
 			"Akses demo menggunakan admin@gardavolt.id dan kata sandi apa saja yang tidak kosong. Kata sandi belum diverifikasi pada pratinjau ini.",
 		signInFailed: "Gunakan admin@gardavolt.id dan masukkan kata sandi.",
+		signInUnavailable: "Tidak dapat masuk saat ini. Silakan coba lagi.",
 		signedIn: "Berhasil masuk.",
 	},
 };

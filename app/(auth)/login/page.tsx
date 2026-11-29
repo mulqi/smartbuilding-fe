@@ -17,14 +17,18 @@ export default function LoginPage() {
 	const [email, setEmail] = useState("admin@gardavolt.id");
 	const [password, setPassword] = useState("");
 
-	const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
+	const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
 		event.preventDefault();
-		if (!login(email, password)) {
-			toast.error(t.loginPage.signInFailed);
-			return;
+		try {
+			if (!(await login(email, password))) {
+				toast.error(t.loginPage.signInFailed);
+				return;
+			}
+			toast.success(t.loginPage.signedIn);
+			router.replace("/");
+		} catch {
+			toast.error(t.loginPage.signInUnavailable);
 		}
-		toast.success(t.loginPage.signedIn);
-		router.replace("/");
 	};
 
 	return (

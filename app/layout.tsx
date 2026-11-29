@@ -1,6 +1,7 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Plus_Jakarta_Sans, JetBrains_Mono } from "next/font/google";
 import { Toaster } from "sonner";
+import { PwaRegistrar } from "@/components/pwa";
 import "./globals.css";
 
 const plusJakarta = Plus_Jakarta_Sans({
@@ -14,8 +15,25 @@ const jetBrainsMono = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
-	title: "GardaVolt",
-	description: "Smart building operations console",
+	title: "GardaVolt BMS",
+	description: "Smart Building Management & Facility Control System",
+	appleWebApp: {
+		capable: true,
+		title: "GardaVolt",
+		statusBarStyle: "black-translucent",
+	},
+	icons: {
+		icon: [
+			{ url: "/icon.svg", type: "image/svg+xml" },
+			{ url: "/icon-192.png", sizes: "192x192", type: "image/png" },
+			{ url: "/icon-512.png", sizes: "512x512", type: "image/png" },
+		],
+		apple: "/icon-192.png",
+	},
+};
+
+export const viewport: Viewport = {
+	themeColor: "#0F1115",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
@@ -26,6 +44,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
 			className={`${plusJakarta.variable} ${jetBrainsMono.variable} h-full antialiased`}
 		>
 			<body className="min-h-full flex flex-col">
+				<PwaRegistrar />
 				{children}
 				<Toaster
 					position="bottom-right"

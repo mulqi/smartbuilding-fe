@@ -1,0 +1,21 @@
+import { NextResponse, type NextRequest } from "next/server";
+
+export function proxy(request: NextRequest) {
+  if (request.cookies.has("gardavolt_session")) {
+    return NextResponse.next();
+  }
+
+  return NextResponse.redirect(new URL("/login", request.url));
+}
+
+export const config = {
+  matcher: [
+    "/",
+    "/lighting/:path*",
+    "/nodes/:path*",
+    "/schedules/:path*",
+    "/hvac/:path*",
+    "/cctv/:path*",
+    "/access/:path*",
+  ],
+};
