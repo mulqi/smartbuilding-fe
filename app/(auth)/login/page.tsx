@@ -1,9 +1,10 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
+import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Activity, ArrowRight, LockKeyhole } from "lucide-react";
+import { ArrowRight, LockKeyhole } from "lucide-react";
 import { toast } from "sonner";
 import { Button, PanelCard, StatusBadge } from "@/components";
 import { TRANSLATIONS } from "@/lib";
@@ -36,9 +37,15 @@ export default function LoginPage() {
 			<div className="w-full max-w-105">
 				<div className="mb-7 flex items-center justify-between">
 					<Link href="/" className="flex items-center gap-3">
-						<span className="flex h-9 w-9 items-center justify-center rounded-md border border-border-active bg-bg-surface text-accent-primary">
-							<Activity size={18} strokeWidth={1.75} />
-						</span>
+						<Image
+							src="/icon.svg"
+							alt=""
+							width={32}
+							height={32}
+							priority
+							unoptimized
+							className="h-8 w-8 shrink-0 rounded-lg"
+						/>
 						<span className="text-xs font-semibold tracking-[0.08em]">
 							GardaVolt <span className="text-text-muted">BMS</span>
 						</span>
