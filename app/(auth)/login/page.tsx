@@ -17,6 +17,7 @@ export default function LoginPage() {
 	const t = TRANSLATIONS[locale];
 	const [email, setEmail] = useState("admin@gardavolt.id");
 	const [password, setPassword] = useState("");
+	const usesLiveBackend = process.env.NEXT_PUBLIC_USE_MOCK === "false";
 
 	const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
 		event.preventDefault();
@@ -95,6 +96,11 @@ export default function LoginPage() {
 					<p className="mt-4 text-xs leading-5 text-text-muted">
 						{t.loginPage.demoHint}
 					</p>
+					{usesLiveBackend && (
+						<p className="mt-3 rounded-md border border-signal-amber/20 bg-signal-amber/5 px-3 py-2 text-xs leading-5 text-signal-amber/90">
+							{t.loginPage.frontendOnlySession}
+						</p>
+					)}
 					<p className="mt-5 border-t border-border-subtle pt-4 text-center text-xs text-text-muted">
 						{t.loginPage.accessNote}
 					</p>

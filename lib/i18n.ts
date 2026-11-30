@@ -253,7 +253,7 @@ export const EN = {
 			name: "Enter a room or device name.",
 			area: "Enter an area.",
 			wattage: "Enter a valid rated power.",
-			module: "Enter a valid module sticker code using letters, numbers, underscores, or hyphens.",
+			module: "Enter a valid module sticker code using letters, numbers, periods, underscores, colons, or hyphens.",
 			channel: "Choose an available port.",
 		},
 	},
@@ -341,6 +341,9 @@ export const EN = {
 		nodeOff: "{{roomName}} turned OFF",
 		masterOff: "{{count}} lights turned off",
 		emergencyOff: "All active lights have been turned off.",
+		commandFailed: "The device command failed. Its previous state has been restored.",
+		loadFailed: "Building data could not be loaded.",
+		emergencyOffFailed: "Emergency shutdown could not be confirmed for every device.",
 	},
 	loginPage: {
 		systemReady: "Ready to sign in",
@@ -355,6 +358,8 @@ export const EN = {
 		console: "BUILDING MANAGEMENT",
 		demoHint:
 			"Demo access uses admin@gardavolt.id and any non-empty password. Passwords are not verified in this preview.",
+		frontendOnlySession:
+			"Sign-in is a frontend-only demo gate. The backend currently does not authenticate these requests.",
 		signInFailed: "Use admin@gardavolt.id and enter a password.",
 		signInUnavailable: "Unable to sign in right now. Try again.",
 		signedIn: "Signed in successfully.",
@@ -619,7 +624,7 @@ export const ID: TranslationDictionary = {
 			area: "Masukkan area.",
 			wattage: "Masukkan daya terukur yang valid.",
 			module:
-				"Masukkan kode stiker modul yang valid dengan huruf, angka, garis bawah, atau tanda hubung.",
+				"Masukkan kode stiker modul yang valid dengan huruf, angka, titik, garis bawah, titik dua, atau tanda hubung.",
 			channel: "Pilih port yang tersedia.",
 		},
 	},
@@ -707,6 +712,9 @@ export const ID: TranslationDictionary = {
 		nodeOff: "{{roomName}} dimatikan",
 		masterOff: "{{count}} lampu dimatikan",
 		emergencyOff: "Semua lampu aktif telah dimatikan.",
+		commandFailed: "Perintah perangkat gagal. Status sebelumnya telah dipulihkan.",
+		loadFailed: "Data gedung tidak dapat dimuat.",
+		emergencyOffFailed: "Pemadaman darurat belum dapat dikonfirmasi untuk semua perangkat.",
 	},
 	loginPage: {
 		systemReady: "Siap masuk",
@@ -721,6 +729,8 @@ export const ID: TranslationDictionary = {
 		console: "MANAJEMEN GEDUNG",
 		demoHint:
 			"Akses demo menggunakan admin@gardavolt.id dan kata sandi apa saja yang tidak kosong. Kata sandi belum diverifikasi pada pratinjau ini.",
+		frontendOnlySession:
+			"Masuk hanya menggunakan gerbang demo frontend. Backend saat ini belum mengautentikasi permintaan ini.",
 		signInFailed: "Gunakan admin@gardavolt.id dan masukkan kata sandi.",
 		signInUnavailable: "Tidak dapat masuk saat ini. Silakan coba lagi.",
 		signedIn: "Berhasil masuk.",

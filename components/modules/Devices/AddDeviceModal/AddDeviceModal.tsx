@@ -66,13 +66,21 @@ function AddDeviceForm({
   device,
 }: Pick<AddDeviceModalProps, "device" | "onClose">) {
   const devices = useBuildingStore((state) => state.devices);
+  const controllerNodes = useBuildingStore((state) => state.controllerNodes);
   const addDevice = useBuildingStore((state) => state.addDevice);
   const updateDevice = useBuildingStore((state) => state.updateDevice);
+  const installedModules = controllerNodes.length
+    ? controllerNodes.map((node) => ({
+        id: node.hardwareUid,
+        floor: node.floorNumber,
+      }))
+    : TECHNICIAN_MODULES;
+  const canEditWiring = !device || process.env.NEXT_PUBLIC_USE_MOCK !== "false";
   const locale = useUiStore((state) => state.locale);
   const t = TRANSLATIONS[locale];
   const initialControllerId =
     device?.controllerId ?? device?.nodeCode ?? TECHNICIAN_MODULES[0].id;
-  const isInstalledModule = TECHNICIAN_MODULES.some(
+  const isInstalledModule = installedModules.some(
     (module) => module.id === initialControllerId,
   );
   const [name, setName] = useState(device?.name ?? "");
@@ -126,7 +134,7 @@ function AddDeviceForm({
 
   const handleModuleChange = (nextOption: string) => {
     setModuleOption(nextOption);
-    const installedModule = TECHNICIAN_MODULES.find(
+    const installedModule = installedModules.find(
       (module) => module.id === nextOption,
     );
     if (installedModule) {
@@ -140,7 +148,7 @@ function AddDeviceForm({
     setError("");
   };
 
-  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
+  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     const trimmedName = name.trim();
     const trimmedArea = area.trim();
@@ -152,7 +160,7 @@ function AddDeviceForm({
       setError(t.addDevice.validation.area);
       return;
     }
-    if (!/^[A-Za-z0-9_-]+$/.test(controllerId)) {
+    if (!/^[A-Za-z0-9._:-]+$/.test(controllerId)) {
       setError(t.addDevice.validation.module);
       return;
     }
@@ -161,7 +169,7 @@ function AddDeviceForm({
       return;
     }
 
-    const wasAdded = device
+    const wasAdded = await (device
       ? updateDevice(device.id, {
           name: trimmedName,
           floor,
@@ -181,7 +189,7 @@ function AddDeviceForm({
           zone: trimmedArea,
           controllerId,
           channel,
-        });
+        }));
     if (wasAdded) onClose();
   };
 
@@ -250,6 +258,7 @@ function AddDeviceForm({
               <select
                 value={floor}
                 onChange={(event) => setFloor(Number(event.target.value))}
+                disabled={!canEditWiring}
                 className="h-10 w-full rounded-md border border-border-subtle bg-bg-primary px-3 text-sm text-text-primary outline-none focus:border-border-active"
               >
                 {[1, 2, 3].map((item) => (
@@ -311,9 +320,10 @@ function AddDeviceForm({
                 id="technician-module"
                 value={moduleOption}
                 onChange={(event) => handleModuleChange(event.target.value)}
+                disabled={!canEditWiring}
                 className="h-10 w-full rounded-md border border-border-subtle bg-bg-primary px-3 text-sm text-text-primary outline-none focus:border-border-active"
               >
-                {TECHNICIAN_MODULES.map((module) => (
+                {installedModules.map((module) => (
                   <option key={module.id} value={module.id}>
                     {interpolate(t.addDevice.moduleOption, {
                       floor: module.floor,
@@ -332,6 +342,7 @@ function AddDeviceForm({
                   type="text"
                   required
                   value={newModuleCode}
+                  disabled={!canEditWiring}
                   onChange={(event) => {
                     const moduleCode = event.target.value.trim().toUpperCase();
                     setNewModuleCode(moduleCode);
@@ -354,7 +365,10 @@ function AddDeviceForm({
                   setSelectedChannel(Number(event.target.value));
                   setError("");
                 }}
-                disabled={!controllerId || availableChannels.length === 0}
+                disabled={
+                  !canEditWiring || !controllerId || availableChannels.length === 0
+                }
+                aria-disabled={!canEditWiring}
                 className="h-10 w-full rounded-md border border-border-subtle bg-bg-primary px-3 text-sm text-text-primary outline-none focus:border-border-active disabled:opacity-50"
               >
                 {CHANNELS.map((item) => (

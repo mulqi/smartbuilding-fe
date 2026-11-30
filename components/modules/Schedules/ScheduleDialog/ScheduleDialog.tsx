@@ -59,10 +59,6 @@ function ScheduleDialogForm({
 }: Omit<ScheduleDialogProps, "open">) {
   const locale = useUiStore((state) => state.locale);
   const t = TRANSLATIONS[locale];
-  const zones = useMemo(
-    () => Array.from(new Set(devices.map((device) => device.zone))),
-    [devices],
-  );
   const lightingDevices = useMemo(
     () =>
       devices.filter(
@@ -70,6 +66,10 @@ function ScheduleDialogForm({
           device.category === "lighting" && device.isAvailable,
       ),
     [devices],
+  );
+  const zones = useMemo(
+    () => Array.from(new Set(lightingDevices.map((device) => device.zone))),
+    [lightingDevices],
   );
   const [name, setName] = useState(() =>
     schedule ? getScheduleName(schedule, t) : "",
@@ -108,7 +108,7 @@ function ScheduleDialogForm({
             zone: getZoneName(zone, t),
             category: t.categories.lighting,
             floor: getFloorLabel(
-              FLOORS[devices.find((device) => device.zone === zone)?.floor ?? 0] ??
+              FLOORS[lightingDevices.find((device) => device.zone === zone)?.floor ?? 0] ??
                 FLOORS[0],
               t,
             ),

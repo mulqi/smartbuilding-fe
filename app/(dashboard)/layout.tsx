@@ -2,21 +2,41 @@
 
 import { useEffect } from "react";
 import { useRouter } from "next/navigation";
+import { toast } from "sonner";
 import { CommandPalette, ComingSoonModal, Sidebar, Topbar } from "@/components";
-import { useAuthStore, useBuildingStore } from "@/store";
+import { TRANSLATIONS } from "@/lib";
+import { realtimeService } from "@/services";
+import { useAuthStore, useBuildingStore, useUiStore } from "@/store";
 
 export default function DashboardLayout({ children }: LayoutProps<"/">) {
   const router = useRouter();
   const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
   const fetchDevices = useBuildingStore((state) => state.fetchDevices);
+  const applyRealtimeEvent = useBuildingStore((state) => state.applyRealtimeEvent);
+  const setConnectionStatus = useBuildingStore((state) => state.setConnectionStatus);
+  const locale = useUiStore((state) => state.locale);
 
   useEffect(() => {
     if (!isAuthenticated) {
       router.replace("/login");
       return;
     }
-    void fetchDevices();
-  }, [fetchDevices, isAuthenticated, router]);
+    void fetchDevices().catch((error: unknown) => {
+      toast.error(
+        error instanceof Error
+          ? error.message
+          : TRANSLATIONS[locale].notifications.loadFailed,
+      );
+    });
+    return realtimeService.connect(applyRealtimeEvent, setConnectionStatus);
+  }, [
+    applyRealtimeEvent,
+    fetchDevices,
+    isAuthenticated,
+    locale,
+    router,
+    setConnectionStatus,
+  ]);
 
   if (!isAuthenticated) return null;
 

@@ -3,19 +3,43 @@
 import { create } from "zustand";
 import { toast } from "sonner";
 import type {
+  BackendBuilding,
   BuildingDevice,
+  BuildingOverview,
+  ControllerNode,
   Device,
   DeviceRegistrationInput,
   ScheduleDay,
   ScheduleRule,
   SwitchableDevice,
+  TelemetryLog,
+  TelemetrySummaryEntry,
 } from "@/types";
 import {
+  createBackendDevice,
+  createBackendSchedule,
+  createControllerNode,
   createRegisteredDevice,
+  deleteBackendDevice,
+  deleteControllerNode,
+  deleteBackendSchedule,
+  getBackendSchedules,
+  getBuildingOverview,
+  getBuildings,
+  getControllerNodes,
   getDevices,
+  getTelemetryLogs,
+  getTelemetrySummary,
+  mapBackendOverviewDevices,
   reconcileDeviceState,
+  toggleBackendDevice,
+  toggleBackendSchedule,
+  updateBackendDevice,
+  updateBackendSchedule,
   updateRegisteredDevice,
+  USE_MOCK,
 } from "@/services";
+import type { RealtimeEvent } from "@/services/realtimeService";
 import {
   ALL_ZONES,
   getDeviceName,
@@ -29,21 +53,30 @@ import { useUiStore } from "./useUiStore";
 interface BuildingState {
   devices: BuildingDevice[];
   schedules: ScheduleRule[];
+  buildingId: string | null;
+  building: BackendBuilding | null;
+  controllerNodes: ControllerNode[];
+  overviewSummary: BuildingOverview["summary"] | null;
+  telemetrySummary: TelemetrySummaryEntry[];
+  telemetryLogs: TelemetryLog[];
+  connectionStatus: "connected" | "disconnected";
   selectedFloor: FloorFilter;
   selectedZone: string;
   lastReconciledAt: number | null;
   fetchDevices: () => Promise<void>;
-  addDevice: (device: DeviceRegistrationInput) => boolean;
-  updateDevice: (deviceId: string, updates: Partial<Device>) => boolean;
-  addSchedule: (schedule: Omit<ScheduleRule, "id">) => void;
-  toggleSchedule: (scheduleId: string, enabled?: boolean) => void;
-  updateSchedule: (schedule: ScheduleRule) => void;
-  deleteSchedule: (scheduleId: string) => void;
+  addDevice: (device: DeviceRegistrationInput) => Promise<boolean>;
+  updateDevice: (deviceId: string, updates: Partial<Device>) => Promise<boolean>;
+  addSchedule: (schedule: Omit<ScheduleRule, "id">) => Promise<void>;
+  toggleSchedule: (scheduleId: string, enabled?: boolean) => Promise<void>;
+  updateSchedule: (schedule: ScheduleRule) => Promise<void>;
+  deleteSchedule: (scheduleId: string) => Promise<void>;
   setSelectedFloor: (floor: FloorFilter) => void;
   setSelectedZone: (zone: string) => void;
-  toggleDevice: (deviceId: string, targetState?: boolean) => Promise<void>;
-  removeDevice: (deviceId: string) => void;
-  masterFloorOff: (floor?: number) => Promise<void>;
+  toggleDevice: (deviceId: string, targetState?: boolean) => Promise<boolean>;
+  removeDevice: (deviceId: string) => Promise<void>;
+  applyRealtimeEvent: (event: RealtimeEvent) => void;
+  setConnectionStatus: (status: "connected" | "disconnected") => void;
+  masterFloorOff: (floor?: number) => Promise<boolean>;
   emergencyMasterOff: () => Promise<void>;
 }
 
@@ -85,18 +118,62 @@ const initialSchedules: ScheduleRule[] = [
 
 export const useBuildingStore = create<BuildingState>((set, get) => ({
   devices: [],
-  schedules: initialSchedules,
+  schedules: USE_MOCK ? initialSchedules : [],
+  buildingId: null,
+  building: null,
+  controllerNodes: [],
+  overviewSummary: null,
+  telemetrySummary: [],
+  telemetryLogs: [],
+  connectionStatus: USE_MOCK ? "connected" : "disconnected",
   selectedFloor: "All Floors",
   selectedZone: ALL_ZONES,
   lastReconciledAt: null,
   fetchDevices: async () => {
-    const devices = await getDevices();
-    set({ devices });
+    if (USE_MOCK) {
+      const devices = await getDevices();
+      set({ devices, connectionStatus: "connected" });
+      return;
+    }
+    const buildings = await getBuildings();
+    const building = buildings[0];
+    if (!building) {
+      set({
+        buildingId: null,
+        building: null,
+        devices: [],
+        controllerNodes: [],
+        schedules: [],
+        overviewSummary: null,
+        telemetrySummary: [],
+        telemetryLogs: [],
+      });
+      return;
+    }
+    const [overview, controllerNodes, schedules, telemetrySummary, telemetryLogs] =
+      await Promise.all([
+        getBuildingOverview(building.id),
+        getControllerNodes(building.id),
+        getBackendSchedules(building.id),
+        getTelemetrySummary(building.id),
+        getTelemetryLogs(building.id),
+      ]);
+    set({
+      buildingId: building.id,
+      building,
+      devices: mapBackendOverviewDevices(overview, controllerNodes),
+      controllerNodes,
+      schedules,
+      overviewSummary: overview.summary,
+      telemetrySummary,
+      telemetryLogs,
+      lastReconciledAt: Date.now(),
+    });
   },
-  addDevice: (registration) => {
+  addDevice: async (registration) => {
     const t = TRANSLATIONS[useUiStore.getState().locale];
     const controllerId = registration.controllerId.trim();
-    const isValidControllerId = /^[A-Za-z0-9_-]+$/.test(controllerId);
+    const isValidControllerId = /^[A-Za-z0-9._:-]+$/.test(controllerId);
     if (
       !isValidControllerId ||
       !Number.isInteger(registration.channel) ||
@@ -118,20 +195,65 @@ export const useBuildingStore = create<BuildingState>((set, get) => ({
       return false;
     }
 
-    const device = createRegisteredDevice(
-      { ...registration, controllerId },
-      devices,
-    );
-    set((state) => ({
-      devices: [...state.devices, device],
-      lastReconciledAt: Date.now(),
-    }));
-    toast.success(
-      interpolate(t.notifications.deviceAdded, { name: device.name }),
-    );
-    return true;
+    let newlyCreatedNode: ControllerNode | null = null;
+    try {
+      let device: BuildingDevice;
+      if (USE_MOCK) {
+        device = createRegisteredDevice(
+          { ...registration, controllerId },
+          devices,
+        );
+      } else {
+        const buildingId = get().buildingId;
+        if (!buildingId) throw new Error("No building is available for device registration.");
+        let node = get().controllerNodes.find(
+          (item) => item.hardwareUid === controllerId,
+        );
+        if (!node) {
+          newlyCreatedNode = await createControllerNode({
+            buildingId,
+            hardwareUid: controllerId,
+            name: `Floor ${registration.floor} controller`,
+            floorNumber: registration.floor,
+          });
+          node = newlyCreatedNode;
+        }
+        const createdDevice = await createBackendDevice(
+          registration,
+          buildingId,
+          node.id,
+        );
+        device = {
+          ...createdDevice,
+          isOnline: node.isOnline,
+          lastHeartbeat:
+            node.lastSeenAt ?? (node.isOnline ? new Date().toISOString() : "Not connected"),
+        };
+      }
+      set((state) => ({
+        controllerNodes: newlyCreatedNode
+          ? [...state.controllerNodes, newlyCreatedNode]
+          : state.controllerNodes,
+        devices: [...state.devices, device],
+        lastReconciledAt: Date.now(),
+      }));
+      toast.success(
+        interpolate(t.notifications.deviceAdded, { name: device.name }),
+      );
+      return true;
+    } catch (error) {
+      if (newlyCreatedNode) {
+        try {
+          await deleteControllerNode(newlyCreatedNode.id);
+        } catch (cleanupError) {
+          console.error("Could not remove controller node after device registration failed", cleanupError);
+        }
+      }
+      toast.error(error instanceof Error ? error.message : t.notifications.deviceAdded);
+      return false;
+    }
   },
-  updateDevice: (deviceId, updates) => {
+  updateDevice: async (deviceId, updates) => {
     const currentDevice = get().devices.find((device) => device.id === deviceId);
     if (!currentDevice) return false;
 
@@ -148,7 +270,7 @@ export const useBuildingStore = create<BuildingState>((set, get) => ({
       currentDevice.channel ??
       1;
     if (
-      !/^[A-Za-z0-9_-]+$/.test(controllerId)
+      !/^[A-Za-z0-9._:-]+$/.test(controllerId)
     ) {
       toast.error(t.addDevice.validation.module);
       return false;
@@ -188,10 +310,41 @@ export const useBuildingStore = create<BuildingState>((set, get) => ({
       toast.error(t.addDevice.validation.name);
       return false;
     }
-    const updatedDevice = updateRegisteredDevice(
-      currentDevice,
-      normalizedUpdates,
-    );
+    let updatedDevice: BuildingDevice;
+    try {
+      if (USE_MOCK) {
+        updatedDevice = updateRegisteredDevice(currentDevice, normalizedUpdates);
+      } else {
+        const backendUpdates: Partial<Device> = {
+          ...(updates.name !== undefined && { name: normalizedUpdates.name }),
+          ...(updates.zone !== undefined && { zone: normalizedUpdates.zone }),
+          ...(updates.category !== undefined && {
+            category: updates.category,
+          }),
+          ...(nextWattage !== undefined && {
+            wattage: nextWattage,
+            ratedWattage: nextWattage,
+          }),
+        };
+        const saved = await updateBackendDevice(deviceId, backendUpdates);
+        updatedDevice = {
+          ...currentDevice,
+          ...saved,
+          nodeCode: currentDevice.nodeCode,
+          controllerId: currentDevice.controllerId,
+          channel: currentDevice.channel,
+          relayChannel: currentDevice.relayChannel,
+          isOnline: currentDevice.isOnline,
+          lastHeartbeat: currentDevice.lastHeartbeat,
+          gpioPin: currentDevice.gpioPin,
+          contactMode: currentDevice.contactMode,
+          mqttTopic: currentDevice.mqttTopic,
+        };
+      }
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : t.notifications.deviceUpdated);
+      return false;
+    }
     const nameChanged = updatedDevice.name !== currentDevice.name;
     const controllerChanged =
       updatedDevice.nodeCode !== currentDevice.nodeCode;
@@ -225,61 +378,118 @@ export const useBuildingStore = create<BuildingState>((set, get) => ({
     );
     return true;
   },
-  addSchedule: (schedule) => {
-    set((state) => ({
-      schedules: [...state.schedules, { ...schedule, id: crypto.randomUUID() }],
-    }));
-    toast.success(TRANSLATIONS[useUiStore.getState().locale].schedules.created);
+  addSchedule: async (schedule) => {
+    const t = TRANSLATIONS[useUiStore.getState().locale].schedules;
+    const draft: ScheduleRule = { ...schedule, id: crypto.randomUUID() };
+    try {
+      const saved = USE_MOCK
+        ? draft
+        : await createBackendSchedule(draft, get().devices);
+      set((state) => ({ schedules: [...state.schedules, saved] }));
+      toast.success(t.created);
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : t.created);
+    }
   },
-  toggleSchedule: (scheduleId, requestedEnabled) => {
+  toggleSchedule: async (scheduleId, requestedEnabled) => {
     const schedule = get().schedules.find((item) => item.id === scheduleId);
     if (!schedule) return;
     const enabled = requestedEnabled ?? !schedule.enabled;
+    const updated = { ...schedule, enabled };
     set((state) => ({
       schedules: state.schedules.map((item) =>
-        item.id === scheduleId ? { ...item, enabled } : item,
+        item.id === scheduleId ? updated : item,
       ),
     }));
     const t = TRANSLATIONS[useUiStore.getState().locale].schedules;
+    try {
+      if (!USE_MOCK) await toggleBackendSchedule(updated);
+    } catch (error) {
+      set((state) => ({
+        schedules: state.schedules.map((item) =>
+          item.id === scheduleId ? schedule : item,
+        ),
+      }));
+      toast.error(error instanceof Error ? error.message : t.updated);
+      return;
+    }
     toast.success(
       interpolate(enabled ? t.enabledToast : t.disabledToast, {
         name: schedule.name,
       }),
     );
   },
-  updateSchedule: (schedule) => {
-    if (!get().schedules.some((item) => item.id === schedule.id)) return;
-    set((state) => ({
-      schedules: state.schedules.map((item) =>
-        item.id === schedule.id ? schedule : item,
-      ),
-    }));
-    toast.success(TRANSLATIONS[useUiStore.getState().locale].schedules.updated);
+  updateSchedule: async (schedule) => {
+    const previous = get().schedules.find((item) => item.id === schedule.id);
+    if (!previous) return;
+    const t = TRANSLATIONS[useUiStore.getState().locale].schedules;
+    try {
+      const saved = USE_MOCK
+        ? schedule
+        : await updateBackendSchedule(schedule, previous, get().devices);
+      set((state) => ({
+        schedules: state.schedules.map((item) =>
+          item.id === schedule.id ? saved : item,
+        ),
+      }));
+      toast.success(t.updated);
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : t.updated);
+    }
   },
-  deleteSchedule: (scheduleId) => {
-    if (!get().schedules.some((item) => item.id === scheduleId)) return;
+  deleteSchedule: async (scheduleId) => {
+    const schedule = get().schedules.find((item) => item.id === scheduleId);
+    if (!schedule) return;
+    const t = TRANSLATIONS[useUiStore.getState().locale].schedules;
+    try {
+      if (!USE_MOCK) await deleteBackendSchedule(schedule);
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : t.deleted);
+      return;
+    }
     set((state) => ({
       schedules: state.schedules.filter((item) => item.id !== scheduleId),
     }));
-    toast.success(TRANSLATIONS[useUiStore.getState().locale].schedules.deleted);
+    toast.success(t.deleted);
   },
   setSelectedFloor: (selectedFloor) =>
     set({ selectedFloor, selectedZone: ALL_ZONES }),
   setSelectedZone: (selectedZone) => set({ selectedZone }),
-  removeDevice: (deviceId) => {
+  removeDevice: async (deviceId) => {
     const device = get().devices.find((item) => item.id === deviceId);
     if (!device) return;
 
+    const t = TRANSLATIONS[useUiStore.getState().locale];
+    if (!USE_MOCK) {
+      try {
+        await deleteBackendDevice(deviceId);
+      } catch (error) {
+        toast.error(error instanceof Error ? error.message : t.notifications.deviceRemoved);
+        return;
+      }
+    }
+
     set((state) => ({
       devices: state.devices.filter((item) => item.id !== deviceId),
-      schedules: state.schedules.filter(
-        (schedule) =>
-          schedule.targetType !== "DEVICE" || schedule.targetId !== deviceId,
-      ),
+      schedules: state.schedules.flatMap((schedule) => {
+        if (
+          schedule.targetType === "DEVICE" &&
+          (schedule.targetId === deviceId ||
+            schedule.targetId === device.nodeCode)
+        ) {
+          return [];
+        }
+        if (!schedule.backendEntries) return [schedule];
+        const backendEntries = schedule.backendEntries.filter(
+          (entry) => entry.deviceId !== deviceId,
+        );
+        return backendEntries.length
+          ? [{ ...schedule, backendEntries }]
+          : [];
+      }),
       lastReconciledAt: Date.now(),
     }));
 
-    const t = TRANSLATIONS[useUiStore.getState().locale];
     toast.success(
       interpolate(t.notifications.deviceRemoved, {
         name: getDeviceName(device.id, device.name, t),
@@ -288,7 +498,7 @@ export const useBuildingStore = create<BuildingState>((set, get) => ({
   },
   toggleDevice: async (deviceId, requestedState) => {
     const device = get().devices.find((item) => item.id === deviceId);
-    if (!device || device.category !== "lighting") return;
+    if (!device || device.category !== "lighting") return false;
     if (!device.isOnline) {
       const t = TRANSLATIONS[useUiStore.getState().locale];
       toast.warning(
@@ -296,7 +506,7 @@ export const useBuildingStore = create<BuildingState>((set, get) => ({
           roomName: getZoneName(device.zone, t),
         }),
       );
-      return;
+      return false;
     }
 
     const targetState = requestedState ?? !device.targetState;
@@ -306,11 +516,42 @@ export const useBuildingStore = create<BuildingState>((set, get) => ({
       ),
     }));
 
-    const actualState = await reconcileDeviceState(device, targetState);
+    let actualState: boolean;
+    try {
+      actualState = USE_MOCK
+        ? await reconcileDeviceState(device, targetState)
+        : await toggleBackendDevice(deviceId, targetState);
+    } catch (error) {
+      set((state) => ({
+        devices: state.devices.map((item) =>
+          item.id === deviceId &&
+          item.category === "lighting" &&
+          item.targetState === targetState
+            ? {
+                ...item,
+                targetState: device.targetState,
+                actualState: device.actualState,
+              }
+            : item,
+        ),
+      }));
+      toast.error(
+        error instanceof Error
+          ? error.message
+          : TRANSLATIONS[useUiStore.getState().locale].notifications.commandFailed,
+      );
+      return false;
+    }
     set((state) => ({
       devices: state.devices.map((item) =>
-        item.id === deviceId && item.category === "lighting" && item.targetState === targetState
-          ? { ...item, actualState }
+        item.id === deviceId && item.category === "lighting"
+          ? {
+              ...item,
+              actualState,
+              targetState: item.targetState === targetState
+                ? actualState
+                : item.targetState,
+            }
           : item,
       ),
     }));
@@ -318,31 +559,179 @@ export const useBuildingStore = create<BuildingState>((set, get) => ({
       (item): item is SwitchableDevice =>
         item.id === deviceId && item.category === "lighting",
     );
-    if (reconciledDevice?.targetState === targetState) {
+    if (
+      reconciledDevice &&
+      reconciledDevice.targetState === reconciledDevice.actualState
+    ) {
       set({ lastReconciledAt: Date.now() });
       const t = TRANSLATIONS[useUiStore.getState().locale];
       toast.success(
-        interpolate(targetState ? t.notifications.nodeOn : t.notifications.nodeOff, {
+        interpolate(actualState ? t.notifications.nodeOn : t.notifications.nodeOff, {
           roomName: getZoneName(reconciledDevice.zone, t),
         }),
       );
     }
+    return true;
   },
   masterFloorOff: async (floor) => {
     const devices = get().devices.filter(
       (device): device is SwitchableDevice =>
         device.category === "lighting" &&
         device.isAvailable &&
-        device.isOnline &&
         (floor === undefined || device.floor === floor),
     );
-    await Promise.all(devices.map((device) => get().toggleDevice(device.id, false)));
-    set({ lastReconciledAt: Date.now() });
-    const t = TRANSLATIONS[useUiStore.getState().locale];
-    toast.success(interpolate(t.notifications.masterOff, { count: devices.length }));
+    const results = await Promise.all(
+      devices.map((device) => get().toggleDevice(device.id, false)),
+    );
+    if (results.every(Boolean)) {
+      set({ lastReconciledAt: Date.now() });
+      const t = TRANSLATIONS[useUiStore.getState().locale];
+      toast.success(interpolate(t.notifications.masterOff, { count: devices.length }));
+      return true;
+    }
+    return false;
   },
   emergencyMasterOff: async () => {
-    await get().masterFloorOff();
-    toast.warning(TRANSLATIONS[useUiStore.getState().locale].notifications.emergencyOff);
+    const success = await get().masterFloorOff();
+    const notifications =
+      TRANSLATIONS[useUiStore.getState().locale].notifications;
+    if (success) toast.warning(notifications.emergencyOff);
+    else toast.error(notifications.emergencyOffFailed);
   },
+  applyRealtimeEvent: (event) => {
+    const now = Date.now();
+    const eventBuildingId =
+      "buildingId" in event.payload ? event.payload.buildingId : undefined;
+    if (eventBuildingId && eventBuildingId !== get().buildingId) return;
+    switch (event.type) {
+      case "device:updated": {
+        const actualState = event.payload.state === "ON";
+        set((state) => {
+          const current = state.devices.find(
+            (device) => device.id === event.payload.deviceId,
+          );
+          const activeDelta =
+            current?.actualState === undefined
+              ? 0
+              : Number(actualState) - Number(current.actualState);
+          return {
+            devices: state.devices.map((device) =>
+              device.id === event.payload.deviceId
+                ? {
+                    ...device,
+                    isOnline: true,
+                    currentWatt: event.payload.currentWatt,
+                    lastHeartbeat:
+                      event.payload.lastToggledAt ?? new Date(now).toISOString(),
+                    actualState,
+                    targetState: actualState,
+                  }
+                : device,
+            ),
+            overviewSummary: state.overviewSummary
+              ? {
+                  ...state.overviewSummary,
+                  activeDevices: Math.max(
+                    0,
+                    state.overviewSummary.activeDevices + activeDelta,
+                  ),
+                }
+              : null,
+            lastReconciledAt: now,
+          };
+        });
+        return;
+      }
+      case "node:status": {
+        set((state) => {
+          const node = state.controllerNodes.find(
+            (item) => item.id === event.payload.id,
+          );
+          const onlineDelta = node
+            ? Number(event.payload.isOnline) - Number(node.isOnline)
+            : 0;
+          return {
+            controllerNodes: state.controllerNodes.map((item) =>
+              item.id === event.payload.id
+                ? {
+                    ...item,
+                    isOnline: event.payload.isOnline,
+                    ipAddress: event.payload.ipAddress,
+                    wifiRssi: event.payload.wifiRssi,
+                    lastSeenAt: event.payload.lastSeenAt,
+                  }
+                : item,
+            ),
+            devices: state.devices.map((device) =>
+              device.controllerId === event.payload.hardwareUid ||
+              device.nodeCode === event.payload.hardwareUid
+                ? {
+                    ...device,
+                    isOnline: event.payload.isOnline,
+                    lastHeartbeat: event.payload.lastSeenAt ?? "Not connected",
+                  }
+                : device,
+            ),
+            overviewSummary: state.overviewSummary
+              ? {
+                  ...state.overviewSummary,
+                  onlineNodes: Math.max(
+                    0,
+                    state.overviewSummary.onlineNodes + onlineDelta,
+                  ),
+                }
+              : null,
+            lastReconciledAt: now,
+          };
+        });
+        return;
+      }
+      case "telemetry:updated":
+        set((state) => ({
+          devices: state.devices.map((device) =>
+            device.id === event.payload.deviceId
+              ? { ...device, currentWatt: event.payload.currentWatt }
+              : device,
+          ),
+          overviewSummary: state.overviewSummary
+            ? {
+                ...state.overviewSummary,
+                totalCurrentWatts: event.payload.totalBuildingWatt,
+              }
+            : null,
+          lastReconciledAt: now,
+        }));
+        return;
+      case "schedule:triggered": {
+        const actualState = event.payload.actionState === "ON";
+        set((state) => {
+          const current = state.devices.find(
+            (device) => device.id === event.payload.deviceId,
+          );
+          const activeDelta =
+            current?.actualState === undefined
+              ? 0
+              : Number(actualState) - Number(current.actualState);
+          return {
+            devices: state.devices.map((device) =>
+              device.id === event.payload.deviceId
+                ? { ...device, actualState, targetState: actualState }
+                : device,
+            ),
+            overviewSummary: state.overviewSummary
+              ? {
+                  ...state.overviewSummary,
+                  activeDevices: Math.max(
+                    0,
+                    state.overviewSummary.activeDevices + activeDelta,
+                  ),
+                }
+              : null,
+            lastReconciledAt: now,
+          };
+        });
+      }
+    }
+  },
+  setConnectionStatus: (connectionStatus) => set({ connectionStatus }),
 }));

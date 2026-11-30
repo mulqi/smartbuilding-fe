@@ -12,7 +12,6 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import { FLOORS, getFloorLabel, TRANSLATIONS, type FloorFilter } from "@/lib";
-import { realtimeService } from "@/services";
 import { useAuthStore, useBuildingStore, useUiStore } from "@/store";
 import { Button, LanguageSwitcher, ThemeSwitcher } from "@/components/core";
 import type { TopbarProps } from "./Topbar.interface";
@@ -21,7 +20,7 @@ export function Topbar({ className }: TopbarProps) {
 	const router = useRouter();
 	const accountMenuRef = useRef<HTMLDivElement>(null);
 	const [accountMenuOpen, setAccountMenuOpen] = useState(false);
-	const brokerStatus = realtimeService.getBrokerStatus();
+	const brokerStatus = useBuildingStore((state) => state.connectionStatus);
 	const brokerOnline = brokerStatus === "connected";
 	const selectedFloor = useBuildingStore((state) => state.selectedFloor);
 	const setSelectedFloor = useBuildingStore((state) => state.setSelectedFloor);
