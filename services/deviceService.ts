@@ -1,11 +1,94 @@
 import type {
+  BackendDevice,
+  BuildingOverview,
   BuildingDevice,
+  ControllerNode,
   Device,
   DeviceRegistrationInput,
   SwitchableDevice,
+  SystemCategory,
 } from "@/types";
 import { CHANNEL_GPIO_PINS } from "@/lib";
 import { apiClient } from "./apiClient";
+
+export const USE_MOCK = process.env.NEXT_PUBLIC_USE_MOCK !== "false";
+
+const categoryFromApi: Record<BackendDevice["category"], SystemCategory> = {
+  LIGHTING: "lighting",
+  HVAC: "hvac",
+  POWER_OUTLET: "lighting",
+  SECURITY: "cctv",
+  OTHER: "access",
+};
+
+const categoryToApi: Record<SystemCategory, BackendDevice["category"]> = {
+  lighting: "LIGHTING",
+  hvac: "HVAC",
+  cctv: "SECURITY",
+  access: "OTHER",
+};
+
+export function mapBackendDevice(device: BackendDevice): BuildingDevice {
+  const category = categoryFromApi[device.category];
+  const common = {
+    id: device.id,
+    nodeCode: device.node?.hardwareUid ?? device.nodeId,
+    controllerId: device.node?.hardwareUid ?? device.nodeId,
+    channel: device.channel,
+    relayChannel: device.channel,
+    gpioPin: CHANNEL_GPIO_PINS[device.channel - 1],
+    contactMode: "NO" as const,
+    mqttTopic: `gardavolt/${device.node?.hardwareUid ?? device.nodeId}/ch${device.channel}/command`,
+    name: device.name,
+    floor: device.floorNumber,
+    zone: device.roomZone,
+    isOnline: device.node?.isOnline ?? false,
+    currentWatt: device.currentWatt,
+    lastHeartbeat: device.node?.isOnline
+      ? device.lastToggledAt ?? new Date().toISOString()
+      : "Not connected",
+    ratedWattage: device.ratedWatt,
+    targetState: device.state === "ON",
+    actualState: device.state === "ON",
+  };
+  if (category === "lighting") {
+    return {
+      ...common,
+      category,
+      isAvailable: true,
+      wattage: device.ratedWatt,
+    };
+  }
+  if (category === "cctv") {
+    return {
+      ...common,
+      category,
+      isAvailable: false,
+      resolution: "1080p",
+    };
+  }
+  return { ...common, category, isAvailable: false };
+}
+
+export function mapBackendOverviewDevices(
+  overview: BuildingOverview,
+  controllerNodes: ControllerNode[] = [],
+) {
+  const devices = overview.floors.length
+    ? overview.floors.flatMap((floor) => floor.devices)
+    : overview.devices;
+  return devices.map((device) => {
+    const mapped = mapBackendDevice(device);
+    const node = controllerNodes.find((item) => item.id === device.nodeId);
+    return node
+      ? {
+          ...mapped,
+          isOnline: node.isOnline,
+          lastHeartbeat: node.lastSeenAt ?? (node.isOnline ? mapped.lastHeartbeat : "Not connected"),
+        }
+      : mapped;
+  });
+}
 
 const initialDevices: BuildingDevice[] = [
   {
@@ -165,11 +248,97 @@ const initialDevices: BuildingDevice[] = [
   },
 ];
 
-const USE_MOCK = process.env.NEXT_PUBLIC_USE_MOCK !== "false";
-
 export async function getDevices(): Promise<BuildingDevice[]> {
-  if (!USE_MOCK) return apiClient.get<BuildingDevice[]>("/devices");
+  if (!USE_MOCK) {
+    const devices = await apiClient.get<BackendDevice[]>("/devices");
+    return devices.map(mapBackendDevice);
+  }
   return initialDevices.map((device) => ({ ...device }));
+}
+
+export async function getControllerNodes(
+  buildingId: string,
+): Promise<ControllerNode[]> {
+  return apiClient.get<ControllerNode[]>(
+    `/nodes?buildingId=${encodeURIComponent(buildingId)}`,
+  );
+}
+
+export async function createControllerNode(input: {
+  buildingId: string;
+  hardwareUid: string;
+  name: string;
+  floorNumber: number;
+}): Promise<ControllerNode> {
+  return apiClient.post<ControllerNode>("/nodes", input);
+}
+
+export async function deleteControllerNode(nodeId: string): Promise<void> {
+  await apiClient.delete<unknown>(`/nodes/${encodeURIComponent(nodeId)}`);
+}
+
+export async function createBackendDevice(
+  input: DeviceRegistrationInput,
+  buildingId: string,
+  nodeId: string,
+): Promise<BuildingDevice> {
+  const device = await apiClient.post<BackendDevice>("/devices", {
+    buildingId,
+    nodeId,
+    channel: input.channel,
+    name: input.name,
+    roomZone: input.zone,
+    floorNumber: input.floor,
+    category: categoryToApi[input.category],
+    ratedWatt: input.ratedWattage ?? 0,
+  });
+  return {
+    ...mapBackendDevice(device),
+    nodeCode: input.controllerId,
+    controllerId: input.controllerId,
+  };
+}
+
+export async function updateBackendDevice(
+  deviceId: string,
+  updates: Partial<Device>,
+): Promise<BuildingDevice> {
+  const body: {
+    name?: string;
+    roomZone?: string;
+    category?: BackendDevice["category"];
+    ratedWatt?: number;
+  } = {};
+  if (updates.name !== undefined) body.name = updates.name;
+  if (updates.zone !== undefined) body.roomZone = updates.zone;
+  if (updates.category !== undefined) {
+    body.category = categoryToApi[updates.category];
+  }
+  const wattage = updates.ratedWattage ?? updates.wattage;
+  if (wattage !== undefined) body.ratedWatt = wattage;
+  if (!Object.keys(body).length) {
+    throw new Error("The backend does not support changes to floor or controller wiring.");
+  }
+  const device = await apiClient.patch<BackendDevice>(
+    `/devices/${encodeURIComponent(deviceId)}`,
+    body,
+  );
+  return mapBackendDevice(device);
+}
+
+export async function deleteBackendDevice(deviceId: string): Promise<void> {
+  await apiClient.delete<unknown>(`/devices/${encodeURIComponent(deviceId)}`);
+}
+
+export async function toggleBackendDevice(
+  deviceId: string,
+  targetState: boolean,
+): Promise<boolean> {
+  const result = await apiClient.patch<{ id: string; state: "ON" | "OFF" }>(
+    `/devices/${encodeURIComponent(deviceId)}/toggle`,
+    { state: targetState ? "ON" : "OFF" },
+  );
+  return result.state === "ON";
 }
 
 export function createRegisteredDevice(

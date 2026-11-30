@@ -1,8 +1,13 @@
 export type {
+  BackendBuilding,
+  BackendDevice,
+  BackendSchedule,
+  BuildingOverview,
   BaseDevice,
   BuildingDevice,
   ComingSoonPayload,
   CctvDevice,
+  ControllerNode,
   Device,
   DeviceRegistrationInput,
   ScheduleDay,
@@ -10,6 +15,8 @@ export type {
   ScheduleTargetType,
   SwitchableDevice,
   SystemCategory,
+  TelemetryLog,
+  TelemetrySummaryEntry,
   UpcomingDevice,
 } from "./building";
 // Smart Building Type Definitions

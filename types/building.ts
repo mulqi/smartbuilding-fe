@@ -26,6 +26,9 @@ export interface BaseDevice {
   isOnline: boolean;
   isAvailable: boolean;
   lastHeartbeat: string;
+  currentWatt?: number;
+  targetState?: boolean;
+  actualState?: boolean;
 }
 
 export interface Device extends BaseDevice {
@@ -84,4 +87,89 @@ export interface ScheduleRule {
   offTime: string;
   days: ScheduleDay[];
   enabled: boolean;
+  backendEntries?: {
+    deviceId: string;
+    onId?: string;
+    offId?: string;
+  }[];
+}
+
+export interface ControllerNode {
+  id: string;
+  buildingId: string;
+  hardwareUid: string;
+  name: string;
+  floorNumber: number;
+  isOnline: boolean;
+  ipAddress: string | null;
+  wifiRssi: number | null;
+  lastSeenAt: string | null;
+}
+
+export interface BackendBuilding {
+  id: string;
+  code: string;
+  name: string;
+  address: string | null;
+  timezone: string;
+  _count?: { nodes: number; devices: number };
+}
+
+export interface BackendDevice {
+  id: string;
+  buildingId: string;
+  nodeId: string;
+  channel: number;
+  name: string;
+  roomZone: string;
+  floorNumber: number;
+  category: "LIGHTING" | "HVAC" | "POWER_OUTLET" | "SECURITY" | "OTHER";
+  state: "ON" | "OFF";
+  ratedWatt: number;
+  currentWatt: number;
+  lastToggledAt: string | null;
+  node?: Pick<ControllerNode, "id" | "name" | "hardwareUid" | "isOnline">;
+}
+
+export interface BuildingOverview extends BackendBuilding {
+  nodes: Pick<ControllerNode, "id" | "isOnline">[];
+  devices: BackendDevice[];
+  summary: {
+    totalDevices: number;
+    activeDevices: number;
+    onlineNodes: number;
+    totalCurrentWatts: number;
+  };
+  floors: { floorNumber: number; devices: BackendDevice[] }[];
+}
+
+export interface BackendSchedule {
+  id: string;
+  deviceId: string;
+  name: string;
+  actionState: "ON" | "OFF";
+  timeOfDay: string;
+  daysOfWeek: number[];
+  isEnabled: boolean;
+  device?: Pick<
+    BackendDevice,
+    "id" | "name" | "floorNumber" | "roomZone" | "category" | "state"
+  >;
+}
+
+export interface TelemetrySummaryEntry {
+  recordedHour: string;
+  energyWh: number;
+  kWh: number;
+  avgWatt: number;
+}
+
+export interface TelemetryLog {
+  id: string;
+  deviceId: string;
+  state: "ON" | "OFF";
+  source: string;
+  note: string | null;
+  createdAt: string;
+  device: Pick<BackendDevice, "id" | "name" | "floorNumber" | "roomZone">;
 }
