@@ -43,6 +43,5 @@ next-env.d.ts
 
 # Internal AI / Design Docs
 DESIGN.MD
-DESIGN.md
 FRONTEND.md
 AGENTS.md
