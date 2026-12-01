@@ -11,34 +11,60 @@ import { useAuthStore, useBuildingStore, useUiStore } from "@/store";
 export default function DashboardLayout({ children }: LayoutProps<"/">) {
   const router = useRouter();
   const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
+  const hasHydrated = useAuthStore((state) => state.hasHydrated);
+  const refreshProfile = useAuthStore((state) => state.refreshProfile);
   const fetchDevices = useBuildingStore((state) => state.fetchDevices);
   const applyRealtimeEvent = useBuildingStore((state) => state.applyRealtimeEvent);
   const setConnectionStatus = useBuildingStore((state) => state.setConnectionStatus);
   const locale = useUiStore((state) => state.locale);
 
   useEffect(() => {
+    const handleUnauthorized = () => router.replace("/login");
+    window.addEventListener("gardavolt:unauthorized", handleUnauthorized);
+    return () => {
+      window.removeEventListener("gardavolt:unauthorized", handleUnauthorized);
+    };
+  }, [router]);
+
+  useEffect(() => {
+    if (!hasHydrated) return;
     if (!isAuthenticated) {
       router.replace("/login");
       return;
     }
-    void fetchDevices().catch((error: unknown) => {
-      toast.error(
-        error instanceof Error
-          ? error.message
-          : TRANSLATIONS[locale].notifications.loadFailed,
-      );
-    });
-    return realtimeService.connect(applyRealtimeEvent, setConnectionStatus);
+    let active = true;
+    void (async () => {
+      try {
+        await refreshProfile();
+        if (active) await fetchDevices();
+      } catch (error) {
+        toast.error(
+          error instanceof Error
+            ? error.message
+            : TRANSLATIONS[locale].notifications.loadFailed,
+        );
+      }
+    })();
+    const disconnect = realtimeService.connect(
+      applyRealtimeEvent,
+      setConnectionStatus,
+    );
+    return () => {
+      active = false;
+      disconnect();
+    };
   }, [
     applyRealtimeEvent,
     fetchDevices,
+    hasHydrated,
     isAuthenticated,
     locale,
+    refreshProfile,
     router,
     setConnectionStatus,
   ]);
 
-  if (!isAuthenticated) return null;
+  if (!hasHydrated || !isAuthenticated) return null;
 
   return (
     <div className="flex h-screen overflow-hidden bg-bg-primary">

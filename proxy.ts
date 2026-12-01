@@ -17,5 +17,7 @@ export const config = {
     "/hvac/:path*",
     "/cctv/:path*",
     "/access/:path*",
+    "/buildings/:path*",
+    "/users/:path*",
   ],
 };

@@ -2,53 +2,108 @@
 
 import { create } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
+import type { AdminAccount } from "@/types";
+import {
+  getCurrentAccount,
+  loginRequest,
+  logoutRequest,
+} from "@/services/authService";
+import {
+  setAccessToken,
+  setUnauthorizedHandler,
+} from "@/services/authToken";
 
-export interface AdminUser {
-  name: string;
-  email: string;
-}
+const USE_MOCK = process.env.NEXT_PUBLIC_USE_MOCK !== "false";
 
 interface AuthState {
-  adminUser: AdminUser;
+  adminUser: AdminAccount | null;
+  token: string | null;
   isAuthenticated: boolean;
-  login: (email: string, password: string) => Promise<boolean>;
+  hasHydrated: boolean;
+  login: (email: string, password: string) => Promise<void>;
+  refreshProfile: () => Promise<void>;
   logout: () => Promise<void>;
+  updateAccount: (user: AdminAccount) => void;
 }
 
-const DEMO_ADMIN: AdminUser = {
-  name: "Mulqi Khautsar",
-  email: "admin@gardavolt.id",
-};
+function clearSessionCookie(): void {
+  const secure = window.location.protocol === "https:" ? "; Secure" : "";
+  document.cookie = `gardavolt_session=; Path=/; Max-Age=0; SameSite=Lax${secure}`;
+}
+
+function setSessionCookie(token: string): void {
+  const secure = window.location.protocol === "https:" ? "; Secure" : "";
+  document.cookie = `gardavolt_session=${encodeURIComponent(token)}; Path=/; Max-Age=604800; SameSite=Lax${secure}`;
+}
+
+function clearUnauthorizedSession(): void {
+  if (USE_MOCK) clearSessionCookie();
+  setAccessToken(null);
+  useAuthStore.setState({
+    adminUser: null,
+    token: null,
+    isAuthenticated: false,
+  });
+  if (window.location.pathname !== "/login") {
+    window.dispatchEvent(new Event("gardavolt:unauthorized"));
+  }
+}
 
 export const useAuthStore = create<AuthState>()(
   persist(
     (set) => ({
-      adminUser: DEMO_ADMIN,
-      isAuthenticated: true,
+      adminUser: null,
+      token: null,
+      isAuthenticated: false,
+      hasHydrated: false,
       login: async (email, password) => {
-        if (
-          email.trim().toLowerCase() !== DEMO_ADMIN.email ||
-          password.trim().length === 0
-        ) {
-          return false;
-        }
-        const secure =
-          window.location.protocol === "https:" ? "; Secure" : "";
-        document.cookie = `gardavolt_session=demo; Path=/; Max-Age=604800; SameSite=Lax${secure}`;
-        set({ adminUser: DEMO_ADMIN, isAuthenticated: true });
-        return true;
+        const response = await loginRequest(email, password);
+        setAccessToken(response.token);
+        if (USE_MOCK) setSessionCookie(response.token);
+        set({
+          adminUser: response.user,
+          token: response.token,
+          isAuthenticated: true,
+        });
+      },
+      refreshProfile: async () => {
+        const profile = await getCurrentAccount();
+        set({ adminUser: profile, isAuthenticated: true });
       },
       logout: async () => {
-        const secure =
-          window.location.protocol === "https:" ? "; Secure" : "";
-        document.cookie =
-          `gardavolt_session=; Path=/; Max-Age=0; SameSite=Lax${secure}`;
-        set({ isAuthenticated: false });
+        try {
+          await logoutRequest();
+        } finally {
+          if (USE_MOCK) clearSessionCookie();
+          setAccessToken(null);
+          set({
+            adminUser: null,
+            token: null,
+            isAuthenticated: false,
+          });
+        }
       },
+      updateAccount: (adminUser) =>
+        set((state) => ({
+          adminUser: {
+            ...adminUser,
+            building: adminUser.building ?? state.adminUser?.building,
+          },
+        })),
     }),
     {
       name: "gardavolt-admin-auth",
       storage: createJSONStorage(() => localStorage),
+      partialize: (state) => ({
+        adminUser: state.adminUser,
+        token: state.token,
+        isAuthenticated: state.isAuthenticated,
+      }),
+      onRehydrateStorage: () => (state) => {
+        setAccessToken(state?.token ?? null);
+        setUnauthorizedHandler(clearUnauthorizedSession);
+        queueMicrotask(() => useAuthStore.setState({ hasHydrated: true }));
+      },
     },
   ),
 );

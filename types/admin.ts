@@ -1,0 +1,47 @@
+export type UserRole = "SUPER_ADMIN" | "BUILDING_ADMIN" | "OPERATOR";
+
+export interface BuildingRecord {
+  id: string;
+  code: string;
+  name: string;
+  address: string | null;
+  timezone: string;
+  _count?: { nodes: number; devices: number };
+}
+
+export interface AdminAccount {
+  id: string;
+  name: string;
+  email: string;
+  role: UserRole;
+  isActive: boolean;
+  buildingId: string | null;
+  building?: Pick<BuildingRecord, "id" | "code" | "name" | "address"> | null;
+}
+
+export interface UserRecord extends AdminAccount {
+  lastLoginAt?: string | null;
+}
+
+export interface UserCreateInput {
+  name: string;
+  email: string;
+  password: string;
+  role: UserRole;
+  buildingId: string | null;
+}
+
+export interface UserUpdateInput {
+  name?: string;
+  email?: string;
+  role?: UserRole;
+  isActive?: boolean;
+  buildingId?: string | null;
+}
+
+export interface BuildingInput {
+  code: string;
+  name: string;
+  address: string | null;
+  timezone: string;
+}
