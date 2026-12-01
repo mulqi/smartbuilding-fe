@@ -17,6 +17,7 @@ import {
 	getZoneName,
 	TRANSLATIONS,
 } from "@/lib";
+import { useDebouncedValue } from "@/hooks";
 import { useAuthStore, useBuildingStore, useUiStore } from "@/store";
 import type { SwitchableDevice, SystemCategory } from "@/types";
 import type { CommandPaletteProps } from "./CommandPalette.interface";
@@ -40,6 +41,8 @@ export function CommandPalette({ className }: CommandPaletteProps) {
 	const locale = useUiStore((state) => state.locale);
 	const t = TRANSLATIONS[locale];
 	const [query, setQuery] = useState("");
+	const debouncedQuery = useDebouncedValue(query);
+	const normalizedQuery = debouncedQuery.trim().toLowerCase();
 
 	useEffect(() => {
 		const onKeyDown = (event: KeyboardEvent) => {
@@ -60,18 +63,36 @@ export function CommandPalette({ className }: CommandPaletteProps) {
 					device.category === "lighting" &&
 					`${device.nodeCode} ${device.name} ${getDeviceName(device.id, device.name, t)} ${device.zone} ${getZoneName(device.zone, t)}`
 						.toLowerCase()
-						.includes(query.toLowerCase()),
+					.includes(normalizedQuery),
 			),
-		[devices, query, t],
+		[devices, normalizedQuery, t],
 	);
 	const matchingBuildings = useMemo(
 		() =>
 			buildings.filter((building) =>
 				`${building.code} ${building.name}`
 					.toLowerCase()
-					.includes(query.toLowerCase()),
+					.includes(normalizedQuery),
 			),
-		[buildings, query],
+		[buildings, normalizedQuery],
+	);
+	const matchingFloors = useMemo(
+		() =>
+			FLOORS.filter((floor) =>
+				`floor ${floor} ${getFloorLabel(floor, t)}`
+					.toLowerCase()
+					.includes(normalizedQuery),
+			),
+		[normalizedQuery, t],
+	);
+	const matchingUpcoming = useMemo(
+		() =>
+			upcoming.filter((category) =>
+				`${t.categories[category]} ${getSystemName(category, t)}`
+					.toLowerCase()
+					.includes(normalizedQuery),
+			),
+		[normalizedQuery, t],
 	);
 
 	const selectUpcoming = (category: SystemCategory) => {
@@ -85,6 +106,7 @@ export function CommandPalette({ className }: CommandPaletteProps) {
 
 	return (
 		<Command.Dialog
+			shouldFilter={false}
 			open={isOpen}
 			onOpenChange={(open) => {
 				setOpen(open);
@@ -147,7 +169,7 @@ export function CommandPalette({ className }: CommandPaletteProps) {
 					heading={t.commandPalette.floors}
 					className="px-1 py-2 text-[10px] font-semibold tracking-widest text-text-muted **:[[cmdk-group-items]]:mt-2"
 				>
-					{FLOORS.map((floor) => (
+					{matchingFloors.map((floor) => (
 						<Command.Item
 							key={floor}
 							value={`floor ${floor} ${getFloorLabel(floor, t)}`}
@@ -198,7 +220,7 @@ export function CommandPalette({ className }: CommandPaletteProps) {
 					heading={t.commandPalette.phase2Systems}
 					className="px-1 py-2 text-[10px] font-semibold tracking-widest text-text-muted **:[[cmdk-group-items]]:mt-2"
 				>
-					{upcoming.map((category) => (
+					{matchingUpcoming.map((category) => (
 						<Command.Item
 							key={category}
 							value={`${t.categories[category]} ${getSystemName(category, t)}`}

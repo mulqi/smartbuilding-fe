@@ -6,6 +6,7 @@ import { Pencil, Plus, Search, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { Button, PageHeader, PanelCard, Select, UserDialog } from "@/components";
 import { TRANSLATIONS } from "@/lib";
+import { useDebouncedValue } from "@/hooks";
 import {
   createUser,
   deleteUser,
@@ -55,6 +56,7 @@ export default function UsersPage() {
   const [deleting, setDeleting] = useState<UserRecord | null>(null);
   const [buildingFilter, setBuildingFilter] = useState<string | null>(null);
   const [searchQuery, setSearchQuery] = useState("");
+  const debouncedSearchQuery = useDebouncedValue(searchQuery);
   const effectiveBuildingFilter =
     buildingFilter ?? activeBuildingId ?? "__all__";
 
@@ -85,13 +87,13 @@ export default function UsersPage() {
           effectiveBuildingFilter === "__all__" ||
           user.buildingId === effectiveBuildingFilter;
         const searchMatches =
-          !searchQuery.trim() ||
+          !debouncedSearchQuery.trim() ||
           `${user.name} ${user.username} ${user.email ?? ""}`
             .toLowerCase()
-            .includes(searchQuery.trim().toLowerCase());
+            .includes(debouncedSearchQuery.trim().toLowerCase());
         return buildingMatches && searchMatches;
       }),
-    [effectiveBuildingFilter, searchQuery, users],
+    [debouncedSearchQuery, effectiveBuildingFilter, users],
   );
 
   useEffect(() => {
