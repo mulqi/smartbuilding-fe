@@ -39,6 +39,17 @@ export async function updateCurrentProfile(input: {
   return apiClient.patch<AdminAccount>("/users/me", input);
 }
 
+export async function verifyCurrentPassword(
+  currentPassword: string,
+): Promise<boolean> {
+  if (USE_MOCK) return currentPassword.length > 0;
+  const result = await apiClient.post<{ valid: boolean }>(
+    "/users/me/verify-password",
+    { currentPassword },
+  );
+  return result.valid === true;
+}
+
 export async function updateCurrentPassword(input: {
   currentPassword: string;
   newPassword: string;
