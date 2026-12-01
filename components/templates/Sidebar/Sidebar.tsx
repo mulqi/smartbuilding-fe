@@ -33,14 +33,22 @@ const activeItems: {
 	icon: LucideIcon;
 }[] = [
 	{ id: "overview", label: "overview", href: "/", icon: Grid2X2 },
-	{ id: "lighting", label: "lightingPower", href: "/lighting", icon: Lightbulb },
+	{
+		id: "lighting",
+		label: "lightingPower",
+		href: "/lighting",
+		icon: Lightbulb,
+	},
 	{ id: "nodes", label: "deviceNodes", href: "/nodes", icon: Cpu },
 	{ id: "schedules", label: "schedules", href: "/schedules", icon: Clock },
 	{ id: "buildings", label: "buildings", href: "/buildings", icon: Building2 },
 	{ id: "users", label: "users", href: "/users", icon: Users },
 ];
 
-const futureItems: { id: Exclude<SystemCategory, "lighting">; icon: LucideIcon }[] = [
+const futureItems: {
+	id: Exclude<SystemCategory, "lighting">;
+	icon: LucideIcon;
+}[] = [
 	{ id: "hvac", icon: Fan },
 	{ id: "cctv", icon: Camera },
 	{ id: "access", icon: LockKeyhole },
@@ -142,7 +150,11 @@ export function Sidebar({ className }: SidebarProps) {
 							onClick={() => setCollapsed(true)}
 							className="hidden rounded p-1 text-text-muted hover:bg-bg-elevated hover:text-text-primary md:block"
 						>
-							<ChevronLeft size={16} className="h-4 w-4 shrink-0" strokeWidth={1.75} />
+							<ChevronLeft
+								size={16}
+								className="h-4 w-4 shrink-0"
+								strokeWidth={1.75}
+							/>
 						</button>
 					) : null}
 				</div>
@@ -153,7 +165,11 @@ export function Sidebar({ className }: SidebarProps) {
 						onClick={() => setCollapsed(false)}
 						className="mx-auto mt-3 rounded p-1 text-text-muted hover:bg-bg-elevated hover:text-text-primary"
 					>
-						<ChevronRight size={16} className="h-4 w-4 shrink-0" strokeWidth={1.75} />
+						<ChevronRight
+							size={16}
+							className="h-4 w-4 shrink-0"
+							strokeWidth={1.75}
+						/>
 					</button>
 				)}
 				<nav className="flex-1 space-y-6 overflow-y-auto px-2 py-5">
@@ -228,7 +244,7 @@ export function Sidebar({ className }: SidebarProps) {
 											<span className="min-w-0 flex-1 truncate text-left">
 												{t.systems[id]}
 											</span>
-											<span className="shrink-0 font-mono text-[10px] uppercase tracking-wider text-[var(--text-muted)]">
+											<span className="shrink-0 font-mono text-[10px] uppercase tracking-wider text-text-muted">
 												{t.sidebar.soon}
 											</span>
 										</span>
