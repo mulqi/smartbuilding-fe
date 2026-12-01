@@ -150,7 +150,7 @@ export function Topbar({ className }: TopbarProps) {
 									? `${activeBuilding.code} · ${activeBuilding.name}`
 									: t.topbar.building
 							}
-							className="h-9 w-[130px] max-w-[130px] min-w-0 shrink-0 whitespace-nowrap px-2 text-xs md:w-[170px] md:max-w-[170px] lg:w-[160px] lg:max-w-[200px] xl:w-[200px]"
+							className="h-9 w-32.5 max-w-32.5 min-w-0 shrink-0 whitespace-nowrap px-2 text-xs md:w-42.5 md:max-w-42.5 lg:w-40 lg:max-w-50 xl:w-50"
 						/>
 					) : (
 						<div
@@ -159,7 +159,7 @@ export function Topbar({ className }: TopbarProps) {
 									? `${accountBuilding.code} · ${accountBuilding.name}`
 									: t.topbar.building
 							}
-							className="inline-flex h-9 max-w-[130px] min-w-0 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-md border border-border-subtle bg-bg-surface px-2 text-xs text-text-secondary md:max-w-[170px] lg:max-w-[200px]"
+							className="inline-flex h-9 max-w-32.5 min-w-0 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-md border border-border-subtle bg-bg-surface px-2 text-xs text-text-secondary md:max-w-42.5 lg:max-w-50"
 						>
 							<Building2 size={14} className="shrink-0" strokeWidth={1.75} />
 							<span className="truncate">
@@ -255,9 +255,7 @@ export function Topbar({ className }: TopbarProps) {
 							>
 								<div className="space-y-3 border-b border-border-subtle px-2 py-3 md:hidden">
 									<div className="space-y-1.5">
-										<label
-											className="text-[10px] font-semibold uppercase tracking-wider text-text-muted"
-										>
+										<label className="text-[10px] font-semibold uppercase tracking-wider text-text-muted">
 											{t.topbar.selectedFloor}
 										</label>
 										{renderFloorSelect(

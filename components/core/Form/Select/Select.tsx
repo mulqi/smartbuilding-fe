@@ -21,7 +21,10 @@ export function Select({
 	const listId = useId();
 	const [open, setOpen] = useState(false);
 	const [activeIndex, setActiveIndex] = useState(() =>
-		Math.max(0, options.findIndex((option) => option.value === value)),
+		Math.max(
+			0,
+			options.findIndex((option) => option.value === value),
+		),
 	);
 	const selected = options.find((option) => option.value === value);
 
@@ -114,7 +117,10 @@ export function Select({
 				</span>
 				<ChevronDown
 					size={14}
-					className={cn("shrink-0 text-text-muted transition-transform", open && "rotate-180")}
+					className={cn(
+						"shrink-0 text-text-muted transition-transform",
+						open && "rotate-180",
+					)}
 					strokeWidth={1.75}
 					aria-hidden="true"
 				/>
@@ -124,7 +130,7 @@ export function Select({
 					id={listId}
 					role="listbox"
 					aria-label={ariaLabel}
-					className="absolute left-0 right-0 top-full z-[90] mt-1 max-h-60 overflow-y-auto rounded-md border border-border-subtle bg-bg-surface p-1"
+					className="absolute left-0 right-0 top-full z-90 mt-1 max-h-60 overflow-y-auto rounded-md border border-border-subtle bg-bg-surface p-1"
 				>
 					{options.map((option, index) => (
 						<button

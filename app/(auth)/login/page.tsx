@@ -271,8 +271,7 @@ export default function LoginPage() {
 							className="w-full"
 							disabled={isLocked || submitting || !attemptStateLoaded}
 						>
-							{t.loginPage.continue}{" "}
-							<ArrowRight size={15} strokeWidth={1.75} />
+							{t.loginPage.continue} <ArrowRight size={15} strokeWidth={1.75} />
 						</Button>
 					</form>
 					<button
@@ -293,7 +292,7 @@ export default function LoginPage() {
 			<AnimatePresence>
 				{forgotOpen && (
 					<motion.div
-						className="fixed inset-0 z-[90] flex items-center justify-center bg-bg-primary/80 p-4"
+						className="fixed inset-0 z-90 flex items-center justify-center bg-bg-primary/80 p-4"
 						initial={{ opacity: 0 }}
 						animate={{ opacity: 1 }}
 						exit={{ opacity: 0 }}
@@ -336,7 +335,9 @@ export default function LoginPage() {
 									<input
 										required
 										value={recoveryUsername}
-										onChange={(event) => setRecoveryUsername(event.target.value)}
+										onChange={(event) =>
+											setRecoveryUsername(event.target.value)
+										}
 										autoComplete="username"
 										className="h-10 w-full rounded-md border border-border-subtle bg-bg-primary px-3 text-sm text-text-primary outline-none focus:border-border-active"
 									/>
