@@ -41,9 +41,7 @@ export default function OverviewPage() {
 	);
 	const cameras = useFilteredDevices("cctv");
 	const reconciliationTimestamp = useReconciliationTimestamp();
-	const openComingSoonModal = useUiStore(
-		(state) => state.openComingSoonModal,
-	);
+	const openComingSoonModal = useUiStore((state) => state.openComingSoonModal);
 	const floorGroups: [number, typeof overviewDevices][] =
 		selectedFloor === "All Floors"
 			? groupDevicesByFloor(overviewDevices)
@@ -99,16 +97,18 @@ export default function OverviewPage() {
 							{t.overview.systemsOverviewDetail}
 						</p>
 					</div>
-					{role !== "OPERATOR" && <Button
-						type="button"
-						variant="primary"
-						size="sm"
-						onClick={() => setAddDeviceOpen(true)}
-						className="shrink-0"
-					>
-						<Plus size={15} className="h-4 w-4" strokeWidth={1.75} />
-						{t.addDevice.addButton}
-					</Button>}
+					{role !== "OPERATOR" && (
+						<Button
+							type="button"
+							variant="primary"
+							size="sm"
+							onClick={() => setAddDeviceOpen(true)}
+							className="shrink-0"
+						>
+							<Plus size={15} className="h-4 w-4" strokeWidth={1.75} />
+							{t.addDevice.addButton}
+						</Button>
+					)}
 				</div>
 				<div
 					role="group"
@@ -135,9 +135,7 @@ export default function OverviewPage() {
 									<span
 										aria-hidden="true"
 										className={`h-2 w-2 shrink-0 rounded-full ${
-											active
-												? "bg-signal-emerald/85"
-												: "bg-signal-amber/85"
+											active ? "bg-signal-emerald/85" : "bg-signal-amber/85"
 										}`}
 									/>
 									{status}
@@ -145,7 +143,7 @@ export default function OverviewPage() {
 							</>
 						);
 						const className =
-							"flex min-w-0 flex-col gap-2 rounded-md border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-3 text-left transition-colors hover:border-[var(--border-active)]";
+							"flex min-w-0 flex-col gap-2 rounded-md border border-border-subtle bg-bg-surface p-3 text-left transition-colors hover:border-border-subtle";
 
 						return active ? (
 							<Link
