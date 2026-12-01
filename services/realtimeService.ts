@@ -1,5 +1,6 @@
 import { io } from "socket.io-client";
 import type { ControllerNode } from "@/types";
+import { getAccessToken, handleUnauthorized } from "./authToken";
 import { USE_MOCK } from "./deviceService";
 
 const WS_URL = process.env.NEXT_PUBLIC_WS_URL ?? "http://localhost:5000";
@@ -39,6 +40,7 @@ export type RealtimeEvent =
       payload: {
         scheduleId: string;
         deviceId: string;
+        buildingId: string;
         deviceName: string;
         actionState: "ON" | "OFF";
         executedAt: string;
@@ -58,7 +60,10 @@ export const realtimeService = {
     onStatus: (status: ConnectionStatus) => void,
   ): () => void {
     if (USE_MOCK) return () => undefined;
-    const socket = io(WS_URL, { withCredentials: true });
+    const socket = io(WS_URL, {
+      withCredentials: true,
+      auth: { token: getAccessToken() },
+    });
     const setStatus = (status: ConnectionStatus) => {
       connectionStatus = status;
       onStatus(status);
@@ -68,6 +73,9 @@ export const realtimeService = {
     socket.on("connect_error", (error) => {
       console.error("Socket.IO connection failed.", error);
       setStatus("disconnected");
+      if (error.message.toLowerCase().includes("unauthorized")) {
+        handleUnauthorized();
+      }
     });
     socket.on("device:updated", (payload: Extract<RealtimeEvent, { type: "device:updated" }>["payload"]) =>
       onEvent({ type: "device:updated", payload }),

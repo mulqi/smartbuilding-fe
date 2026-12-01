@@ -10,22 +10,24 @@ import {
 	ChevronLeft,
 	ChevronRight,
 	Clock,
+	Building2,
 	Fan,
 	Grid2X2,
 	Lightbulb,
 	LockKeyhole,
 	Cpu,
+	Users,
 	X,
 	type LucideIcon,
 } from "lucide-react";
 import { TRANSLATIONS } from "@/lib";
-import { useUiStore } from "@/store";
+import { useAuthStore, useUiStore } from "@/store";
 import type { SystemCategory } from "@/types";
 import type { TranslationDictionary } from "@/lib";
 import type { SidebarProps } from "./Sidebar.interface";
 
 const activeItems: {
-	id: "overview" | "lighting" | "nodes" | "schedules";
+	id: "overview" | "lighting" | "nodes" | "schedules" | "buildings" | "users";
 	label: keyof TranslationDictionary["sidebar"];
 	href: string;
 	icon: LucideIcon;
@@ -34,6 +36,8 @@ const activeItems: {
 	{ id: "lighting", label: "lightingPower", href: "/lighting", icon: Lightbulb },
 	{ id: "nodes", label: "deviceNodes", href: "/nodes", icon: Cpu },
 	{ id: "schedules", label: "schedules", href: "/schedules", icon: Clock },
+	{ id: "buildings", label: "buildings", href: "/buildings", icon: Building2 },
+	{ id: "users", label: "users", href: "/users", icon: Users },
 ];
 
 const futureItems: { id: Exclude<SystemCategory, "lighting">; icon: LucideIcon }[] = [
@@ -49,7 +53,16 @@ export function Sidebar({ className }: SidebarProps) {
 	const isMobileSidebarOpen = useUiStore((state) => state.isMobileSidebarOpen);
 	const closeMobileSidebar = useUiStore((state) => state.closeMobileSidebar);
 	const locale = useUiStore((state) => state.locale);
+	const adminUser = useAuthStore((state) => state.adminUser);
 	const t = TRANSLATIONS[locale];
+	const visibleItems = activeItems.filter(({ id }) =>
+		id === "buildings"
+			? adminUser?.role === "SUPER_ADMIN"
+			: id === "users"
+				? adminUser?.role === "SUPER_ADMIN" ||
+					adminUser?.role === "BUILDING_ADMIN"
+				: true,
+	);
 	const width = collapsed ? "w-16" : "w-16 md:w-60";
 
 	useEffect(() => {
@@ -153,7 +166,7 @@ export function Sidebar({ className }: SidebarProps) {
 							</p>
 						)}
 						<div className="space-y-1">
-							{activeItems.map(({ id, label, href, icon: Icon }) => {
+							{visibleItems.map(({ id, label, href, icon: Icon }) => {
 								const active = pathname === href;
 								const title = t.sidebar[label];
 								return (

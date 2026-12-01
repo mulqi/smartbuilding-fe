@@ -49,10 +49,12 @@ import {
   type FloorFilter,
 } from "@/lib";
 import { useUiStore } from "./useUiStore";
+import { useAuthStore } from "./useAuthStore";
 
 interface BuildingState {
   devices: BuildingDevice[];
   schedules: ScheduleRule[];
+  buildings: BackendBuilding[];
   buildingId: string | null;
   building: BackendBuilding | null;
   controllerNodes: ControllerNode[];
@@ -64,6 +66,8 @@ interface BuildingState {
   selectedZone: string;
   lastReconciledAt: number | null;
   fetchDevices: () => Promise<void>;
+  setAvailableBuildings: (buildings: BackendBuilding[]) => void;
+  setActiveBuilding: (buildingId: string) => Promise<void>;
   addDevice: (device: DeviceRegistrationInput) => Promise<boolean>;
   updateDevice: (deviceId: string, updates: Partial<Device>) => Promise<boolean>;
   addSchedule: (schedule: Omit<ScheduleRule, "id">) => Promise<void>;
@@ -119,6 +123,7 @@ const initialSchedules: ScheduleRule[] = [
 export const useBuildingStore = create<BuildingState>((set, get) => ({
   devices: [],
   schedules: USE_MOCK ? initialSchedules : [],
+  buildings: [],
   buildingId: null,
   building: null,
   controllerNodes: [],
@@ -136,9 +141,18 @@ export const useBuildingStore = create<BuildingState>((set, get) => ({
       return;
     }
     const buildings = await getBuildings();
-    const building = buildings[0];
+    const account = useAuthStore.getState().adminUser;
+    const currentBuildingId = get().buildingId;
+    const preferredBuildingId =
+      account?.role === "SUPER_ADMIN"
+        ? currentBuildingId
+        : account?.buildingId ?? currentBuildingId;
+    const building =
+      buildings.find((item) => item.id === preferredBuildingId) ??
+      buildings[0];
     if (!building) {
       set({
+        buildings,
         buildingId: null,
         building: null,
         devices: [],
@@ -159,6 +173,7 @@ export const useBuildingStore = create<BuildingState>((set, get) => ({
         getTelemetryLogs(building.id),
       ]);
     set({
+      buildings,
       buildingId: building.id,
       building,
       devices: mapBackendOverviewDevices(overview, controllerNodes),
@@ -169,6 +184,45 @@ export const useBuildingStore = create<BuildingState>((set, get) => ({
       telemetryLogs,
       lastReconciledAt: Date.now(),
     });
+  },
+  setAvailableBuildings: (buildings) => {
+    const activeBuildingId = get().buildingId;
+    const nextBuildingId = buildings.some(
+      (building) => building.id === activeBuildingId,
+    )
+      ? activeBuildingId
+      : buildings[0]?.id ?? null;
+    set({
+      buildings,
+      buildingId: nextBuildingId,
+    });
+    if (activeBuildingId !== nextBuildingId) {
+      void get().fetchDevices().catch((error: unknown) => {
+        toast.error(
+          error instanceof Error
+            ? error.message
+            : TRANSLATIONS[useUiStore.getState().locale].notifications.loadFailed,
+        );
+      });
+    }
+  },
+  setActiveBuilding: async (buildingId) => {
+    const account = useAuthStore.getState().adminUser;
+    const allowed =
+      USE_MOCK ||
+      (account?.role === "SUPER_ADMIN" &&
+        get().buildings.some((building) => building.id === buildingId));
+    if (!allowed) return;
+    set({ buildingId });
+    try {
+      await get().fetchDevices();
+    } catch (error) {
+      toast.error(
+        error instanceof Error
+          ? error.message
+          : TRANSLATIONS[useUiStore.getState().locale].notifications.loadFailed,
+      );
+    }
   },
   addDevice: async (registration) => {
     const t = TRANSLATIONS[useUiStore.getState().locale];

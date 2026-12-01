@@ -13,16 +13,25 @@ import {
 import { toast } from "sonner";
 import { FLOORS, getFloorLabel, TRANSLATIONS, type FloorFilter } from "@/lib";
 import { useAuthStore, useBuildingStore, useUiStore } from "@/store";
-import { Button, LanguageSwitcher, ThemeSwitcher } from "@/components/core";
+import {
+	AccountProfileModal,
+	Button,
+	LanguageSwitcher,
+	ThemeSwitcher,
+} from "@/components/core";
 import type { TopbarProps } from "./Topbar.interface";
 
 export function Topbar({ className }: TopbarProps) {
 	const router = useRouter();
 	const accountMenuRef = useRef<HTMLDivElement>(null);
 	const [accountMenuOpen, setAccountMenuOpen] = useState(false);
+	const [profileOpen, setProfileOpen] = useState(false);
 	const brokerStatus = useBuildingStore((state) => state.connectionStatus);
 	const brokerOnline = brokerStatus === "connected";
 	const selectedFloor = useBuildingStore((state) => state.selectedFloor);
+	const buildings = useBuildingStore((state) => state.buildings);
+	const activeBuildingId = useBuildingStore((state) => state.buildingId);
+	const setActiveBuilding = useBuildingStore((state) => state.setActiveBuilding);
 	const setSelectedFloor = useBuildingStore((state) => state.setSelectedFloor);
 	const emergencyMasterOff = useBuildingStore(
 		(state) => state.emergencyMasterOff,
@@ -35,6 +44,12 @@ export function Topbar({ className }: TopbarProps) {
 	const logout = useAuthStore((state) => state.logout);
 	const locale = useUiStore((state) => state.locale);
 	const t = TRANSLATIONS[locale];
+	const accountBuilding = adminUser?.building;
+	const buildingSummary = adminUser?.role === "SUPER_ADMIN"
+		? t.topbar.allBuildings
+		: [accountBuilding?.code, accountBuilding?.name, accountBuilding?.address]
+				.filter(Boolean)
+				.join(" · ") || adminUser?.buildingId || "";
 
 	useEffect(() => {
 		if (!accountMenuOpen) return;
@@ -60,15 +75,17 @@ export function Topbar({ className }: TopbarProps) {
 	const handleSignOut = async () => {
 		try {
 			await logout();
-			setAccountMenuOpen(false);
-			router.replace("/login");
 		} catch (error) {
 			console.error("Unable to sign out.", error);
 			toast.error(t.topbar.signOutFailed);
+		} finally {
+			setAccountMenuOpen(false);
+			router.replace("/login");
 		}
 	};
 
 	return (
+		<>
 		<header
 			className={`flex h-14 shrink-0 items-center justify-between gap-2 border-b border-border-subtle bg-bg-primary px-3 md:px-6 xl:gap-3 ${className ?? ""}`}
 		>
@@ -84,6 +101,26 @@ export function Topbar({ className }: TopbarProps) {
 				<label className="sr-only" htmlFor="floor-select">
 					{t.topbar.selectedFloor}
 				</label>
+				{buildings.length > 0 && (
+					<>
+						<label className="sr-only" htmlFor="building-select">
+							{t.topbar.building}
+						</label>
+						<select
+							id="building-select"
+							value={activeBuildingId ?? ""}
+							onChange={(event) => void setActiveBuilding(event.target.value)}
+							disabled={adminUser?.role !== "SUPER_ADMIN"}
+							className="h-9 max-w-36 shrink-0 rounded-md border border-border-subtle bg-bg-surface px-2.5 text-xs text-text-primary outline-none focus:border-border-active disabled:cursor-not-allowed disabled:opacity-70 sm:max-w-52"
+						>
+							{buildings.map((building) => (
+								<option key={building.id} value={building.id}>
+									{building.code} · {building.name}
+								</option>
+							))}
+						</select>
+					</>
+				)}
 				<select
 					id="floor-select"
 					value={selectedFloor}
@@ -155,7 +192,7 @@ export function Topbar({ className }: TopbarProps) {
 				<div ref={accountMenuRef} className="relative">
 					<button
 						type="button"
-						aria-label={`${t.topbar.adminAccount}: ${adminUser.name}`}
+						aria-label={`${t.topbar.adminAccount}: ${adminUser?.name ?? ""}`}
 						aria-haspopup="menu"
 						aria-expanded={accountMenuOpen}
 						onClick={() => setAccountMenuOpen((isOpen) => !isOpen)}
@@ -163,7 +200,7 @@ export function Topbar({ className }: TopbarProps) {
 					>
 						<UserRound size={15} className="shrink-0" strokeWidth={1.75} />
 						<span className="hidden truncate text-xs font-medium lg:inline">
-							{adminUser.name}
+							{adminUser?.name}
 						</span>
 						<ChevronDown
 							size={13}
@@ -180,12 +217,28 @@ export function Topbar({ className }: TopbarProps) {
 						>
 							<div className="border-b border-border-subtle px-3 py-2">
 								<p className="truncate text-sm font-medium text-text-primary">
-									{adminUser.name}
+									{adminUser?.name}
 								</p>
 								<p className="mt-1 truncate font-mono text-[11px] text-text-muted">
-									{adminUser.email}
+									{adminUser?.email}
 								</p>
+								{buildingSummary && (
+									<p className="mt-2 text-[11px] leading-4 text-text-secondary">
+										{buildingSummary}
+									</p>
+								)}
 							</div>
+							<button
+								type="button"
+								role="menuitem"
+								onClick={() => {
+									setAccountMenuOpen(false);
+									setProfileOpen(true);
+								}}
+								className="mt-1 flex w-full items-center rounded px-3 py-2 text-left text-xs text-text-secondary transition-colors hover:bg-bg-elevated hover:text-text-primary"
+							>
+								{t.topbar.accountProfile}
+							</button>
 							<button
 								type="button"
 								role="menuitem"
@@ -200,5 +253,7 @@ export function Topbar({ className }: TopbarProps) {
 				</div>
 			</div>
 		</header>
+		<AccountProfileModal open={profileOpen} onClose={() => setProfileOpen(false)} />
+		</>
 	);
 }
