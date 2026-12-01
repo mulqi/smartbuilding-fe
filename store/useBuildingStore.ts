@@ -62,12 +62,14 @@ interface BuildingState {
   controllerNodes: ControllerNode[];
   overviewSummary: BuildingOverview["summary"] | null;
   telemetrySummary: TelemetrySummaryEntry[];
+  telemetryUpdatedAt: number | null;
   telemetryLogs: TelemetryLog[];
   connectionStatus: "connected" | "disconnected";
   selectedFloor: FloorFilter;
   selectedZone: string;
   lastReconciledAt: number | null;
   fetchDevices: () => Promise<void>;
+  refreshTelemetrySummary: () => Promise<void>;
   setAvailableBuildings: (buildings: BackendBuilding[]) => void;
   setActiveBuilding: (buildingId: string) => Promise<void>;
   addDevice: (device: DeviceRegistrationInput) => Promise<boolean>;
@@ -78,7 +80,11 @@ interface BuildingState {
   deleteSchedule: (scheduleId: string) => Promise<void>;
   setSelectedFloor: (floor: FloorFilter) => void;
   setSelectedZone: (zone: string) => void;
-  toggleDevice: (deviceId: string, targetState?: boolean) => Promise<boolean>;
+  toggleDevice: (
+    deviceId: string,
+    targetState?: boolean,
+    refreshTelemetry?: boolean,
+  ) => Promise<boolean>;
   removeDevice: (deviceId: string) => Promise<void>;
   applyRealtimeEvent: (event: RealtimeEvent) => void;
   setConnectionStatus: (status: "connected" | "disconnected") => void;
@@ -122,6 +128,9 @@ const initialSchedules: ScheduleRule[] = [
   },
 ];
 
+let buildingFetchSequence = 0;
+let telemetryFetchSequence = 0;
+
 export const useBuildingStore = create<BuildingState>((set, get) => ({
   devices: [],
   schedules: USE_MOCK ? initialSchedules : [],
@@ -131,15 +140,19 @@ export const useBuildingStore = create<BuildingState>((set, get) => ({
   controllerNodes: [],
   overviewSummary: null,
   telemetrySummary: [],
+  telemetryUpdatedAt: null,
   telemetryLogs: [],
   connectionStatus: USE_MOCK ? "connected" : "disconnected",
   selectedFloor: "All Floors",
   selectedZone: ALL_ZONES,
   lastReconciledAt: null,
   fetchDevices: async () => {
+    const requestSequence = ++buildingFetchSequence;
     if (USE_MOCK) {
       const devices = await getDevices();
-      set({ devices, connectionStatus: "connected" });
+      if (requestSequence === buildingFetchSequence) {
+        set({ devices, connectionStatus: "connected" });
+      }
       return;
     }
     const buildings = await getBuildings();
@@ -152,6 +165,7 @@ export const useBuildingStore = create<BuildingState>((set, get) => ({
         ? buildings.find((item) => item.id === preferredBuildingId) ?? buildings[0]
         : buildings.find((item) => item.id === preferredBuildingId);
     if (!building) {
+      if (requestSequence !== buildingFetchSequence) return;
       set({
         buildings,
         buildingId: null,
@@ -161,6 +175,7 @@ export const useBuildingStore = create<BuildingState>((set, get) => ({
         schedules: [],
         overviewSummary: null,
         telemetrySummary: [],
+        telemetryUpdatedAt: null,
         telemetryLogs: [],
       });
       return;
@@ -173,6 +188,12 @@ export const useBuildingStore = create<BuildingState>((set, get) => ({
         getTelemetrySummary(building.id),
         getTelemetryLogs(building.id),
       ]);
+    if (
+      requestSequence !== buildingFetchSequence ||
+      get().buildingId !== building.id
+    ) {
+      return;
+    }
     set({
       buildings,
       buildingId: building.id,
@@ -182,9 +203,43 @@ export const useBuildingStore = create<BuildingState>((set, get) => ({
       schedules,
       overviewSummary: overview.summary,
       telemetrySummary,
+      telemetryUpdatedAt: Date.now(),
       telemetryLogs,
       lastReconciledAt: Date.now(),
     });
+  },
+  refreshTelemetrySummary: async () => {
+    const buildingId = get().buildingId;
+    if (!buildingId) return;
+
+    const requestSequence = ++telemetryFetchSequence;
+    set({
+      telemetryUpdatedAt: null,
+      ...(USE_MOCK ? {} : { telemetrySummary: [] }),
+    });
+    if (USE_MOCK) return;
+
+    try {
+      const telemetrySummary = await getTelemetrySummary(buildingId);
+      if (
+        requestSequence !== telemetryFetchSequence ||
+        get().buildingId !== buildingId
+      ) {
+        return;
+      }
+      set({ telemetrySummary });
+    } catch (error) {
+      if (
+        requestSequence === telemetryFetchSequence &&
+        get().buildingId === buildingId
+      ) {
+        toast.error(
+          error instanceof Error
+            ? error.message
+            : TRANSLATIONS[useUiStore.getState().locale].notifications.loadFailed,
+        );
+      }
+    }
   },
   setAvailableBuildings: (buildings) => {
     const activeBuildingId = get().buildingId;
@@ -193,10 +248,24 @@ export const useBuildingStore = create<BuildingState>((set, get) => ({
     )
       ? activeBuildingId
       : buildings[0]?.id ?? null;
-    set({
-      buildings,
-      buildingId: nextBuildingId,
-    });
+    if (activeBuildingId !== nextBuildingId) {
+      telemetryFetchSequence += 1;
+      set({
+        buildings,
+        buildingId: nextBuildingId,
+        building: null,
+        devices: [],
+        controllerNodes: [],
+        schedules: [],
+        overviewSummary: null,
+        telemetrySummary: [],
+        telemetryUpdatedAt: null,
+        telemetryLogs: [],
+        lastReconciledAt: null,
+      });
+    } else {
+      set({ buildings, buildingId: nextBuildingId });
+    }
     if (activeBuildingId !== nextBuildingId) {
       void get().fetchDevices().catch((error: unknown) => {
         toast.error(
@@ -215,6 +284,7 @@ export const useBuildingStore = create<BuildingState>((set, get) => ({
         get().buildings.some((building) => building.id === buildingId));
     if (!allowed) return;
     if (get().buildingId !== buildingId) {
+      telemetryFetchSequence += 1;
       set({
         buildingId,
         building: null,
@@ -223,6 +293,7 @@ export const useBuildingStore = create<BuildingState>((set, get) => ({
         schedules: [],
         overviewSummary: null,
         telemetrySummary: [],
+        telemetryUpdatedAt: null,
         telemetryLogs: [],
         lastReconciledAt: null,
       });
@@ -438,6 +509,9 @@ export const useBuildingStore = create<BuildingState>((set, get) => ({
       }),
       lastReconciledAt: Date.now(),
     }));
+    if (nextWattage !== undefined) {
+      void get().refreshTelemetrySummary();
+    }
     toast.success(
       interpolate(t.notifications.deviceUpdated, {
         name: getDeviceName(updatedDevice.id, updatedDevice.name, t),
@@ -563,9 +637,10 @@ export const useBuildingStore = create<BuildingState>((set, get) => ({
       }),
     );
   },
-  toggleDevice: async (deviceId, requestedState) => {
+  toggleDevice: async (deviceId, requestedState, refreshTelemetry = true) => {
     const device = get().devices.find((item) => item.id === deviceId);
     if (!device || device.category !== "lighting") return false;
+    const buildingId = get().buildingId;
     const targetState = requestedState ?? !device.targetState;
     set((state) => ({
       devices: state.devices.map((item) =>
@@ -599,19 +674,40 @@ export const useBuildingStore = create<BuildingState>((set, get) => ({
       );
       return false;
     }
-    set((state) => ({
-      devices: state.devices.map((item) =>
-        item.id === deviceId && item.category === "lighting"
+    if (get().buildingId !== buildingId) return true;
+    set((state) => {
+      const currentDevice = state.devices.find((item) => item.id === deviceId);
+      const activeDelta =
+        currentDevice?.actualState === undefined
+          ? 0
+          : Number(actualState) - Number(currentDevice.actualState);
+      return {
+        devices: state.devices.map((item) =>
+          item.id === deviceId && item.category === "lighting"
+            ? {
+                ...item,
+                actualState,
+                targetState: item.targetState === targetState
+                  ? actualState
+                  : item.targetState,
+              }
+            : item,
+        ),
+        overviewSummary: state.overviewSummary
           ? {
-              ...item,
-              actualState,
-              targetState: item.targetState === targetState
-                ? actualState
-                : item.targetState,
+              ...state.overviewSummary,
+              activeDevices: Math.max(
+                0,
+                state.overviewSummary.activeDevices + activeDelta,
+              ),
             }
-          : item,
-      ),
-    }));
+          : null,
+        telemetryUpdatedAt: null,
+      };
+    });
+    if (refreshTelemetry) {
+      void get().refreshTelemetrySummary();
+    }
     const reconciledDevice = get().devices.find(
       (item): item is SwitchableDevice =>
         item.id === deviceId && item.category === "lighting",
@@ -638,8 +734,9 @@ export const useBuildingStore = create<BuildingState>((set, get) => ({
         (floor === undefined || device.floor === floor),
     );
     const results = await Promise.all(
-      devices.map((device) => get().toggleDevice(device.id, false)),
+      devices.map((device) => get().toggleDevice(device.id, false, false)),
     );
+    if (devices.length) void get().refreshTelemetrySummary();
     if (results.every(Boolean)) {
       set({ lastReconciledAt: Date.now() });
       const t = TRANSLATIONS[useUiStore.getState().locale];
@@ -694,6 +791,7 @@ export const useBuildingStore = create<BuildingState>((set, get) => ({
                   ),
                 }
               : null,
+            telemetryUpdatedAt: null,
             lastReconciledAt: now,
           };
         });
@@ -756,6 +854,7 @@ export const useBuildingStore = create<BuildingState>((set, get) => ({
                 totalCurrentWatts: event.payload.totalBuildingWatt,
               }
             : null,
+          telemetryUpdatedAt: now,
           lastReconciledAt: now,
         }));
         return;
@@ -784,6 +883,7 @@ export const useBuildingStore = create<BuildingState>((set, get) => ({
                   ),
                 }
               : null,
+            telemetryUpdatedAt: null,
             lastReconciledAt: now,
           };
         });

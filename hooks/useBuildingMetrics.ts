@@ -1,16 +1,25 @@
 "use client";
 
-import { useMemo } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useBuildingStore } from "@/store";
 
 export function useBuildingMetrics() {
   const devices = useBuildingStore((state) => state.devices);
   const overviewSummary = useBuildingStore((state) => state.overviewSummary);
+  const telemetryUpdatedAt = useBuildingStore(
+    (state) => state.telemetryUpdatedAt,
+  );
+  const [now, setNow] = useState<number | null>(null);
+
+  useEffect(() => {
+    if (telemetryUpdatedAt === null) return;
+    const updateTime = () => setNow(Date.now());
+    updateTime();
+    const intervalId = window.setInterval(updateTime, 5_000);
+    return () => window.clearInterval(intervalId);
+  }, [telemetryUpdatedAt]);
+
   return useMemo(() => {
-    const lights = devices.filter((device) => device.category === "lighting");
-    const activeLights = lights.filter(
-      (device) => device.isOnline && device.actualState,
-    );
     const activeDevices = devices.filter(
       (device) =>
         device.isOnline &&
@@ -18,11 +27,26 @@ export function useBuildingMetrics() {
         (device.category !== "lighting" || device.actualState),
     );
     const connectedDevices = devices.filter((device) => device.isOnline);
+    const activePowerWattage = devices.reduce(
+      (total, device) =>
+        device.actualState
+          ? total +
+            (device.ratedWattage ??
+              (device.category === "lighting" ? device.wattage : 0))
+          : total,
+      0,
+    );
+    const liveSensorWattage = overviewSummary?.totalCurrentWatts ?? 0;
+    const liveSensorIsFresh =
+      telemetryUpdatedAt !== null &&
+      now !== null &&
+      now - telemetryUpdatedAt < 30_000;
     return {
       activeDevices: overviewSummary?.activeDevices ?? activeDevices.length,
       totalWattage:
-        overviewSummary?.totalCurrentWatts ??
-        activeLights.reduce((total, device) => total + device.wattage, 0),
+        liveSensorIsFresh && liveSensorWattage > 0
+          ? liveSensorWattage
+          : activePowerWattage,
       connectedDevices: overviewSummary?.onlineNodes ?? connectedDevices.length,
       activeSubsystems: new Set(
         connectedDevices
@@ -30,5 +54,5 @@ export function useBuildingMetrics() {
           .map((device) => device.category),
       ).size,
     };
-  }, [devices, overviewSummary]);
+  }, [devices, now, overviewSummary, telemetryUpdatedAt]);
 }

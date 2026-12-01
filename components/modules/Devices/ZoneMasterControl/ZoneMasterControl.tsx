@@ -18,6 +18,9 @@ export function ZoneMasterControl({
 	const setSelectedZone = useBuildingStore((state) => state.setSelectedZone);
 	const masterFloorOff = useBuildingStore((state) => state.masterFloorOff);
 	const toggleDevice = useBuildingStore((state) => state.toggleDevice);
+	const refreshTelemetrySummary = useBuildingStore(
+		(state) => state.refreshTelemetrySummary,
+	);
 	const locale = useUiStore((state) => state.locale);
 	const t = TRANSLATIONS[locale];
 	const effectiveFloor =
@@ -64,8 +67,9 @@ export function ZoneMasterControl({
 			return;
 		}
 		await Promise.all(
-			lighting.map((device) => toggleDevice(device.id, target)),
+			lighting.map((device) => toggleDevice(device.id, target, false)),
 		);
+		if (lighting.length) void refreshTelemetrySummary();
 	};
 
 	return (
