@@ -137,7 +137,7 @@ export default function UsersPage() {
         }
       />
       <PanelCard padding="sm" className="overflow-x-auto">
-        <table className="w-full min-w-[780px] text-left">
+        <table className="w-full min-w-195 text-left">
           <thead>
             <tr className="border-b border-border-subtle text-[10px] font-semibold uppercase tracking-widest text-text-muted">
               <th className="px-3 py-3">{t.name}</th>
