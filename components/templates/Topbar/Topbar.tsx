@@ -31,6 +31,7 @@ export function Topbar({ className }: TopbarProps) {
 	const brokerOnline = brokerStatus === "connected";
 	const selectedFloor = useBuildingStore((state) => state.selectedFloor);
 	const buildings = useBuildingStore((state) => state.buildings);
+	const buildingsLoading = useBuildingStore((state) => state.buildingsLoading);
 	const activeBuildingId = useBuildingStore((state) => state.buildingId);
 	const setActiveBuilding = useBuildingStore(
 		(state) => state.setActiveBuilding,
@@ -44,10 +45,13 @@ export function Topbar({ className }: TopbarProps) {
 	);
 	const toggleMobileSidebar = useUiStore((state) => state.toggleMobileSidebar);
 	const adminUser = useAuthStore((state) => state.adminUser);
+	const authHasHydrated = useAuthStore((state) => state.hasHydrated);
 	const logout = useAuthStore((state) => state.logout);
 	const locale = useUiStore((state) => state.locale);
 	const t = TRANSLATIONS[locale];
-	const accountBuilding = adminUser?.building;
+	const accountBuilding =
+		adminUser?.building ??
+		buildings.find((building) => building.id === adminUser?.buildingId);
 	const activeBuilding = buildings.find(
 		(building) => building.id === activeBuildingId,
 	);
@@ -136,7 +140,13 @@ export function Topbar({ className }: TopbarProps) {
 					>
 						<Menu size={17} strokeWidth={1.75} />
 					</button>
-					{adminUser?.role === "SUPER_ADMIN" && buildings.length > 0 ? (
+					{!authHasHydrated ||
+					(adminUser?.role === "SUPER_ADMIN" && buildingsLoading) ? (
+						<div
+							aria-label={t.topbar.building}
+							className="h-9 w-28 shrink-0 animate-pulse rounded-lg border border-border-subtle bg-bg-elevated"
+						/>
+					) : adminUser?.role === "SUPER_ADMIN" && buildings.length > 0 ? (
 						<Select
 							options={buildings.map((building) => ({
 								value: building.id,
@@ -152,6 +162,10 @@ export function Topbar({ className }: TopbarProps) {
 							}
 							className="h-9 w-32.5 max-w-32.5 min-w-0 shrink-0 whitespace-nowrap px-2 text-xs md:w-42.5 md:max-w-42.5 lg:w-40 lg:max-w-50 xl:w-50"
 						/>
+					) : adminUser?.role === "SUPER_ADMIN" ? (
+						<div className="inline-flex h-9 max-w-32.5 shrink-0 items-center rounded-md border border-border-subtle bg-bg-surface px-2 text-xs text-text-secondary md:max-w-42.5 lg:max-w-50">
+							{activeBuilding?.code ?? t.topbar.allBuildings}
+						</div>
 					) : (
 						<div
 							title={

@@ -19,6 +19,9 @@ export default function DashboardLayout({ children }: LayoutProps<"/">) {
   const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
   const hasHydrated = useAuthStore((state) => state.hasHydrated);
   const refreshProfile = useAuthStore((state) => state.refreshProfile);
+  const restoreActiveBuildingId = useBuildingStore(
+    (state) => state.restoreActiveBuildingId,
+  );
   const fetchDevices = useBuildingStore((state) => state.fetchDevices);
   const applyRealtimeEvent = useBuildingStore((state) => state.applyRealtimeEvent);
   const setConnectionStatus = useBuildingStore((state) => state.setConnectionStatus);
@@ -38,6 +41,7 @@ export default function DashboardLayout({ children }: LayoutProps<"/">) {
       router.replace("/login");
       return;
     }
+    restoreActiveBuildingId();
     let active = true;
     void (async () => {
       try {
@@ -67,6 +71,7 @@ export default function DashboardLayout({ children }: LayoutProps<"/">) {
     hasHydrated,
     isAuthenticated,
     refreshProfile,
+    restoreActiveBuildingId,
     router,
     setConnectionStatus,
   ]);

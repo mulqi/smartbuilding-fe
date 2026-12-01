@@ -53,10 +53,29 @@ import {
 import { useUiStore } from "./useUiStore";
 import { useAuthStore } from "./useAuthStore";
 
+const ACTIVE_BUILDING_STORAGE_KEY = "gardavolt-active-building-id";
+
+function readPersistedActiveBuildingId(): string | null {
+  if (typeof window === "undefined") return null;
+  return (
+    window.localStorage.getItem(ACTIVE_BUILDING_STORAGE_KEY)?.trim() || null
+  );
+}
+
+function persistActiveBuildingId(buildingId: string | null): void {
+  if (typeof window === "undefined") return;
+  if (buildingId) {
+    window.localStorage.setItem(ACTIVE_BUILDING_STORAGE_KEY, buildingId);
+  } else {
+    window.localStorage.removeItem(ACTIVE_BUILDING_STORAGE_KEY);
+  }
+}
+
 interface BuildingState {
   devices: BuildingDevice[];
   schedules: ScheduleRule[];
   buildings: BackendBuilding[];
+  buildingsLoading: boolean;
   buildingId: string | null;
   building: BackendBuilding | null;
   controllerNodes: ControllerNode[];
@@ -70,6 +89,7 @@ interface BuildingState {
   lastReconciledAt: number | null;
   fetchDevices: () => Promise<void>;
   refreshTelemetrySummary: () => Promise<void>;
+  restoreActiveBuildingId: () => void;
   setAvailableBuildings: (buildings: BackendBuilding[]) => void;
   setActiveBuilding: (buildingId: string) => Promise<void>;
   addDevice: (device: DeviceRegistrationInput) => Promise<boolean>;
@@ -135,6 +155,7 @@ export const useBuildingStore = create<BuildingState>((set, get) => ({
   devices: [],
   schedules: USE_MOCK ? initialSchedules : [],
   buildings: [],
+  buildingsLoading: true,
   buildingId: null,
   building: null,
   controllerNodes: [],
@@ -146,30 +167,125 @@ export const useBuildingStore = create<BuildingState>((set, get) => ({
   selectedFloor: "All Floors",
   selectedZone: ALL_ZONES,
   lastReconciledAt: null,
+  restoreActiveBuildingId: () => {
+    const account = useAuthStore.getState().adminUser;
+    const persistedBuildingId = readPersistedActiveBuildingId();
+    const buildingId =
+      account?.role === "SUPER_ADMIN"
+        ? get().buildingId || persistedBuildingId
+        : account?.buildingId ?? null;
+    if (account) persistActiveBuildingId(buildingId);
+    if (get().buildingId !== buildingId) {
+      const building = get().buildings.find((item) => item.id === buildingId) ?? null;
+      set({
+        buildingId,
+        building,
+        devices: [],
+        controllerNodes: [],
+        schedules: [],
+        overviewSummary: null,
+        telemetrySummary: [],
+        telemetryUpdatedAt: null,
+        telemetryLogs: [],
+        lastReconciledAt: null,
+      });
+    }
+  },
   fetchDevices: async () => {
     const requestSequence = ++buildingFetchSequence;
     if (USE_MOCK) {
       const devices = await getDevices();
+      const account = useAuthStore.getState().adminUser;
+      const buildingId =
+        account?.role === "SUPER_ADMIN"
+          ? "gardavolt-hq"
+          : account?.buildingId ?? "gardavolt-hq";
+      const building: BackendBuilding = {
+        id: buildingId,
+        code:
+          account?.building?.code ??
+          (account?.role === "SUPER_ADMIN" ? "GARDA-HQ" : buildingId),
+        name:
+          account?.building?.name ??
+          (account?.role === "SUPER_ADMIN" ? "GardaVolt HQ" : buildingId),
+        address: account?.building?.address ?? null,
+        timezone: "Asia/Jakarta",
+      };
       if (requestSequence === buildingFetchSequence) {
-        set({ devices, connectionStatus: "connected" });
+        const buildings = [building];
+        set({
+          devices,
+          buildings,
+          buildingsLoading: false,
+          buildingId,
+          building,
+          connectionStatus: "connected",
+        });
+        persistActiveBuildingId(buildingId);
       }
       return;
     }
-    const buildings = await getBuildings();
     const account = useAuthStore.getState().adminUser;
-    const currentBuildingId = get().buildingId;
+    const storedBuildingId = readPersistedActiveBuildingId();
+    if (account?.role !== "SUPER_ADMIN") {
+      persistActiveBuildingId(account?.buildingId ?? null);
+      if (account?.buildingId && get().buildingId !== account.buildingId) {
+        set({
+          buildingId: account.buildingId,
+          building: null,
+          devices: [],
+          controllerNodes: [],
+          schedules: [],
+          overviewSummary: null,
+          telemetrySummary: [],
+          telemetryUpdatedAt: null,
+          telemetryLogs: [],
+        });
+      }
+    } else if (!get().buildingId && storedBuildingId) {
+      set({ buildingId: storedBuildingId });
+    }
+    if (get().buildings.length === 0) set({ buildingsLoading: true });
+
+    let buildings: BackendBuilding[];
+    try {
+      buildings = await getBuildings();
+    } catch (error) {
+      if (requestSequence === buildingFetchSequence) {
+        set({ buildingsLoading: false });
+      }
+      throw error;
+    }
+    if (requestSequence !== buildingFetchSequence) return;
+
+    const currentBuildingId = get().buildingId || storedBuildingId;
     const preferredBuildingId =
       account?.role === "SUPER_ADMIN" ? currentBuildingId : account?.buildingId;
     const building =
       account?.role === "SUPER_ADMIN"
         ? buildings.find((item) => item.id === preferredBuildingId) ?? buildings[0]
-        : buildings.find((item) => item.id === preferredBuildingId);
+        : buildings.find((item) => item.id === preferredBuildingId) ??
+          (account?.buildingId
+            ? {
+                id: account.buildingId,
+                code: account.building?.code ?? account.buildingId,
+                name: account.building?.name ?? account.buildingId,
+                address: account.building?.address ?? null,
+                timezone: "Asia/Jakarta",
+              }
+            : undefined);
+    const selectedBuildingId =
+      building?.id ??
+      (account?.role === "SUPER_ADMIN" ? null : account?.buildingId ?? null);
+    persistActiveBuildingId(selectedBuildingId);
+    set({
+      buildings,
+      buildingsLoading: false,
+      buildingId: selectedBuildingId,
+      building: building ?? null,
+    });
     if (!building) {
-      if (requestSequence !== buildingFetchSequence) return;
       set({
-        buildings,
-        buildingId: null,
-        building: null,
         devices: [],
         controllerNodes: [],
         schedules: [],
@@ -195,9 +311,6 @@ export const useBuildingStore = create<BuildingState>((set, get) => ({
       return;
     }
     set({
-      buildings,
-      buildingId: building.id,
-      building,
       devices: mapBackendOverviewDevices(overview, controllerNodes),
       controllerNodes,
       schedules,
@@ -242,18 +355,30 @@ export const useBuildingStore = create<BuildingState>((set, get) => ({
     }
   },
   setAvailableBuildings: (buildings) => {
+    const account = useAuthStore.getState().adminUser;
     const activeBuildingId = get().buildingId;
-    const nextBuildingId = buildings.some(
-      (building) => building.id === activeBuildingId,
-    )
-      ? activeBuildingId
-      : buildings[0]?.id ?? null;
+    const persistedBuildingId = readPersistedActiveBuildingId();
+    const preferredBuildingId =
+      account?.role === "SUPER_ADMIN"
+        ? activeBuildingId || persistedBuildingId
+        : account?.buildingId;
+    const matchingBuilding = buildings.find(
+      (building) => building.id === preferredBuildingId,
+    );
+    const nextBuildingId =
+      account?.role === "SUPER_ADMIN"
+        ? matchingBuilding?.id ?? buildings[0]?.id ?? null
+        : account?.buildingId ?? null;
+    const nextBuilding =
+      buildings.find((building) => building.id === nextBuildingId) ?? null;
+    persistActiveBuildingId(nextBuildingId);
     if (activeBuildingId !== nextBuildingId) {
       telemetryFetchSequence += 1;
       set({
         buildings,
+        buildingsLoading: false,
         buildingId: nextBuildingId,
-        building: null,
+        building: nextBuilding,
         devices: [],
         controllerNodes: [],
         schedules: [],
@@ -264,7 +389,12 @@ export const useBuildingStore = create<BuildingState>((set, get) => ({
         lastReconciledAt: null,
       });
     } else {
-      set({ buildings, buildingId: nextBuildingId });
+      set({
+        buildings,
+        buildingsLoading: false,
+        buildingId: nextBuildingId,
+        building: nextBuilding,
+      });
     }
     if (activeBuildingId !== nextBuildingId) {
       void get().fetchDevices().catch((error: unknown) => {
@@ -283,11 +413,13 @@ export const useBuildingStore = create<BuildingState>((set, get) => ({
       (account?.role === "SUPER_ADMIN" &&
         get().buildings.some((building) => building.id === buildingId));
     if (!allowed) return;
+    persistActiveBuildingId(buildingId);
     if (get().buildingId !== buildingId) {
       telemetryFetchSequence += 1;
       set({
         buildingId,
-        building: null,
+        building:
+          get().buildings.find((building) => building.id === buildingId) ?? null,
         devices: [],
         controllerNodes: [],
         schedules: [],
