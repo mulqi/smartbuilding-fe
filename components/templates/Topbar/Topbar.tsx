@@ -2,13 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import {
-	ChevronDown,
-	Command,
-	LogOut,
-	Menu,
-	Power,
-} from "lucide-react";
+import { ChevronDown, Command, LogOut, Menu, Power } from "lucide-react";
 import { toast } from "sonner";
 import { FLOORS, getFloorLabel, TRANSLATIONS, type FloorFilter } from "@/lib";
 import { useAuthStore, useBuildingStore, useUiStore } from "@/store";
@@ -30,7 +24,9 @@ export function Topbar({ className }: TopbarProps) {
 	const selectedFloor = useBuildingStore((state) => state.selectedFloor);
 	const buildings = useBuildingStore((state) => state.buildings);
 	const activeBuildingId = useBuildingStore((state) => state.buildingId);
-	const setActiveBuilding = useBuildingStore((state) => state.setActiveBuilding);
+	const setActiveBuilding = useBuildingStore(
+		(state) => state.setActiveBuilding,
+	);
 	const setSelectedFloor = useBuildingStore((state) => state.setSelectedFloor);
 	const emergencyMasterOff = useBuildingStore(
 		(state) => state.emergencyMasterOff,
@@ -47,11 +43,14 @@ export function Topbar({ className }: TopbarProps) {
 	const activeBuilding = buildings.find(
 		(building) => building.id === activeBuildingId,
 	);
-	const buildingSummary = adminUser?.role === "SUPER_ADMIN"
-		? t.topbar.allBuildings
-		: [accountBuilding?.code, accountBuilding?.name, accountBuilding?.address]
-				.filter(Boolean)
-				.join(" · ") || adminUser?.buildingId || "";
+	const buildingSummary =
+		adminUser?.role === "SUPER_ADMIN"
+			? t.topbar.allBuildings
+			: [accountBuilding?.code, accountBuilding?.name, accountBuilding?.address]
+					.filter(Boolean)
+					.join(" · ") ||
+				adminUser?.buildingId ||
+				"";
 	const roleKey =
 		adminUser?.role === "SUPER_ADMIN"
 			? "superAdmin"
@@ -151,16 +150,14 @@ export function Topbar({ className }: TopbarProps) {
 							<select
 								id="building-select"
 								value={activeBuildingId ?? ""}
-								onChange={(event) =>
-									void setActiveBuilding(event.target.value)
-								}
+								onChange={(event) => void setActiveBuilding(event.target.value)}
 								title={
 									activeBuilding
 										? `${activeBuilding.code} · ${activeBuilding.name}`
 										: t.topbar.building
 								}
 								disabled={adminUser?.role !== "SUPER_ADMIN"}
-								className="h-9 w-[130px] max-w-[130px] min-w-0 shrink-0 truncate whitespace-nowrap rounded-md border border-border-subtle bg-bg-surface px-2 text-xs text-text-primary outline-none focus:border-border-active disabled:cursor-not-allowed disabled:opacity-70 md:w-[170px] md:max-w-[170px] lg:w-[160px] lg:max-w-[200px] xl:w-[200px]"
+								className="h-9 w-32.5 max-w-32.5 min-w-0 shrink-0 truncate whitespace-nowrap rounded-md border border-border-subtle bg-bg-surface px-2 text-xs text-text-primary outline-none focus:border-border-active disabled:cursor-not-allowed disabled:opacity-70 md:w-42.5 md:max-w-42.5 lg:w-40 lg:max-w-50 xl:w-50"
 							>
 								{buildings.map((building) => (
 									<option key={building.id} value={building.id}>
@@ -184,9 +181,7 @@ export function Topbar({ className }: TopbarProps) {
 						className="hidden h-9 w-9 shrink-0 items-center justify-center whitespace-nowrap rounded-md border border-border-subtle bg-bg-surface text-xs text-text-muted hover:border-border-active hover:text-text-secondary md:inline-flex xl:w-auto xl:gap-2 xl:px-2.5"
 					>
 						<Command size={15} strokeWidth={1.75} />
-						<span className="hidden xl:inline">
-							{t.topbar.search}
-						</span>
+						<span className="hidden xl:inline">{t.topbar.search}</span>
 					</button>
 				</div>
 				<div className="flex shrink-0 items-center gap-1.5 whitespace-nowrap">
@@ -203,9 +198,7 @@ export function Topbar({ className }: TopbarProps) {
 						<span
 							aria-hidden="true"
 							className={`h-2 w-2 shrink-0 rounded-full ${
-								brokerOnline
-									? "bg-signal-emerald/85"
-									: "bg-signal-crimson/80"
+								brokerOnline ? "bg-signal-emerald/85" : "bg-signal-crimson/80"
 							}`}
 						/>
 						<span className="hidden whitespace-nowrap font-mono text-[10px] text-text-secondary lg:inline">
@@ -237,7 +230,7 @@ export function Topbar({ className }: TopbarProps) {
 							aria-expanded={accountMenuOpen}
 							onClick={() => setAccountMenuOpen((isOpen) => !isOpen)}
 							title={`${adminUser?.name ?? t.topbar.adminAccount}${roleLabel ? ` · ${roleLabel}` : ""}`}
-							className="inline-flex h-9 w-9 shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-md border border-border-subtle bg-bg-surface px-0 text-text-secondary transition-colors hover:border-border-active hover:bg-bg-elevated hover:text-text-primary lg:w-auto lg:max-w-[130px] lg:justify-start lg:px-2 xl:max-w-[160px]"
+							className="inline-flex h-9 w-9 shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-md border border-border-subtle bg-bg-surface px-0 text-text-secondary transition-colors hover:border-border-active hover:bg-bg-elevated hover:text-text-primary lg:w-auto lg:max-w-32.5 lg:justify-start lg:px-2 xl:max-w-40"
 						>
 							<span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full border border-border-subtle bg-bg-elevated font-telemetry text-[9px] font-medium text-text-secondary">
 								{initials}
