@@ -7,8 +7,7 @@ import {
 	Command,
 	LogOut,
 	Menu,
-	Siren,
-	UserRound,
+	Power,
 } from "lucide-react";
 import { toast } from "sonner";
 import { FLOORS, getFloorLabel, TRANSLATIONS, type FloorFilter } from "@/lib";
@@ -60,6 +59,42 @@ export function Topbar({ className }: TopbarProps) {
 				? "buildingAdmin"
 				: "operator";
 	const roleLabel = adminUser ? t.roles[roleKey] : "";
+	const initials =
+		adminUser?.name
+			.trim()
+			.split(/\s+/)
+			.slice(0, 2)
+			.map((part) => part.charAt(0))
+			.join("")
+			.toUpperCase() || "GV";
+
+	const renderFloorSelect = (
+		id: string,
+		className: string,
+		includeHiddenLabel = true,
+	) => (
+		<>
+			{includeHiddenLabel && (
+				<label className="sr-only" htmlFor={id}>
+					{t.topbar.selectedFloor}
+				</label>
+			)}
+			<select
+				id={id}
+				value={selectedFloor}
+				onChange={(event) =>
+					setSelectedFloor(event.target.value as FloorFilter)
+				}
+				className={className}
+			>
+				{FLOORS.map((floor) => (
+					<option key={floor} value={floor}>
+						{getFloorLabel(floor, t)}
+					</option>
+				))}
+			</select>
+		</>
+	);
 
 	useEffect(() => {
 		if (!accountMenuOpen) return;
@@ -97,7 +132,7 @@ export function Topbar({ className }: TopbarProps) {
 	return (
 		<>
 			<header
-				className={`flex h-14 shrink-0 items-center justify-between gap-3 border-b border-border-subtle bg-bg-primary px-3 md:px-4 xl:px-5 ${className ?? ""}`}
+				className={`flex h-14 shrink-0 items-center justify-between gap-2 overflow-x-clip border-b border-border-subtle bg-bg-primary px-3 md:gap-3 lg:gap-2 lg:px-2 xl:gap-3 xl:px-4 ${className ?? ""}`}
 			>
 				<div className="flex min-w-0 flex-1 items-center gap-2">
 					<button
@@ -108,9 +143,6 @@ export function Topbar({ className }: TopbarProps) {
 					>
 						<Menu size={17} strokeWidth={1.75} />
 					</button>
-					<label className="sr-only" htmlFor="floor-select">
-						{t.topbar.selectedFloor}
-					</label>
 					{buildings.length > 0 && (
 						<>
 							<label className="sr-only" htmlFor="building-select">
@@ -128,7 +160,7 @@ export function Topbar({ className }: TopbarProps) {
 										: t.topbar.building
 								}
 								disabled={adminUser?.role !== "SUPER_ADMIN"}
-								className="h-9 w-[180px] max-w-[180px] min-w-0 shrink-0 truncate whitespace-nowrap rounded-md border border-border-subtle bg-bg-surface px-2 text-xs text-text-primary outline-none focus:border-border-active disabled:cursor-not-allowed disabled:opacity-70"
+								className="h-9 w-[130px] max-w-[130px] min-w-0 shrink-0 truncate whitespace-nowrap rounded-md border border-border-subtle bg-bg-surface px-2 text-xs text-text-primary outline-none focus:border-border-active disabled:cursor-not-allowed disabled:opacity-70 md:w-[170px] md:max-w-[170px] lg:w-[160px] lg:max-w-[200px] xl:w-[200px]"
 							>
 								{buildings.map((building) => (
 									<option key={building.id} value={building.id}>
@@ -138,40 +170,35 @@ export function Topbar({ className }: TopbarProps) {
 							</select>
 						</>
 					)}
-					<select
-						id="floor-select"
-						value={selectedFloor}
-						onChange={(event) =>
-							setSelectedFloor(event.target.value as FloorFilter)
-						}
-						className="h-9 min-w-0 max-w-[132px] shrink-0 whitespace-nowrap rounded-md border border-border-subtle bg-bg-surface px-2.5 text-xs text-text-primary outline-none focus:border-border-active"
-					>
-						{FLOORS.map((floor) => (
-							<option key={floor} value={floor}>
-								{getFloorLabel(floor, t)}
-							</option>
-						))}
-					</select>
+					<div className="hidden shrink-0 md:block">
+						{renderFloorSelect(
+							"floor-select",
+							"h-9 max-w-[112px] shrink-0 whitespace-nowrap rounded-md border border-border-subtle bg-bg-surface px-2.5 text-xs text-text-primary outline-none focus:border-border-active lg:max-w-[132px]",
+						)}
+					</div>
 					<button
 						type="button"
 						aria-label={`${t.topbar.search} (${t.topbar.commandShortcut})`}
 						title={`${t.topbar.search} (${t.topbar.commandShortcut})`}
 						onClick={toggleCommandPalette}
-						className="inline-flex h-9 w-9 shrink-0 items-center justify-center whitespace-nowrap rounded-md border border-border-subtle bg-bg-surface text-xs text-text-muted hover:border-border-active hover:text-text-secondary min-[1440px]:w-auto min-[1440px]:gap-2 min-[1440px]:px-2.5"
+						className="hidden h-9 w-9 shrink-0 items-center justify-center whitespace-nowrap rounded-md border border-border-subtle bg-bg-surface text-xs text-text-muted hover:border-border-active hover:text-text-secondary md:inline-flex xl:w-auto xl:gap-2 xl:px-2.5"
 					>
 						<Command size={15} strokeWidth={1.75} />
-						<span className="hidden min-[1440px]:inline">
+						<span className="hidden xl:inline">
 							{t.topbar.search}
 						</span>
 					</button>
 				</div>
-				<div className="flex shrink-0 items-center gap-1.5 whitespace-nowrap sm:gap-2">
+				<div className="flex shrink-0 items-center gap-1.5 whitespace-nowrap">
 					<div
 						role="status"
 						aria-label={
 							brokerOnline ? t.topbar.brokerOnline : t.topbar.brokerOffline
 						}
-						className="hidden shrink-0 items-center gap-1.5 whitespace-nowrap rounded-md border border-border-subtle bg-bg-surface px-2 py-1.5 xl:inline-flex"
+						title={
+							brokerOnline ? t.topbar.brokerOnline : t.topbar.brokerOffline
+						}
+						className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-md lg:rounded-md lg:border lg:border-border-subtle lg:bg-bg-surface lg:px-2 lg:py-1.5"
 					>
 						<span
 							aria-hidden="true"
@@ -181,24 +208,26 @@ export function Topbar({ className }: TopbarProps) {
 									: "bg-signal-crimson/80"
 							}`}
 						/>
-						<span className="font-mono text-[10px] text-text-secondary">
+						<span className="hidden whitespace-nowrap font-mono text-[10px] text-text-secondary lg:inline">
 							{brokerOnline
 								? t.topbar.brokerCompactOnline
 								: t.topbar.brokerCompactOffline}
 						</span>
 					</div>
-					<LanguageSwitcher className="h-8 shrink-0 whitespace-nowrap" />
-					<ThemeSwitcher className="h-8 w-8 shrink-0 whitespace-nowrap" />
+					<div className="hidden shrink-0 items-center gap-1.5 md:flex">
+						<LanguageSwitcher className="h-8 shrink-0 whitespace-nowrap" />
+						<ThemeSwitcher className="h-8 w-8 shrink-0 whitespace-nowrap" />
+					</div>
 					<Button
 						size="sm"
 						variant="danger"
 						aria-label={t.topbar.emergencyMasterOff}
 						title={t.topbar.emergencyMasterOff}
 						onClick={() => void emergencyMasterOff()}
-						className="h-8 shrink-0 gap-1.5 whitespace-nowrap px-2 text-[11px]"
+						className="h-9 w-9 shrink-0 gap-1.5 whitespace-nowrap p-0 text-[11px] sm:w-auto sm:px-2 lg:px-2"
 					>
-						<Siren size={14} className="shrink-0" strokeWidth={1.75} />
-						<span>{t.topbar.emergencyShort}</span>
+						<Power size={15} className="shrink-0" strokeWidth={1.75} />
+						<span className="hidden sm:inline">{t.topbar.emergencyShort}</span>
 					</Button>
 					<div ref={accountMenuRef} className="relative shrink-0">
 						<button
@@ -207,13 +236,12 @@ export function Topbar({ className }: TopbarProps) {
 							aria-haspopup="menu"
 							aria-expanded={accountMenuOpen}
 							onClick={() => setAccountMenuOpen((isOpen) => !isOpen)}
-							className="inline-flex h-8 max-w-[160px] shrink-0 items-center gap-1.5 whitespace-nowrap rounded-md border border-border-subtle bg-bg-surface px-2 text-text-secondary transition-colors hover:border-border-active hover:bg-bg-elevated hover:text-text-primary"
+							title={`${adminUser?.name ?? t.topbar.adminAccount}${roleLabel ? ` · ${roleLabel}` : ""}`}
+							className="inline-flex h-9 w-9 shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-md border border-border-subtle bg-bg-surface px-0 text-text-secondary transition-colors hover:border-border-active hover:bg-bg-elevated hover:text-text-primary lg:w-auto lg:max-w-[130px] lg:justify-start lg:px-2 xl:max-w-[160px]"
 						>
-							<UserRound
-								size={14}
-								className="shrink-0"
-								strokeWidth={1.75}
-							/>
+							<span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full border border-border-subtle bg-bg-elevated font-telemetry text-[9px] font-medium text-text-secondary">
+								{initials}
+							</span>
 							<span className="hidden min-w-0 truncate text-xs font-medium lg:inline">
 								{adminUser?.name}
 							</span>
@@ -228,8 +256,41 @@ export function Topbar({ className }: TopbarProps) {
 							<div
 								role="menu"
 								aria-label={t.topbar.adminAccount}
-								className="absolute right-0 top-full z-40 mt-2 w-64 rounded-md border border-border-subtle bg-bg-surface p-2"
+								className="absolute right-0 top-full z-40 mt-2 w-[calc(100vw-24px)] max-w-80 rounded-md border border-border-subtle bg-bg-surface p-2 md:w-64"
 							>
+								<div className="space-y-3 border-b border-border-subtle px-2 py-3 md:hidden">
+									<div className="space-y-1.5">
+										<label
+											htmlFor="mobile-floor-select"
+											className="text-[10px] font-semibold uppercase tracking-wider text-text-muted"
+										>
+											{t.topbar.selectedFloor}
+										</label>
+										{renderFloorSelect(
+											"mobile-floor-select",
+											"h-9 w-full shrink-0 whitespace-nowrap rounded-md border border-border-subtle bg-bg-primary px-2.5 text-xs text-text-primary outline-none focus:border-border-active",
+											false,
+										)}
+									</div>
+									<button
+										type="button"
+										onClick={() => {
+											setAccountMenuOpen(false);
+											toggleCommandPalette();
+										}}
+										className="flex h-9 w-full shrink-0 items-center gap-2 whitespace-nowrap rounded-md border border-border-subtle bg-bg-primary px-2.5 text-xs text-text-secondary hover:border-border-active hover:text-text-primary"
+									>
+										<Command size={15} strokeWidth={1.75} />
+										<span>{t.topbar.search}</span>
+										<kbd className="ml-auto font-telemetry text-[10px]">
+											{t.topbar.commandShortcut}
+										</kbd>
+									</button>
+									<div className="flex items-center justify-between gap-3">
+										<LanguageSwitcher className="h-8 shrink-0 whitespace-nowrap" />
+										<ThemeSwitcher className="h-8 w-8 shrink-0 whitespace-nowrap" />
+									</div>
+								</div>
 								<div className="border-b border-border-subtle px-3 py-2">
 									<div className="flex min-w-0 items-center justify-between gap-2">
 										<p className="min-w-0 truncate text-sm font-medium text-text-primary">
