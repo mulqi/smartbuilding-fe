@@ -2,9 +2,10 @@
 
 import { useState, type FormEvent } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { Button, PasswordInput } from "@/components/core";
+import { Building2, LockKeyhole } from "lucide-react";
+import { Button, PasswordInput, Select } from "@/components/core";
 import { TRANSLATIONS } from "@/lib";
-import { useUiStore } from "@/store";
+import { useBuildingStore, useUiStore } from "@/store";
 import type { UserRole } from "@/types";
 import type { UserDialogProps } from "./UserDialog.interface";
 
@@ -27,16 +28,20 @@ export function UserDialog({
 }: UserDialogProps) {
   const locale = useUiStore((state) => state.locale);
   const t = TRANSLATIONS[locale].usersPage;
+  const activeBuildingId = useBuildingStore((state) => state.buildingId);
+  const activeBuilding = useBuildingStore((state) => state.building);
   const [role, setRole] = useState<UserRole>(
     actorRole === "BUILDING_ADMIN" ? "OPERATOR" : user?.role ?? "OPERATOR",
   );
   const canChooseRole = actorRole === "SUPER_ADMIN";
 
   const [name, setName] = useState(user?.name ?? "");
-  const [email, setEmail] = useState(user?.email ?? "");
+  const [username, setUsername] = useState(
+    user?.username ?? user?.email ?? "",
+  );
   const [password, setPassword] = useState("");
   const [buildingId, setBuildingId] = useState(
-    user?.buildingId ?? assignedBuildingId ?? buildings[0]?.id ?? "",
+    user?.buildingId ?? activeBuildingId ?? assignedBuildingId ?? buildings[0]?.id ?? "",
   );
   const [isActive, setIsActive] = useState(user?.isActive ?? true);
   const [saving, setSaving] = useState(false);
@@ -48,7 +53,8 @@ export function UserDialog({
       if (user) {
         await onSave({
           name: name.trim(),
-          email: email.trim(),
+          username: username.trim(),
+          ...(password.trim() && { password: password.trim() }),
           role,
           isActive,
           buildingId: role === "SUPER_ADMIN" ? null : buildingId,
@@ -56,7 +62,7 @@ export function UserDialog({
       } else {
         await onSave({
           name: name.trim(),
-          email: email.trim(),
+          username: username.trim(),
           password,
           role: canChooseRole ? role : "OPERATOR",
           buildingId: role === "SUPER_ADMIN" ? null : buildingId,
@@ -100,59 +106,76 @@ export function UserDialog({
                 <input required maxLength={100} value={name} onChange={(event) => setName(event.target.value)} className="h-10 w-full rounded-md border border-border-subtle bg-bg-primary px-3 text-sm text-text-primary outline-none focus:border-border-active" />
               </label>
               <label className="block space-y-1.5 text-xs font-medium text-text-secondary">
-                {t.email}
-                <input required type="email" maxLength={255} value={email} onChange={(event) => setEmail(event.target.value)} className="h-10 w-full rounded-md border border-border-subtle bg-bg-primary px-3 text-sm text-text-primary outline-none focus:border-border-active" />
+                {t.username}
+                <input required type="text" maxLength={80} value={username} onChange={(event) => setUsername(event.target.value)} autoComplete="username" className="h-10 w-full rounded-md border border-border-subtle bg-bg-primary px-3 text-sm text-text-primary outline-none focus:border-border-active" />
               </label>
-              {!user && (
-                <PasswordInput
-                  id="new-user-password"
-                  label={t.password}
-                  required
-                  minLength={8}
-                  value={password}
-                  onChange={(event) => setPassword(event.target.value)}
-                  autoComplete="new-password"
-                />
-              )}
+              <PasswordInput
+                id="new-user-password"
+                label={user ? t.newPassword : t.password}
+                required={!user}
+                minLength={8}
+                value={password}
+                onChange={(event) => setPassword(event.target.value)}
+                autoComplete="new-password"
+                placeholder={user ? t.passwordPlaceholder : undefined}
+              />
               <label className="block space-y-1.5 text-xs font-medium text-text-secondary">
                 {t.role}
-                <select
-                  value={role}
-                  disabled={!canChooseRole}
-                  onChange={(event) => {
-                    const nextRole = event.target.value as UserRole;
-                    setRole(nextRole);
-                    setBuildingId(
-                      nextRole === "SUPER_ADMIN"
-                        ? ""
-                        : assignedBuildingId || buildingId || buildings[0]?.id || "",
-                    );
-                  }}
-                  className="h-10 w-full rounded-md border border-border-subtle bg-bg-primary px-3 text-sm text-text-primary outline-none focus:border-border-active disabled:opacity-70"
-                >
-                  {USER_ROLES.map((item) => (
-                    <option key={item} value={item}>
-                      {t[roleTranslationKey(item)]}
-                    </option>
-                  ))}
-                </select>
+                {canChooseRole ? (
+                  <Select
+                    options={USER_ROLES.map((item) => ({
+                      value: item,
+                      label: t[roleTranslationKey(item)],
+                    }))}
+                    value={role}
+                    onChange={(value) => {
+                      const nextRole = value as UserRole;
+                      setRole(nextRole);
+                      setBuildingId(
+                        nextRole === "SUPER_ADMIN"
+                          ? ""
+                          : activeBuildingId ??
+                              assignedBuildingId ??
+                              buildings[0]?.id ??
+                              "",
+                      );
+                    }}
+                    aria-label={t.role}
+                    className="h-10 w-full bg-bg-primary px-3 text-sm"
+                  />
+                ) : (
+                  <span className="flex h-10 items-center gap-2 rounded-md border border-border-subtle bg-bg-primary px-3 text-sm text-text-secondary">
+                    <LockKeyhole size={14} className="shrink-0 text-text-muted" />
+                    {t.operator}
+                  </span>
+                )}
               </label>
               {role !== "SUPER_ADMIN" && (
                 <label className="block space-y-1.5 text-xs font-medium text-text-secondary">
                   {t.building}
-                  <select
-                    required
-                    value={buildingId}
-                    disabled={actorRole === "BUILDING_ADMIN"}
-                    onChange={(event) => setBuildingId(event.target.value)}
-                    className="h-10 w-full rounded-md border border-border-subtle bg-bg-primary px-3 text-sm text-text-primary outline-none focus:border-border-active disabled:opacity-70"
-                  >
-                    {buildings.map((item) => (
-                      <option key={item.id} value={item.id}>
-                        {item.code} · {item.name}
-                      </option>
-                    ))}
-                  </select>
+                  {actorRole === "SUPER_ADMIN" ? (
+                    <Select
+                      options={buildings.map((item) => ({
+                        value: item.id,
+                        label: `${item.code} · ${item.name}`,
+                      }))}
+                      value={buildingId}
+                      onChange={setBuildingId}
+                      aria-label={t.building}
+                      className="h-10 w-full bg-bg-primary px-3 text-sm"
+                    />
+                  ) : (
+                    <span className="flex h-10 items-center gap-2 rounded-md border border-border-subtle bg-bg-primary px-3 text-sm text-text-secondary">
+                      <LockKeyhole size={14} className="shrink-0 text-text-muted" />
+                      <Building2 size={14} className="shrink-0" />
+                      <span className="truncate">
+                        {activeBuilding?.code ??
+                          activeBuilding?.name ??
+                          assignedBuildingId ??
+                          ""}
+                      </span>
+                    </span>
+                  )}
                 </label>
               )}
               {user && (

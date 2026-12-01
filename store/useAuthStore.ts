@@ -7,11 +7,11 @@ import {
   getCurrentAccount,
   loginRequest,
   logoutRequest,
-} from "@/services/authService";
+} from "@/services/api/auth";
 import {
   setAccessToken,
   setUnauthorizedHandler,
-} from "@/services/authToken";
+} from "@/services/http";
 
 const USE_MOCK = process.env.NEXT_PUBLIC_USE_MOCK !== "false";
 
@@ -20,7 +20,7 @@ interface AuthState {
   token: string | null;
   isAuthenticated: boolean;
   hasHydrated: boolean;
-  login: (email: string, password: string) => Promise<void>;
+  login: (username: string, password: string) => Promise<void>;
   refreshProfile: () => Promise<void>;
   logout: () => Promise<void>;
   updateAccount: (user: AdminAccount) => void;
@@ -56,8 +56,8 @@ export const useAuthStore = create<AuthState>()(
       token: null,
       isAuthenticated: false,
       hasHydrated: false,
-      login: async (email, password) => {
-        const response = await loginRequest(email, password);
+      login: async (username, password) => {
+        const response = await loginRequest(username, password);
         setAccessToken(response.token);
         if (USE_MOCK) setSessionCookie(response.token);
         set({

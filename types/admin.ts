@@ -12,7 +12,8 @@ export interface BuildingRecord {
 export interface AdminAccount {
   id: string;
   name: string;
-  email: string;
+  username: string;
+  email?: string;
   role: UserRole;
   isActive: boolean;
   buildingId: string | null;
@@ -25,7 +26,7 @@ export interface UserRecord extends AdminAccount {
 
 export interface UserCreateInput {
   name: string;
-  email: string;
+  username: string;
   password: string;
   role: UserRole;
   buildingId: string | null;
@@ -33,7 +34,8 @@ export interface UserCreateInput {
 
 export interface UserUpdateInput {
   name?: string;
-  email?: string;
+  username?: string;
+  password?: string;
   role?: UserRole;
   isActive?: boolean;
   buildingId?: string | null;

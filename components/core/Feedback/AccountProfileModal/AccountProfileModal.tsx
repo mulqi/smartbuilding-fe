@@ -4,11 +4,12 @@ import { useEffect, useState, type FormEvent } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { toast } from "sonner";
 import { Button, PasswordInput } from "@/components/core";
+import { getCurrentAccount } from "@/services/api/auth";
 import {
-  getCurrentAccount,
+  setRecoveryPin,
   updateCurrentPassword,
   updateCurrentProfile,
-} from "@/services/authService";
+} from "@/services/api/users";
 import { useAuthStore, useUiStore } from "@/store";
 import { TRANSLATIONS } from "@/lib";
 import type { AccountProfileModalProps } from "./AccountProfileModal.interface";
@@ -22,9 +23,14 @@ export function AccountProfileModal({
   const locale = useUiStore((state) => state.locale);
   const t = TRANSLATIONS[locale].accountProfile;
   const [name, setName] = useState(account?.name ?? "");
-  const [email, setEmail] = useState(account?.email ?? "");
+  const [username, setUsername] = useState(
+    account?.username ?? account?.email ?? "",
+  );
   const [currentPassword, setCurrentPassword] = useState("");
   const [newPassword, setNewPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
+  const [pinCurrentPassword, setPinCurrentPassword] = useState("");
+  const [recoveryPin, setRecoveryPinValue] = useState("");
   const [loading, setLoading] = useState(false);
 
   useEffect(() => {
@@ -35,7 +41,7 @@ export function AccountProfileModal({
         if (!active) return;
         updateAccount(profile);
         setName(profile.name);
-        setEmail(profile.email);
+        setUsername(profile.username ?? profile.email ?? "");
       })
       .catch((error: unknown) => {
         if (active) {
@@ -53,7 +59,10 @@ export function AccountProfileModal({
     event.preventDefault();
     setLoading(true);
     try {
-      const updated = await updateCurrentProfile({ name: name.trim(), email: email.trim() });
+      const updated = await updateCurrentProfile({
+        name: name.trim(),
+        username: username.trim(),
+      });
       updateAccount(updated);
       toast.success(t.profileUpdated);
     } catch (error) {
@@ -65,14 +74,43 @@ export function AccountProfileModal({
 
   const savePassword = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
+    if (newPassword !== confirmPassword) {
+      toast.error(t.passwordMismatch);
+      return;
+    }
     setLoading(true);
     try {
-      await updateCurrentPassword({ currentPassword, newPassword });
+      await updateCurrentPassword({
+        currentPassword,
+        newPassword,
+        confirmPassword,
+      });
       setCurrentPassword("");
       setNewPassword("");
+      setConfirmPassword("");
       toast.success(t.passwordUpdated);
     } catch (error) {
       toast.error(error instanceof Error ? error.message : t.passwordFailed);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const saveRecoveryPin = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    setLoading(true);
+    try {
+      await setRecoveryPin({
+        currentPassword: pinCurrentPassword,
+        recoveryPin,
+      });
+      setPinCurrentPassword("");
+      setRecoveryPinValue("");
+      toast.success(t.recoveryPinUpdated);
+    } catch (error) {
+      toast.error(
+        error instanceof Error ? error.message : t.recoveryPinFailed,
+      );
     } finally {
       setLoading(false);
     }
@@ -128,13 +166,14 @@ export function AccountProfileModal({
                 />
               </label>
               <label className="block space-y-1.5 text-xs font-medium text-text-secondary">
-                {t.email}
+                {t.username}
                 <input
                   required
-                  type="email"
-                  maxLength={255}
-                  value={email}
-                  onChange={(event) => setEmail(event.target.value)}
+                  type="text"
+                  maxLength={80}
+                  value={username}
+                  onChange={(event) => setUsername(event.target.value)}
+                  autoComplete="username"
                   className="h-10 w-full rounded-md border border-border-subtle bg-bg-primary px-3 text-sm text-text-primary outline-none focus:border-border-active"
                 />
               </label>
@@ -169,13 +208,71 @@ export function AccountProfileModal({
                 onChange={(event) => setNewPassword(event.target.value)}
                 autoComplete="new-password"
               />
+              <PasswordInput
+                id="profile-confirm-password"
+                label={t.confirmNewPassword}
+                required
+                minLength={8}
+                value={confirmPassword}
+                onChange={(event) => setConfirmPassword(event.target.value)}
+                autoComplete="new-password"
+              />
               <div className="flex justify-end">
                 <Button
                   type="submit"
                   variant="secondary"
-                  disabled={loading || !currentPassword || newPassword.length < 8}
+                  disabled={
+                    loading ||
+                    !currentPassword ||
+                    newPassword.length < 8 ||
+                    newPassword !== confirmPassword
+                  }
                 >
                   {t.changePassword}
+                </Button>
+              </div>
+            </form>
+
+            <form
+              className="mt-5 space-y-3 border-t border-border-subtle pt-5"
+              onSubmit={(event) => void saveRecoveryPin(event)}
+            >
+              <PasswordInput
+                id="profile-pin-current-password"
+                label={t.currentPassword}
+                required
+                value={pinCurrentPassword}
+                onChange={(event) => setPinCurrentPassword(event.target.value)}
+                autoComplete="current-password"
+              />
+              <label className="block space-y-1.5 text-xs font-medium text-text-secondary">
+                {t.recoveryPin}
+                <input
+                  required
+                  inputMode="numeric"
+                  pattern="[0-9]{6}"
+                  maxLength={6}
+                  value={recoveryPin}
+                  onChange={(event) =>
+                    setRecoveryPinValue(
+                      event.target.value.replace(/\D/g, "").slice(0, 6),
+                    )
+                  }
+                  autoComplete="off"
+                  className="h-10 w-full rounded-md border border-border-subtle bg-bg-primary px-3 font-telemetry text-sm tabular-nums text-text-primary outline-none focus:border-border-active"
+                />
+              </label>
+              <div className="flex justify-end">
+                <Button
+                  type="submit"
+                  variant="secondary"
+                  disabled={
+                    loading ||
+                    !pinCurrentPassword ||
+                    recoveryPin.length !== 6
+                  }
+                >
+                  {t.saveRecoveryPin}
                 </Button>
               </div>
             </form>

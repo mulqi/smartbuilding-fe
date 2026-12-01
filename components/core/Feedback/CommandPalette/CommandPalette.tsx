@@ -2,7 +2,13 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { Command } from "cmdk";
-import { ArrowDownToLine, Building2, Lightbulb, Search } from "lucide-react";
+import {
+	ArrowDownToLine,
+	Building2,
+	Check,
+	Lightbulb,
+	Search,
+} from "lucide-react";
 import {
 	FLOORS,
 	getDeviceName,
@@ -11,7 +17,7 @@ import {
 	getZoneName,
 	TRANSLATIONS,
 } from "@/lib";
-import { useBuildingStore, useUiStore } from "@/store";
+import { useAuthStore, useBuildingStore, useUiStore } from "@/store";
 import type { SwitchableDevice, SystemCategory } from "@/types";
 import type { CommandPaletteProps } from "./CommandPalette.interface";
 
@@ -25,8 +31,12 @@ export function CommandPalette({ className }: CommandPaletteProps) {
 	);
 	const openComingSoonModal = useUiStore((state) => state.openComingSoonModal);
 	const devices = useBuildingStore((state) => state.devices);
+	const buildings = useBuildingStore((state) => state.buildings);
+	const activeBuildingId = useBuildingStore((state) => state.buildingId);
+	const setActiveBuilding = useBuildingStore((state) => state.setActiveBuilding);
 	const setSelectedFloor = useBuildingStore((state) => state.setSelectedFloor);
 	const toggleDevice = useBuildingStore((state) => state.toggleDevice);
+	const adminUser = useAuthStore((state) => state.adminUser);
 	const locale = useUiStore((state) => state.locale);
 	const t = TRANSLATIONS[locale];
 	const [query, setQuery] = useState("");
@@ -53,6 +63,15 @@ export function CommandPalette({ className }: CommandPaletteProps) {
 						.includes(query.toLowerCase()),
 			),
 		[devices, query, t],
+	);
+	const matchingBuildings = useMemo(
+		() =>
+			buildings.filter((building) =>
+				`${building.code} ${building.name}`
+					.toLowerCase()
+					.includes(query.toLowerCase()),
+			),
+		[buildings, query],
 	);
 
 	const selectUpcoming = (category: SystemCategory) => {
@@ -90,6 +109,40 @@ export function CommandPalette({ className }: CommandPaletteProps) {
 				<Command.Empty className="px-3 py-8 text-center text-sm text-text-muted">
 					{t.commandPalette.noMatches}
 				</Command.Empty>
+				{adminUser?.role === "SUPER_ADMIN" && (
+					<Command.Group
+						heading={t.commandPalette.buildings}
+						className="px-1 py-2 text-[10px] font-semibold tracking-widest text-text-muted **:[[cmdk-group-items]]:mt-2"
+					>
+						{matchingBuildings.map((building) => (
+							<Command.Item
+								key={building.id}
+								value={`building ${building.code} ${building.name}`}
+								onSelect={() => {
+									void setActiveBuilding(building.id);
+									setOpen(false);
+								}}
+								className="flex cursor-pointer items-center justify-between gap-3 rounded px-3 py-2.5 text-sm text-text-secondary aria-selected:bg-bg-elevated aria-selected:text-text-primary"
+							>
+								<span className="flex min-w-0 items-center gap-3">
+									<Building2 size={16} className="shrink-0" strokeWidth={1.75} />
+									<span className="truncate">
+										<span className="font-telemetry text-xs text-text-muted">
+											{building.code}
+										</span>{" "}
+										{building.name}
+									</span>
+								</span>
+								{building.id === activeBuildingId && (
+									<span className="flex shrink-0 items-center gap-1 text-[10px] text-signal-emerald">
+										<Check size={13} strokeWidth={1.75} />
+										{t.commandPalette.active}
+									</span>
+								)}
+							</Command.Item>
+						))}
+					</Command.Group>
+				)}
 				<Command.Group
 					heading={t.commandPalette.floors}
 					className="px-1 py-2 text-[10px] font-semibold tracking-widest text-text-muted **:[[cmdk-group-items]]:mt-2"

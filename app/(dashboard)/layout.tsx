@@ -1,11 +1,17 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
-import { CommandPalette, ComingSoonModal, Sidebar, Topbar } from "@/components";
+import {
+  CommandPalette,
+  ComingSoonModal,
+  DashboardSkeleton,
+  Sidebar,
+  Topbar,
+} from "@/components";
 import { TRANSLATIONS } from "@/lib";
-import { realtimeService } from "@/services";
+import { realtimeService } from "@/services/realtime";
 import { useAuthStore, useBuildingStore, useUiStore } from "@/store";
 
 export default function DashboardLayout({ children }: LayoutProps<"/">) {
@@ -16,7 +22,7 @@ export default function DashboardLayout({ children }: LayoutProps<"/">) {
   const fetchDevices = useBuildingStore((state) => state.fetchDevices);
   const applyRealtimeEvent = useBuildingStore((state) => state.applyRealtimeEvent);
   const setConnectionStatus = useBuildingStore((state) => state.setConnectionStatus);
-  const locale = useUiStore((state) => state.locale);
+  const [dashboardReady, setDashboardReady] = useState(false);
 
   useEffect(() => {
     const handleUnauthorized = () => router.replace("/login");
@@ -41,8 +47,10 @@ export default function DashboardLayout({ children }: LayoutProps<"/">) {
         toast.error(
           error instanceof Error
             ? error.message
-            : TRANSLATIONS[locale].notifications.loadFailed,
+            : TRANSLATIONS[useUiStore.getState().locale].notifications.loadFailed,
         );
+      } finally {
+        if (active) setDashboardReady(true);
       }
     })();
     const disconnect = realtimeService.connect(
@@ -58,13 +66,12 @@ export default function DashboardLayout({ children }: LayoutProps<"/">) {
     fetchDevices,
     hasHydrated,
     isAuthenticated,
-    locale,
     refreshProfile,
     router,
     setConnectionStatus,
   ]);
 
-  if (!hasHydrated || !isAuthenticated) return null;
+  if (hasHydrated && !isAuthenticated) return null;
 
   return (
     <div className="flex h-screen overflow-hidden bg-bg-primary">
@@ -73,7 +80,11 @@ export default function DashboardLayout({ children }: LayoutProps<"/">) {
         <Topbar />
         <main className="flex-1 overflow-y-auto">
           <div className="mx-auto flex w-full max-w-[1600px] flex-col gap-7 p-4 md:gap-8 md:p-7 xl:p-9">
-            {children}
+            {!hasHydrated || !dashboardReady ? (
+              <DashboardSkeleton />
+            ) : (
+              children
+            )}
           </div>
         </main>
       </div>

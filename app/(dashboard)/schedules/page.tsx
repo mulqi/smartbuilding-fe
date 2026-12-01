@@ -8,22 +8,10 @@ import {
   PanelCard,
   ScheduleCard,
   ScheduleDialog,
-  SchedulePreviewCard,
 } from "@/components";
 import { TRANSLATIONS } from "@/lib";
 import { useBuildingStore, useUiStore } from "@/store";
-import type { ScheduleDay, ScheduleRule } from "@/types";
-
-const WEEKDAYS: ScheduleDay[] = ["MON", "TUE", "WED", "THU", "FRI"];
-const EVERY_DAY: ScheduleDay[] = [
-  "MON",
-  "TUE",
-  "WED",
-  "THU",
-  "FRI",
-  "SAT",
-  "SUN",
-];
+import type { ScheduleRule } from "@/types";
 
 export default function SchedulesPage() {
   const schedules = useBuildingStore((state) => state.schedules);
@@ -86,39 +74,25 @@ export default function SchedulesPage() {
         }
       />
 
-      <section
-        aria-label={t.schedules.title}
-        className="grid grid-cols-1 gap-4 lg:grid-cols-2"
-      >
-        {schedules.map((schedule) => (
-          <ScheduleCard
-            key={schedule.id}
-            schedule={schedule}
-            onEdit={(item) => {
-              setEditingSchedule(item);
-              setDialogOpen(true);
-            }}
-            onDelete={deleteSchedule}
-            onToggle={toggleSchedule}
-          />
-        ))}
-        <SchedulePreviewCard
-          category="hvac"
-          onTime="06:30"
-          offTime="20:00"
-          days={WEEKDAYS}
-          onSelect={() => openPhaseTwo("hvac")}
-        />
-        <SchedulePreviewCard
-          category="access"
-          onTime="06:00"
-          offTime="22:00"
-          days={EVERY_DAY}
-          onSelect={() => openPhaseTwo("access")}
-        />
-      </section>
-
-      {!schedules.length && (
+      {schedules.length > 0 ? (
+        <section
+          aria-label={t.schedules.title}
+          className="grid grid-cols-1 gap-4 lg:grid-cols-2"
+        >
+          {schedules.map((schedule) => (
+            <ScheduleCard
+              key={schedule.id}
+              schedule={schedule}
+              onEdit={(item) => {
+                setEditingSchedule(item);
+                setDialogOpen(true);
+              }}
+              onDelete={deleteSchedule}
+              onToggle={toggleSchedule}
+            />
+          ))}
+        </section>
+      ) : (
         <PanelCard className="py-10 text-center">
           <p className="text-sm text-text-muted">{t.schedules.empty}</p>
         </PanelCard>

@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState, type FormEvent } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { Button } from "@/components/core";
+import { Button, Select } from "@/components/core";
 import {
   FLOORS,
   getDeviceName,
@@ -302,26 +302,32 @@ function ScheduleDialogForm({
                     ? t.schedules.targetZone
                     : t.schedules.targetDevice}
                 </label>
-                <select
-                  id="schedule-target"
+                <Select
+                  options={[
+                    {
+                      value: "",
+                      label:
+                        targetType === "ZONE"
+                          ? t.schedules.selectZone
+                          : t.schedules.selectDevice,
+                    },
+                    ...targetOptions.map((option) => ({
+                      value: option.id,
+                      label: option.label,
+                    })),
+                  ]}
                   value={targetId}
-                  onChange={(event) => {
-                    setTargetId(event.target.value);
+                  onChange={(value) => {
+                    setTargetId(value);
                     setError("");
                   }}
-                  className="h-10 w-full rounded-md border border-border-subtle bg-bg-primary px-3 text-sm text-text-primary outline-none focus:border-border-active"
-                >
-                  <option value="">
-                    {targetType === "ZONE"
-                      ? t.schedules.selectZone
-                      : t.schedules.selectDevice}
-                  </option>
-                  {targetOptions.map((option) => (
-                    <option key={option.id} value={option.id}>
-                      {option.label}
-                    </option>
-                  ))}
-                </select>
+                  aria-label={
+                    targetType === "ZONE"
+                      ? t.schedules.targetZone
+                      : t.schedules.targetDevice
+                  }
+                  className="h-10 w-full bg-bg-primary px-3 text-sm"
+                />
                 {targetType === "DEVICE" && !lightingDevices.length && (
                   <p className="mt-1.5 text-xs text-text-muted">
                     {t.schedules.noDevices}

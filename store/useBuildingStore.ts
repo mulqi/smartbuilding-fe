@@ -17,29 +17,31 @@ import type {
 } from "@/types";
 import {
   createBackendDevice,
-  createBackendSchedule,
-  createControllerNode,
   createRegisteredDevice,
   deleteBackendDevice,
-  deleteControllerNode,
-  deleteBackendSchedule,
-  getBackendSchedules,
-  getBuildingOverview,
-  getBuildings,
-  getControllerNodes,
   getDevices,
-  getTelemetryLogs,
-  getTelemetrySummary,
   mapBackendOverviewDevices,
   reconcileDeviceState,
   toggleBackendDevice,
-  toggleBackendSchedule,
   updateBackendDevice,
-  updateBackendSchedule,
   updateRegisteredDevice,
-  USE_MOCK,
-} from "@/services";
-import type { RealtimeEvent } from "@/services/realtimeService";
+} from "@/services/api/devices";
+import {
+  createBackendSchedule,
+  deleteBackendSchedule,
+  getBackendSchedules,
+  toggleBackendSchedule,
+  updateBackendSchedule,
+} from "@/services/api/schedules";
+import {
+  createControllerNode,
+  deleteControllerNode,
+  getControllerNodes,
+} from "@/services/api/nodes";
+import { getBuildingOverview, getBuildings } from "@/services/api/buildings";
+import { getTelemetryLogs, getTelemetrySummary } from "@/services/api/telemetry";
+import { USE_MOCK } from "@/services/http";
+import type { RealtimeEvent } from "@/services/realtime";
 import {
   ALL_ZONES,
   getDeviceName,
@@ -144,12 +146,11 @@ export const useBuildingStore = create<BuildingState>((set, get) => ({
     const account = useAuthStore.getState().adminUser;
     const currentBuildingId = get().buildingId;
     const preferredBuildingId =
-      account?.role === "SUPER_ADMIN"
-        ? currentBuildingId
-        : account?.buildingId ?? currentBuildingId;
+      account?.role === "SUPER_ADMIN" ? currentBuildingId : account?.buildingId;
     const building =
-      buildings.find((item) => item.id === preferredBuildingId) ??
-      buildings[0];
+      account?.role === "SUPER_ADMIN"
+        ? buildings.find((item) => item.id === preferredBuildingId) ?? buildings[0]
+        : buildings.find((item) => item.id === preferredBuildingId);
     if (!building) {
       set({
         buildings,
@@ -213,7 +214,19 @@ export const useBuildingStore = create<BuildingState>((set, get) => ({
       (account?.role === "SUPER_ADMIN" &&
         get().buildings.some((building) => building.id === buildingId));
     if (!allowed) return;
-    set({ buildingId });
+    if (get().buildingId !== buildingId) {
+      set({
+        buildingId,
+        building: null,
+        devices: [],
+        controllerNodes: [],
+        schedules: [],
+        overviewSummary: null,
+        telemetrySummary: [],
+        telemetryLogs: [],
+        lastReconciledAt: null,
+      });
+    }
     try {
       await get().fetchDevices();
     } catch (error) {
@@ -553,16 +566,6 @@ export const useBuildingStore = create<BuildingState>((set, get) => ({
   toggleDevice: async (deviceId, requestedState) => {
     const device = get().devices.find((item) => item.id === deviceId);
     if (!device || device.category !== "lighting") return false;
-    if (!device.isOnline) {
-      const t = TRANSLATIONS[useUiStore.getState().locale];
-      toast.warning(
-        interpolate(t.notifications.nodeOffline, {
-          roomName: getZoneName(device.zone, t),
-        }),
-      );
-      return false;
-    }
-
     const targetState = requestedState ?? !device.targetState;
     set((state) => ({
       devices: state.devices.map((item) =>

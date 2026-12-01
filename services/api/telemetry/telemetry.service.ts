@@ -1,5 +1,5 @@
 import type { TelemetryLog, TelemetrySummaryEntry } from "@/types";
-import { apiClient } from "./apiClient";
+import { apiClient } from "../../http/client";
 
 export async function getTelemetrySummary(
   buildingId: string,

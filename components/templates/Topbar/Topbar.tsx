@@ -2,7 +2,14 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { ChevronDown, Command, LogOut, Menu, Power } from "lucide-react";
+import {
+	Building2,
+	ChevronDown,
+	Command,
+	LogOut,
+	Menu,
+	Power,
+} from "lucide-react";
 import { toast } from "sonner";
 import { FLOORS, getFloorLabel, TRANSLATIONS, type FloorFilter } from "@/lib";
 import { useAuthStore, useBuildingStore, useUiStore } from "@/store";
@@ -10,6 +17,7 @@ import {
 	AccountProfileModal,
 	Button,
 	LanguageSwitcher,
+	Select,
 	ThemeSwitcher,
 } from "@/components/core";
 import type { TopbarProps } from "./Topbar.interface";
@@ -67,32 +75,18 @@ export function Topbar({ className }: TopbarProps) {
 			.join("")
 			.toUpperCase() || "GV";
 
-	const renderFloorSelect = (
-		id: string,
-		className: string,
-		includeHiddenLabel = true,
-	) => (
-		<>
-			{includeHiddenLabel && (
-				<label className="sr-only" htmlFor={id}>
-					{t.topbar.selectedFloor}
-				</label>
-			)}
-			<select
-				id={id}
-				value={selectedFloor}
-				onChange={(event) =>
-					setSelectedFloor(event.target.value as FloorFilter)
-				}
-				className={className}
-			>
-				{FLOORS.map((floor) => (
-					<option key={floor} value={floor}>
-						{getFloorLabel(floor, t)}
-					</option>
-				))}
-			</select>
-		</>
+	const floorOptions = FLOORS.map((floor) => ({
+		value: floor,
+		label: getFloorLabel(floor, t),
+	}));
+	const renderFloorSelect = (className: string) => (
+		<Select
+			options={floorOptions}
+			value={selectedFloor}
+			onChange={(value) => setSelectedFloor(value as FloorFilter)}
+			aria-label={t.topbar.selectedFloor}
+			className={className}
+		/>
 	);
 
 	useEffect(() => {
@@ -142,35 +136,43 @@ export function Topbar({ className }: TopbarProps) {
 					>
 						<Menu size={17} strokeWidth={1.75} />
 					</button>
-					{buildings.length > 0 && (
-						<>
-							<label className="sr-only" htmlFor="building-select">
-								{t.topbar.building}
-							</label>
-							<select
-								id="building-select"
-								value={activeBuildingId ?? ""}
-								onChange={(event) => void setActiveBuilding(event.target.value)}
-								title={
-									activeBuilding
-										? `${activeBuilding.code} · ${activeBuilding.name}`
-										: t.topbar.building
-								}
-								disabled={adminUser?.role !== "SUPER_ADMIN"}
-								className="h-9 w-32.5 max-w-32.5 min-w-0 shrink-0 truncate whitespace-nowrap rounded-md border border-border-subtle bg-bg-surface px-2 text-xs text-text-primary outline-none focus:border-border-active disabled:cursor-not-allowed disabled:opacity-70 md:w-42.5 md:max-w-42.5 lg:w-40 lg:max-w-50 xl:w-50"
-							>
-								{buildings.map((building) => (
-									<option key={building.id} value={building.id}>
-										{building.code || building.name}
-									</option>
-								))}
-							</select>
-						</>
+					{adminUser?.role === "SUPER_ADMIN" && buildings.length > 0 ? (
+						<Select
+							options={buildings.map((building) => ({
+								value: building.id,
+								label: building.code || building.name,
+							}))}
+							value={activeBuildingId ?? ""}
+							onChange={(value) => void setActiveBuilding(value)}
+							aria-label={t.topbar.building}
+							title={
+								activeBuilding
+									? `${activeBuilding.code} · ${activeBuilding.name}`
+									: t.topbar.building
+							}
+							className="h-9 w-[130px] max-w-[130px] min-w-0 shrink-0 whitespace-nowrap px-2 text-xs md:w-[170px] md:max-w-[170px] lg:w-[160px] lg:max-w-[200px] xl:w-[200px]"
+						/>
+					) : (
+						<div
+							title={
+								accountBuilding
+									? `${accountBuilding.code} · ${accountBuilding.name}`
+									: t.topbar.building
+							}
+							className="inline-flex h-9 max-w-[130px] min-w-0 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-md border border-border-subtle bg-bg-surface px-2 text-xs text-text-secondary md:max-w-[170px] lg:max-w-[200px]"
+						>
+							<Building2 size={14} className="shrink-0" strokeWidth={1.75} />
+							<span className="truncate">
+								{accountBuilding?.code ??
+									activeBuilding?.code ??
+									adminUser?.buildingId ??
+									""}
+							</span>
+						</div>
 					)}
 					<div className="hidden shrink-0 md:block">
 						{renderFloorSelect(
-							"floor-select",
-							"h-9 max-w-[112px] shrink-0 whitespace-nowrap rounded-md border border-border-subtle bg-bg-surface px-2.5 text-xs text-text-primary outline-none focus:border-border-active lg:max-w-[132px]",
+							"h-9 min-w-[135px] max-w-[160px] shrink-0 whitespace-nowrap px-2.5 text-xs",
 						)}
 					</div>
 					<button
@@ -254,15 +256,12 @@ export function Topbar({ className }: TopbarProps) {
 								<div className="space-y-3 border-b border-border-subtle px-2 py-3 md:hidden">
 									<div className="space-y-1.5">
 										<label
-											htmlFor="mobile-floor-select"
 											className="text-[10px] font-semibold uppercase tracking-wider text-text-muted"
 										>
 											{t.topbar.selectedFloor}
 										</label>
 										{renderFloorSelect(
-											"mobile-floor-select",
-											"h-9 w-full shrink-0 whitespace-nowrap rounded-md border border-border-subtle bg-bg-primary px-2.5 text-xs text-text-primary outline-none focus:border-border-active",
-											false,
+											"h-9 w-full shrink-0 whitespace-nowrap bg-bg-primary px-2.5 text-xs",
 										)}
 									</div>
 									<button
@@ -296,7 +295,7 @@ export function Topbar({ className }: TopbarProps) {
 										)}
 									</div>
 									<p className="mt-1 truncate font-mono text-[11px] text-text-muted">
-										{adminUser?.email}
+										{adminUser?.username ?? adminUser?.email}
 									</p>
 									{buildingSummary && (
 										<p className="mt-2 text-[11px] leading-4 text-text-secondary">

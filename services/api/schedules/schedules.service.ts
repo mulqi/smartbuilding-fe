@@ -4,7 +4,7 @@ import type {
   ScheduleDay,
   ScheduleRule,
 } from "@/types";
-import { apiClient } from "./apiClient";
+import { apiClient } from "../../http/client";
 
 const API_DAY: Record<ScheduleDay, number> = {
   SUN: 0,

@@ -2,7 +2,8 @@
 
 import { useEffect, useState, type FormEvent } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { Button } from "@/components/core";
+import { Building2, LockKeyhole } from "lucide-react";
+import { Button, Select } from "@/components/core";
 import {
   FLOORS,
   getFloorLabel,
@@ -10,7 +11,7 @@ import {
   TECHNICIAN_MODULES,
   TRANSLATIONS,
 } from "@/lib";
-import { useBuildingStore, useUiStore } from "@/store";
+import { useAuthStore, useBuildingStore, useUiStore } from "@/store";
 import type { BuildingDevice, Device, SystemCategory } from "@/types";
 import type { AddDeviceModalProps } from "./AddDeviceModal.interface";
 
@@ -67,6 +68,10 @@ function AddDeviceForm({
 }: Pick<AddDeviceModalProps, "device" | "onClose">) {
   const devices = useBuildingStore((state) => state.devices);
   const controllerNodes = useBuildingStore((state) => state.controllerNodes);
+  const buildings = useBuildingStore((state) => state.buildings);
+  const buildingId = useBuildingStore((state) => state.buildingId);
+  const setActiveBuilding = useBuildingStore((state) => state.setActiveBuilding);
+  const adminUser = useAuthStore((state) => state.adminUser);
   const addDevice = useBuildingStore((state) => state.addDevice);
   const updateDevice = useBuildingStore((state) => state.updateDevice);
   const installedModules = controllerNodes.length
@@ -74,12 +79,17 @@ function AddDeviceForm({
         id: node.hardwareUid,
         floor: node.floorNumber,
       }))
-    : TECHNICIAN_MODULES;
+    : process.env.NEXT_PUBLIC_USE_MOCK !== "false"
+      ? TECHNICIAN_MODULES
+      : [];
   const canEditWiring = !device || process.env.NEXT_PUBLIC_USE_MOCK !== "false";
   const locale = useUiStore((state) => state.locale);
   const t = TRANSLATIONS[locale];
   const initialControllerId =
-    device?.controllerId ?? device?.nodeCode ?? TECHNICIAN_MODULES[0].id;
+    device?.controllerId ??
+    device?.nodeCode ??
+    installedModules[0]?.id ??
+    "";
   const isInstalledModule = installedModules.some(
     (module) => module.id === initialControllerId,
   );
@@ -92,7 +102,7 @@ function AddDeviceForm({
   const [ratedWattage, setRatedWattage] = useState(() =>
     device?.category === "lighting"
       ? String(device.ratedWattage ?? device.wattage)
-      : "",
+      : "0",
   );
   const [moduleOption, setModuleOption] = useState<string>(
     isInstalledModule ? initialControllerId : NEW_MODULE,
@@ -110,6 +120,7 @@ function AddDeviceForm({
       ),
   );
   const [error, setError] = useState("");
+  const activeBuilding = buildings.find((item) => item.id === buildingId);
 
   const controllerId =
     moduleOption === NEW_MODULE
@@ -189,6 +200,9 @@ function AddDeviceForm({
           zone: trimmedArea,
           controllerId,
           channel,
+          ...(category === "lighting" && {
+            ratedWattage: Number(ratedWattage),
+          }),
         }));
     if (wasAdded) onClose();
   };
@@ -220,6 +234,29 @@ function AddDeviceForm({
           {device ? t.addDevice.editTitle : t.addDevice.title}
         </h2>
         <form className="mt-5 space-y-4" onSubmit={handleSubmit}>
+          <label className="block space-y-1.5 text-xs font-medium text-text-secondary">
+            {t.topbar.building}
+            {adminUser?.role === "SUPER_ADMIN" ? (
+              <Select
+                options={buildings.map((item) => ({
+                  value: item.id,
+                  label: `${item.code} · ${item.name}`,
+                }))}
+                value={buildingId ?? ""}
+                onChange={(value) => void setActiveBuilding(value)}
+                aria-label={t.topbar.building}
+                className="h-10 w-full bg-bg-primary px-3 text-sm"
+              />
+            ) : (
+              <span className="flex h-10 items-center gap-2 rounded-md border border-border-subtle bg-bg-primary px-3 text-sm text-text-secondary">
+                <LockKeyhole size={14} className="shrink-0 text-text-muted" />
+                <Building2 size={14} className="shrink-0" />
+                <span className="truncate">
+                  {activeBuilding?.code ?? activeBuilding?.name ?? adminUser?.buildingId ?? ""}
+                </span>
+              </span>
+            )}
+          </label>
           <div className="grid gap-4 sm:grid-cols-2">
             <label className="block space-y-1.5 text-xs font-medium text-text-secondary">
               {t.addDevice.name}
@@ -237,36 +274,34 @@ function AddDeviceForm({
             </label>
             <label className="block space-y-1.5 text-xs font-medium text-text-secondary">
               {t.addDevice.category}
-              <select
+              <Select
+                options={CATEGORIES.map((item) => ({
+                  value: item,
+                  label: t.addDevice.categories[item],
+                }))}
                 value={category}
-                onChange={(event) => {
-                  setCategory(event.target.value as SystemCategory);
+                onChange={(value) => {
+                  setCategory(value as SystemCategory);
                   setError("");
                 }}
                 disabled={device !== undefined}
-                className="h-10 w-full rounded-md border border-border-subtle bg-bg-primary px-3 text-sm text-text-primary outline-none focus:border-border-active"
-              >
-                {CATEGORIES.map((item) => (
-                  <option key={item} value={item}>
-                    {t.addDevice.categories[item]}
-                  </option>
-                ))}
-              </select>
+                aria-label={t.addDevice.category}
+                className="h-10 w-full bg-bg-primary px-3 text-sm"
+              />
             </label>
             <label className="block space-y-1.5 text-xs font-medium text-text-secondary">
               {t.addDevice.floor}
-              <select
-                value={floor}
-                onChange={(event) => setFloor(Number(event.target.value))}
+              <Select
+                options={[1, 2, 3].map((item) => ({
+                  value: String(item),
+                  label: getFloorLabel(FLOORS[item] ?? FLOORS[0], t),
+                }))}
+                value={String(floor)}
+                onChange={(value) => setFloor(Number(value))}
                 disabled={!canEditWiring}
-                className="h-10 w-full rounded-md border border-border-subtle bg-bg-primary px-3 text-sm text-text-primary outline-none focus:border-border-active"
-              >
-                {[1, 2, 3].map((item) => (
-                  <option key={item} value={item}>
-                    {getFloorLabel(FLOORS[item] ?? FLOORS[0], t)}
-                  </option>
-                ))}
-              </select>
+                aria-label={t.addDevice.floor}
+                className="h-10 w-full bg-bg-primary px-3 text-sm"
+              />
             </label>
             <label className="block space-y-1.5 text-xs font-medium text-text-secondary">
               {t.addDevice.area}
@@ -284,7 +319,7 @@ function AddDeviceForm({
             </label>
           </div>
 
-          {device?.category === "lighting" && (
+          {category === "lighting" && (
             <label className="block space-y-1.5 text-xs font-medium text-text-secondary">
               {t.addDevice.ratedWattage}
               <input
@@ -316,23 +351,23 @@ function AddDeviceForm({
               className="block space-y-1.5 text-xs font-medium text-text-secondary"
             >
               {t.addDevice.moduleSelect}
-              <select
-                id="technician-module"
-                value={moduleOption}
-                onChange={(event) => handleModuleChange(event.target.value)}
-                disabled={!canEditWiring}
-                className="h-10 w-full rounded-md border border-border-subtle bg-bg-primary px-3 text-sm text-text-primary outline-none focus:border-border-active"
-              >
-                {installedModules.map((module) => (
-                  <option key={module.id} value={module.id}>
-                    {interpolate(t.addDevice.moduleOption, {
+              <Select
+                options={[
+                  ...installedModules.map((module) => ({
+                    value: module.id,
+                    label: interpolate(t.addDevice.moduleOption, {
                       floor: module.floor,
                       code: module.id,
-                    })}
-                  </option>
-                ))}
-                <option value={NEW_MODULE}>{t.addDevice.newModule}</option>
-              </select>
+                    }),
+                  })),
+                  { value: NEW_MODULE, label: t.addDevice.newModule },
+                ]}
+                value={moduleOption}
+                onChange={handleModuleChange}
+                disabled={!canEditWiring}
+                aria-label={t.addDevice.moduleSelect}
+                className="h-10 w-full bg-bg-primary px-3 text-sm"
+              />
             </label>
 
             {moduleOption === NEW_MODULE && (
@@ -359,30 +394,26 @@ function AddDeviceForm({
 
             <label className="block space-y-1.5 text-xs font-medium text-text-secondary">
               {t.addDevice.channel}
-              <select
-                value={channel || ""}
-                onChange={(event) => {
-                  setSelectedChannel(Number(event.target.value));
+              <Select
+                options={CHANNELS.map((item) => ({
+                  value: String(item),
+                  label: interpolate(t.addDevice.portOption, {
+                    channel: item,
+                  }),
+                  disabled: !availableChannels.includes(item),
+                }))}
+                value={channel ? String(channel) : ""}
+                onChange={(value) => {
+                  setSelectedChannel(Number(value));
                   setError("");
                 }}
                 disabled={
                   !canEditWiring || !controllerId || availableChannels.length === 0
                 }
                 aria-disabled={!canEditWiring}
-                className="h-10 w-full rounded-md border border-border-subtle bg-bg-primary px-3 text-sm text-text-primary outline-none focus:border-border-active disabled:opacity-50"
-              >
-                {CHANNELS.map((item) => (
-                  <option
-                    key={item}
-                    value={item}
-                    disabled={!availableChannels.includes(item)}
-                  >
-                    {interpolate(t.addDevice.portOption, {
-                      channel: item,
-                    })}
-                  </option>
-                ))}
-              </select>
+                aria-label={t.addDevice.channel}
+                className="h-10 w-full bg-bg-primary px-3 text-sm"
+              />
             </label>
             {controllerId && channel > 0 && (
               <p className="font-mono text-[10px] tabular-nums text-text-muted">

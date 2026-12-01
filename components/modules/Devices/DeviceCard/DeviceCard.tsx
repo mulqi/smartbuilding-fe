@@ -230,7 +230,6 @@ export function DeviceCard({ device }: DeviceCardProps) {
         {isLighting ? (
           <TactileSwitch
             checked={device.targetState}
-            disabled={!device.isOnline}
             isSyncing={isSyncing}
             label={t.devices.toggleLabel.replace(
               "{{name}}",

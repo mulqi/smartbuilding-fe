@@ -1,7 +1,7 @@
 import { io } from "socket.io-client";
 import type { ControllerNode } from "@/types";
-import { getAccessToken, handleUnauthorized } from "./authToken";
-import { USE_MOCK } from "./deviceService";
+import { getAccessToken, handleUnauthorized } from "../http/authToken";
+import { USE_MOCK } from "../http/config";
 
 const WS_URL = process.env.NEXT_PUBLIC_WS_URL ?? "http://localhost:5000";
 

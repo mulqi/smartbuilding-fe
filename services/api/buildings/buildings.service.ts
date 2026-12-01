@@ -1,11 +1,22 @@
 import type {
+  BackendBuilding,
   BuildingInput,
+  BuildingOverview,
   BuildingRecord,
-  UserCreateInput,
-  UserRecord,
-  UserUpdateInput,
 } from "@/types";
-import { apiClient } from "./apiClient";
+import { apiClient } from "../../http/client";
+
+export async function getBuildings(): Promise<BackendBuilding[]> {
+  return apiClient.get<BackendBuilding[]>("/buildings");
+}
+
+export async function getBuildingOverview(
+  buildingId: string,
+): Promise<BuildingOverview> {
+  return apiClient.get<BuildingOverview>(
+    `/buildings/${encodeURIComponent(buildingId)}/overview`,
+  );
+}
 
 export async function getAdminBuildings(): Promise<BuildingRecord[]> {
   return apiClient.get<BuildingRecord[]>("/buildings");
@@ -31,26 +42,4 @@ export async function deleteBuilding(buildingId: string): Promise<void> {
   await apiClient.delete<{ id: string }>(
     `/buildings/${encodeURIComponent(buildingId)}`,
   );
-}
-
-export async function getUsers(): Promise<UserRecord[]> {
-  return apiClient.get<UserRecord[]>("/users");
-}
-
-export async function createUser(input: UserCreateInput): Promise<UserRecord> {
-  return apiClient.post<UserRecord>("/users", input);
-}
-
-export async function updateUser(
-  userId: string,
-  input: UserUpdateInput,
-): Promise<UserRecord> {
-  return apiClient.patch<UserRecord>(
-    `/users/${encodeURIComponent(userId)}`,
-    input,
-  );
-}
-
-export async function deleteUser(userId: string): Promise<void> {
-  await apiClient.delete<{ id: string }>(`/users/${encodeURIComponent(userId)}`);
 }

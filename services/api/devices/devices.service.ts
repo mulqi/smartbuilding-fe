@@ -9,9 +9,11 @@ import type {
   SystemCategory,
 } from "@/types";
 import { CHANNEL_GPIO_PINS } from "@/lib";
-import { apiClient } from "./apiClient";
+import { apiClient } from "../../http/client";
 
-export const USE_MOCK = process.env.NEXT_PUBLIC_USE_MOCK !== "false";
+import { USE_MOCK } from "../../http/config";
+
+export { USE_MOCK };
 
 const categoryFromApi: Record<BackendDevice["category"], SystemCategory> = {
   LIGHTING: "lighting",
@@ -256,27 +258,6 @@ export async function getDevices(): Promise<BuildingDevice[]> {
   return initialDevices.map((device) => ({ ...device }));
 }
 
-export async function getControllerNodes(
-  buildingId: string,
-): Promise<ControllerNode[]> {
-  return apiClient.get<ControllerNode[]>(
-    `/nodes?buildingId=${encodeURIComponent(buildingId)}`,
-  );
-}
-
-export async function createControllerNode(input: {
-  buildingId: string;
-  hardwareUid: string;
-  name: string;
-  floorNumber: number;
-}): Promise<ControllerNode> {
-  return apiClient.post<ControllerNode>("/nodes", input);
-}
-
-export async function deleteControllerNode(nodeId: string): Promise<void> {
-  await apiClient.delete<unknown>(`/nodes/${encodeURIComponent(nodeId)}`);
-}
-
 export async function createBackendDevice(
   input: DeviceRegistrationInput,
   buildingId: string,
@@ -459,9 +440,6 @@ export async function reconcileDeviceState(
   device: SwitchableDevice,
   targetState: boolean,
 ): Promise<boolean> {
-  if (!device.isOnline) {
-    return false;
-  }
   await new Promise<void>((resolve) => window.setTimeout(resolve, 500));
   return targetState;
 }

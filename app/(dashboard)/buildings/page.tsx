@@ -11,7 +11,7 @@ import {
 	deleteBuilding,
 	getAdminBuildings,
 	updateBuilding,
-} from "@/services";
+} from "@/services/api/buildings";
 import { useAuthStore, useBuildingStore, useUiStore } from "@/store";
 import type { BuildingInput, BuildingRecord } from "@/types";
 

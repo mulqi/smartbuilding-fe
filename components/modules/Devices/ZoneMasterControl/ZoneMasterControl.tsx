@@ -2,7 +2,7 @@
 
 import { useMemo } from "react";
 import { Power, Radio } from "lucide-react";
-import { Button, PanelCard } from "@/components/core";
+import { Button, PanelCard, Select } from "@/components/core";
 import { ALL_ZONES, getZoneName, interpolate, TRANSLATIONS } from "@/lib";
 import { useBuildingStore, useUiStore } from "@/store";
 import type { SwitchableDevice } from "@/types";
@@ -64,11 +64,7 @@ export function ZoneMasterControl({
       await masterFloorOff(effectiveFloor);
       return;
     }
-    await Promise.all(
-      lighting
-        .filter((device) => device.isOnline)
-        .map((device) => toggleDevice(device.id, target)),
-    );
+    await Promise.all(lighting.map((device) => toggleDevice(device.id, target)));
   };
 
   return (
@@ -85,19 +81,23 @@ export function ZoneMasterControl({
         </div>
       </div>
       <div className="flex flex-wrap items-center gap-2">
-        <select
-          aria-label={t.zones.select}
+        <Select
+          options={[
+            { value: ALL_ZONES, label: t.zones.all },
+            ...zones.map((item) => ({
+              value: item,
+              label: getZoneName(item, t),
+            })),
+          ]}
           value={selectedZone}
-          onChange={(event) => setSelectedZone(event.target.value)}
-          className="h-9 rounded-md border border-border-subtle bg-bg-primary px-3 text-xs text-text-secondary outline-none focus:border-border-active"
-        >
-          <option value={ALL_ZONES}>{t.zones.all}</option>
-          {zones.map((item) => <option key={item} value={item}>{getZoneName(item, t)}</option>)}
-        </select>
-        <Button size="sm" onClick={() => void setAll(true)}>
+          onChange={setSelectedZone}
+          aria-label={t.zones.select}
+          className="h-9 min-w-[150px] shrink-0 whitespace-nowrap bg-bg-primary px-3 text-xs"
+        />
+        <Button size="sm" className="shrink-0 whitespace-nowrap" onClick={() => void setAll(true)}>
           <Power size={14} /> {t.zones.turnAllOn}
         </Button>
-        <Button size="sm" variant="danger" onClick={() => void setAll(false)}>
+        <Button size="sm" variant="danger" className="shrink-0 whitespace-nowrap" onClick={() => void setAll(false)}>
           {t.zones.turnAllOff}
         </Button>
       </div>
