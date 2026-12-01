@@ -17,13 +17,14 @@ import {
 	getZoneName,
 	TRANSLATIONS,
 } from "@/lib";
-import { useBuildingStore, useUiStore } from "@/store";
+import { useAuthStore, useBuildingStore, useUiStore } from "@/store";
 import type { BuildingDevice } from "@/types";
 
 export default function NodesPage() {
 	const nodes = useBuildingStore((state) => state.devices);
 	const removeDevice = useBuildingStore((state) => state.removeDevice);
 	const locale = useUiStore((state) => state.locale);
+	const role = useAuthStore((state) => state.adminUser?.role);
 	const t = TRANSLATIONS[locale];
 	const [deviceToRemove, setDeviceToRemove] =
 		useState<BuildingDevice | null>(null);
@@ -35,7 +36,7 @@ export default function NodesPage() {
 			<PageHeader
 				title={t.nodesPage.title}
 				subtitle={t.nodesPage.subtitle}
-				action={
+				action={role !== "OPERATOR" ? (
 					<Button
 						type="button"
 						variant="primary"
@@ -48,7 +49,7 @@ export default function NodesPage() {
 						<Plus size={16} className="h-4 w-4" strokeWidth={1.75} />
 						{t.addDevice.addButton}
 					</Button>
-				}
+				) : undefined}
 			/>
 			<PanelCard padding="sm" className="overflow-x-auto">
 				<table className="w-full min-w-175 text-left">
@@ -110,7 +111,7 @@ export default function NodesPage() {
 								</td>
 								<td className="px-3 py-4 text-right">
 									<div className="flex items-center justify-end gap-1">
-										<button
+										{role !== "OPERATOR" && <button
 											type="button"
 											aria-label={`${t.addDevice.editButton}: ${getDeviceName(node.id, node.name, t)}`}
 											title={t.addDevice.editButton}
@@ -123,8 +124,8 @@ export default function NodesPage() {
 												strokeWidth={1.75}
 												aria-hidden="true"
 											/>
-										</button>
-										<button
+										</button>}
+										{role !== "OPERATOR" && <button
 											type="button"
 											aria-label={`${t.deleteDevice.removeFor}: ${getDeviceName(node.id, node.name, t)}`}
 											title={t.deleteDevice.title}
@@ -137,7 +138,7 @@ export default function NodesPage() {
 												strokeWidth={1.75}
 												aria-hidden="true"
 											/>
-										</button>
+										</button>}
 									</div>
 								</td>
 							</tr>

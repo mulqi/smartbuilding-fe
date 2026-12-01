@@ -22,7 +22,7 @@ import {
   getZoneName,
   TRANSLATIONS,
 } from "@/lib";
-import { useBuildingStore, useUiStore } from "@/store";
+import { useAuthStore, useBuildingStore, useUiStore } from "@/store";
 import { PanelCard, TactileSwitch } from "@/components/core";
 import type { SystemCategory } from "@/types";
 import { DeleteDeviceModal } from "../DeleteDeviceModal";
@@ -68,6 +68,7 @@ function getDeviceIconColor(
 export function DeviceCard({ device }: DeviceCardProps) {
   const toggleDevice = useBuildingStore((state) => state.toggleDevice);
   const removeDevice = useBuildingStore((state) => state.removeDevice);
+  const role = useAuthStore((state) => state.adminUser?.role);
   const openComingSoonModal = useUiStore((state) => state.openComingSoonModal);
   const locale = useUiStore((state) => state.locale);
   const t = TRANSLATIONS[locale];
@@ -193,7 +194,7 @@ export function DeviceCard({ device }: DeviceCardProps) {
               {t.devices.synchronizing}
             </span>
           )}
-          <button
+          {role !== "OPERATOR" && <button
             type="button"
             aria-label={`${t.deleteDevice.removeFor}: ${getDeviceName(device.id, device.name, t)}`}
             title={t.deleteDevice.title}
@@ -209,7 +210,7 @@ export function DeviceCard({ device }: DeviceCardProps) {
               strokeWidth={1.75}
               aria-hidden="true"
             />
-          </button>
+          </button>}
           {activeSchedule && (
             <span
               role="img"
@@ -244,15 +245,17 @@ export function DeviceCard({ device }: DeviceCardProps) {
           </span>
         )}
       </div>
-      <DeleteDeviceModal
-        device={device}
-        open={deleteModalOpen}
-        onClose={() => setDeleteModalOpen(false)}
-        onConfirm={(deviceId) => {
-          removeDevice(deviceId);
-          setDeleteModalOpen(false);
-        }}
-      />
+      {role !== "OPERATOR" && (
+        <DeleteDeviceModal
+          device={device}
+          open={deleteModalOpen}
+          onClose={() => setDeleteModalOpen(false)}
+          onConfirm={(deviceId) => {
+            void removeDevice(deviceId);
+            setDeleteModalOpen(false);
+          }}
+        />
+      )}
     </PanelCard>
   );
 }

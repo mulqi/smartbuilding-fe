@@ -25,7 +25,7 @@ import {
 	interpolate,
 	TRANSLATIONS,
 } from "@/lib";
-import { useBuildingStore, useUiStore } from "@/store";
+import { useAuthStore, useBuildingStore, useUiStore } from "@/store";
 import type { BuildingDevice, SystemCategory } from "@/types";
 
 export default function OverviewPage() {
@@ -33,6 +33,7 @@ export default function OverviewPage() {
 	const metrics = useBuildingMetrics();
 	const selectedFloor = useBuildingStore((state) => state.selectedFloor);
 	const locale = useUiStore((state) => state.locale);
+	const role = useAuthStore((state) => state.adminUser?.role);
 	const t = TRANSLATIONS[locale];
 	const overviewDevices = useFilteredDevices().filter(
 		(device): device is Exclude<BuildingDevice, { category: "cctv" }> =>
@@ -98,7 +99,7 @@ export default function OverviewPage() {
 							{t.overview.systemsOverviewDetail}
 						</p>
 					</div>
-					<Button
+					{role !== "OPERATOR" && <Button
 						type="button"
 						variant="primary"
 						size="sm"
@@ -107,7 +108,7 @@ export default function OverviewPage() {
 					>
 						<Plus size={15} className="h-4 w-4" strokeWidth={1.75} />
 						{t.addDevice.addButton}
-					</Button>
+					</Button>}
 				</div>
 				<div
 					role="group"
