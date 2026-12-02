@@ -74,6 +74,7 @@ export default function LoginPage() {
 	const [now, setNow] = useState(0);
 	const [submitting, setSubmitting] = useState(false);
 	const [credentialFormVersion, setCredentialFormVersion] = useState(0);
+	const [inputsUnlocked, setInputsUnlocked] = useState(false);
 	const isLocked = attemptState.lockoutUntil > now;
 	const remainingAttempts = Math.max(
 		0,
@@ -84,6 +85,7 @@ export default function LoginPage() {
 		const resetCredentials = () => {
 			setUsername("");
 			setPassword("");
+			setInputsUnlocked(false);
 			setCredentialFormVersion((version) => version + 1);
 		};
 		window.addEventListener("gardavolt:logout", resetCredentials);
@@ -245,6 +247,22 @@ export default function LoginPage() {
 						autoComplete="off"
 						onSubmit={handleSubmit}
 					>
+						<input
+							type="text"
+							name="username"
+							autoComplete="username"
+							tabIndex={-1}
+							aria-hidden="true"
+							className="hidden"
+						/>
+						<input
+							type="password"
+							name="password"
+							autoComplete="current-password"
+							tabIndex={-1}
+							aria-hidden="true"
+							className="hidden"
+						/>
 						<label className="block space-y-2 text-xs font-medium text-text-secondary">
 							{t.loginPage.username}
 							<input
@@ -254,6 +272,9 @@ export default function LoginPage() {
 								value={username}
 								onChange={(event) => setUsername(event.target.value)}
 								autoComplete="new-password"
+								readOnly={!inputsUnlocked}
+								onFocus={() => setInputsUnlocked(true)}
+								onPointerDown={() => setInputsUnlocked(true)}
 								className="h-10 w-full rounded-md border border-border-subtle bg-bg-primary px-3 text-sm text-text-primary outline-none placeholder:text-text-muted focus:border-border-active"
 							/>
 						</label>
@@ -265,6 +286,9 @@ export default function LoginPage() {
 							value={password}
 							onChange={(event) => setPassword(event.target.value)}
 							autoComplete="new-password"
+							readOnly={!inputsUnlocked}
+							onFocus={() => setInputsUnlocked(true)}
+							onPointerDown={() => setInputsUnlocked(true)}
 							disabled={isLocked}
 						/>
 						{isLocked ? (
