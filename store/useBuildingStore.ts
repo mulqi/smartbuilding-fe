@@ -90,6 +90,7 @@ interface BuildingState {
   lastReconciledAt: number | null;
   fetchDevices: () => Promise<void>;
   setDashboardReady: (ready: boolean) => void;
+  resetForLogout: () => void;
   refreshTelemetrySummary: () => Promise<void>;
   restoreActiveBuildingId: () => void;
   setAvailableBuildings: (buildings: BackendBuilding[]) => void;
@@ -171,6 +172,29 @@ export const useBuildingStore = create<BuildingState>((set, get) => ({
   selectedZone: ALL_ZONES,
   lastReconciledAt: null,
   setDashboardReady: (ready) => set({ dashboardReady: ready }),
+  resetForLogout: () => {
+    persistActiveBuildingId(null);
+    buildingFetchSequence += 1;
+    telemetryFetchSequence += 1;
+    set({
+      dashboardReady: false,
+      devices: [],
+      schedules: USE_MOCK ? initialSchedules : [],
+      buildings: [],
+      buildingsLoading: true,
+      buildingId: null,
+      building: null,
+      controllerNodes: [],
+      overviewSummary: null,
+      telemetrySummary: [],
+      telemetryUpdatedAt: null,
+      telemetryLogs: [],
+      connectionStatus: USE_MOCK ? "connected" : "disconnected",
+      selectedFloor: "All Floors",
+      selectedZone: ALL_ZONES,
+      lastReconciledAt: null,
+    });
+  },
   restoreActiveBuildingId: () => {
     const account = useAuthStore.getState().adminUser;
     const persistedBuildingId = readPersistedActiveBuildingId();

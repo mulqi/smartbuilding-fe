@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useId, useState, type FormEvent } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -54,6 +54,7 @@ function formatCountdown(milliseconds: number): string {
 
 export default function LoginPage() {
 	const router = useRouter();
+	const loginFormId = useId();
 	const locale = useUiStore((state) => state.locale);
 	const login = useAuthStore((state) => state.login);
 	const t = TRANSLATIONS[locale];
@@ -72,11 +73,26 @@ export default function LoginPage() {
 	const [attemptStateLoaded, setAttemptStateLoaded] = useState(false);
 	const [now, setNow] = useState(0);
 	const [submitting, setSubmitting] = useState(false);
+	const [credentialFormVersion, setCredentialFormVersion] = useState(0);
+	const [credentialsReadOnly, setCredentialsReadOnly] = useState(true);
 	const isLocked = attemptState.lockoutUntil > now;
 	const remainingAttempts = Math.max(
 		0,
 		MAX_LOGIN_ATTEMPTS - attemptState.failedAttempts,
 	);
+
+	useEffect(() => {
+		const resetCredentials = () => {
+			setUsername("");
+			setPassword("");
+			setCredentialsReadOnly(true);
+			setCredentialFormVersion((version) => version + 1);
+		};
+		window.addEventListener("gardavolt:logout", resetCredentials);
+		return () => {
+			window.removeEventListener("gardavolt:logout", resetCredentials);
+		};
+	}, []);
 
 	useEffect(() => {
 		const timeout = window.setTimeout(() => {
@@ -225,25 +241,50 @@ export default function LoginPage() {
 					<p className="mt-2 text-sm leading-6 text-text-secondary">
 						{t.loginPage.description}
 					</p>
-					<form className="mt-6 space-y-4" onSubmit={handleSubmit}>
+					<form
+						key={`${loginFormId}-${credentialFormVersion}`}
+						className="mt-6 space-y-4"
+						autoComplete="off"
+						onSubmit={handleSubmit}
+					>
 						<label className="block space-y-2 text-xs font-medium text-text-secondary">
 							{t.loginPage.username}
 							<input
 								type="text"
+								name="gv_user_id"
 								required
 								value={username}
 								onChange={(event) => setUsername(event.target.value)}
-								autoComplete="username"
+								autoComplete="off"
+								readOnly={credentialsReadOnly}
+								onFocus={(event) => {
+									setCredentialsReadOnly(false);
+									event.currentTarget.removeAttribute("readOnly");
+								}}
+								onClick={(event) => {
+									setCredentialsReadOnly(false);
+									event.currentTarget.removeAttribute("readOnly");
+								}}
 								className="h-10 w-full rounded-md border border-border-subtle bg-bg-primary px-3 text-sm text-text-primary outline-none placeholder:text-text-muted focus:border-border-active"
 							/>
 						</label>
 						<PasswordInput
 							id="login-password"
+							name="gv_pass_secret"
 							label={t.loginPage.password}
 							required
 							value={password}
 							onChange={(event) => setPassword(event.target.value)}
-							autoComplete="new-password"
+							autoComplete="off"
+							readOnly={credentialsReadOnly}
+							onFocus={(event) => {
+								setCredentialsReadOnly(false);
+								event.currentTarget.removeAttribute("readOnly");
+							}}
+							onClick={(event) => {
+								setCredentialsReadOnly(false);
+								event.currentTarget.removeAttribute("readOnly");
+							}}
 							disabled={isLocked}
 						/>
 						{isLocked ? (

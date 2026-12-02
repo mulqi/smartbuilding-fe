@@ -12,6 +12,7 @@ import {
   setAccessToken,
   setUnauthorizedHandler,
 } from "@/services/http";
+import { useBuildingStore } from "./useBuildingStore";
 
 const USE_MOCK = process.env.NEXT_PUBLIC_USE_MOCK !== "false";
 
@@ -36,9 +37,23 @@ function setSessionCookie(token: string): void {
   document.cookie = `gardavolt_session=${encodeURIComponent(token)}; Path=/; Max-Age=604800; SameSite=Lax${secure}`;
 }
 
+function clearAuthStorage(): void {
+  const authStorageKeys = [
+    "gardavolt-admin-auth",
+    "gardavolt-active-building-id",
+    "gardavolt-login-attempts",
+  ];
+  for (const key of authStorageKeys) {
+    window.localStorage.removeItem(key);
+    window.sessionStorage.removeItem(key);
+  }
+}
+
 function clearUnauthorizedSession(): void {
   if (USE_MOCK) clearSessionCookie();
   setAccessToken(null);
+  useBuildingStore.getState().resetForLogout();
+  clearAuthStorage();
   useAuthStore.setState({
     adminUser: null,
     token: null,
@@ -76,11 +91,15 @@ export const useAuthStore = create<AuthState>()(
         } finally {
           if (USE_MOCK) clearSessionCookie();
           setAccessToken(null);
+          useBuildingStore.getState().resetForLogout();
           set({
             adminUser: null,
             token: null,
             isAuthenticated: false,
           });
+          useAuthStore.persist.clearStorage();
+          clearAuthStorage();
+          window.dispatchEvent(new Event("gardavolt:logout"));
         }
       },
       updateAccount: (adminUser) =>
