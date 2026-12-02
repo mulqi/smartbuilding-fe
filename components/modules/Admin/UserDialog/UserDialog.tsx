@@ -2,7 +2,7 @@
 
 import { useState, type FormEvent } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { Building2, LockKeyhole } from "lucide-react";
+import { AlertCircle, Building2, CheckCircle2, LockKeyhole } from "lucide-react";
 import { Button, PasswordInput, Select } from "@/components/core";
 import { TRANSLATIONS } from "@/lib";
 import { useBuildingStore, useUiStore } from "@/store";
@@ -28,6 +28,7 @@ export function UserDialog({
 }: UserDialogProps) {
   const locale = useUiStore((state) => state.locale);
   const t = TRANSLATIONS[locale].usersPage;
+  const passwordT = TRANSLATIONS[locale].accountProfile;
   const activeBuildingId = useBuildingStore((state) => state.buildingId);
   const activeBuilding = useBuildingStore((state) => state.building);
   const [role, setRole] = useState<UserRole>(
@@ -40,14 +41,19 @@ export function UserDialog({
     user?.username ?? user?.email ?? "",
   );
   const [password, setPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
   const [buildingId, setBuildingId] = useState(
     user?.buildingId ?? activeBuildingId ?? assignedBuildingId ?? buildings[0]?.id ?? "",
   );
   const [isActive, setIsActive] = useState(user?.isActive ?? true);
   const [saving, setSaving] = useState(false);
+  const requiresPasswordConfirmation = Boolean(user && password.length > 0);
+  const passwordsMatch =
+    requiresPasswordConfirmation && password === confirmPassword;
 
   const submit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
+    if (requiresPasswordConfirmation && !passwordsMatch) return;
     setSaving(true);
     try {
       if (user) {
@@ -115,10 +121,48 @@ export function UserDialog({
                 required={!user}
                 minLength={8}
                 value={password}
-                onChange={(event) => setPassword(event.target.value)}
+                onChange={(event) => {
+                  const nextPassword = event.target.value;
+                  setPassword(nextPassword);
+                  if (!nextPassword) setConfirmPassword("");
+                }}
                 autoComplete="new-password"
                 placeholder={user ? t.passwordPlaceholder : undefined}
               />
+              {requiresPasswordConfirmation && (
+                <>
+                  <PasswordInput
+                    id="confirm-user-password"
+                    label={passwordT.confirmNewPassword}
+                    required
+                    minLength={8}
+                    value={confirmPassword}
+                    onChange={(event) =>
+                      setConfirmPassword(event.target.value)
+                    }
+                    autoComplete="new-password"
+                  />
+                  {confirmPassword.length > 0 && (
+                    <p
+                      aria-live="polite"
+                      className={`flex items-center gap-1.5 text-xs ${
+                        passwordsMatch
+                          ? "text-signal-emerald"
+                          : "text-signal-crimson"
+                      }`}
+                    >
+                      {passwordsMatch ? (
+                        <CheckCircle2 size={14} aria-hidden="true" />
+                      ) : (
+                        <AlertCircle size={14} aria-hidden="true" />
+                      )}
+                      {passwordsMatch
+                        ? passwordT.passwordsMatch
+                        : passwordT.passwordMismatch}
+                    </p>
+                  )}
+                </>
+              )}
               <label className="block space-y-1.5 text-xs font-medium text-text-secondary">
                 {t.role}
                 {canChooseRole ? (
@@ -188,7 +232,16 @@ export function UserDialog({
                 <Button type="button" variant="secondary" onClick={onClose}>
                   {t.cancel}
                 </Button>
-                <Button type="submit" variant="primary" disabled={saving || (role !== "SUPER_ADMIN" && !buildingId)}>
+                <Button
+                  type="submit"
+                  variant="primary"
+                  disabled={
+                    saving ||
+                    (role !== "SUPER_ADMIN" && !buildingId) ||
+                    (requiresPasswordConfirmation &&
+                      (!confirmPassword || !passwordsMatch))
+                  }
+                >
                   {t.save}
                 </Button>
               </div>
