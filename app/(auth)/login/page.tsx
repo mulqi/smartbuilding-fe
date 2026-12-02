@@ -1,6 +1,12 @@
 "use client";
 
-import { useEffect, useId, useState, type FormEvent } from "react";
+import {
+	useEffect,
+	useId,
+	useRef,
+	useState,
+	type FormEvent,
+} from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -55,6 +61,9 @@ function formatCountdown(milliseconds: number): string {
 export default function LoginPage() {
 	const router = useRouter();
 	const loginFormId = useId();
+	const loginFormRef = useRef<HTMLFormElement>(null);
+	const usernameInputRef = useRef<HTMLInputElement>(null);
+	const passwordInputRef = useRef<HTMLInputElement>(null);
 	const locale = useUiStore((state) => state.locale);
 	const login = useAuthStore((state) => state.login);
 	const t = TRANSLATIONS[locale];
@@ -80,6 +89,28 @@ export default function LoginPage() {
 		0,
 		MAX_LOGIN_ATTEMPTS - attemptState.failedAttempts,
 	);
+
+	useEffect(() => {
+		const scrubRestoredCredentials = () => {
+			setUsername("");
+			setPassword("");
+			setInputsUnlocked(false);
+			if (usernameInputRef.current) usernameInputRef.current.value = "";
+			if (passwordInputRef.current) passwordInputRef.current.value = "";
+			setCredentialFormVersion((version) => version + 1);
+		};
+		const frame = window.requestAnimationFrame(scrubRestoredCredentials);
+		const handlePageShow = (event: PageTransitionEvent) => {
+			if (event.persisted) {
+				window.requestAnimationFrame(scrubRestoredCredentials);
+			}
+		};
+		window.addEventListener("pageshow", handlePageShow);
+		return () => {
+			window.cancelAnimationFrame(frame);
+			window.removeEventListener("pageshow", handlePageShow);
+		};
+	}, []);
 
 	useEffect(() => {
 		const resetCredentials = () => {
@@ -242,6 +273,7 @@ export default function LoginPage() {
 						{t.loginPage.description}
 					</p>
 					<form
+						ref={loginFormRef}
 						key={`${loginFormId}-${credentialFormVersion}`}
 						className="mt-6 space-y-4"
 						autoComplete="off"
@@ -268,6 +300,7 @@ export default function LoginPage() {
 							<input
 								type="text"
 								name="gv_user_id"
+								ref={usernameInputRef}
 								required
 								value={username}
 								onChange={(event) => setUsername(event.target.value)}
@@ -281,6 +314,7 @@ export default function LoginPage() {
 						<PasswordInput
 							id="login-password"
 							name="gv_pass_secret"
+							inputRef={passwordInputRef}
 							label={t.loginPage.password}
 							required
 							value={password}

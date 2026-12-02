@@ -98,6 +98,7 @@ export const useAuthStore = create<AuthState>()(
           useAuthStore.persist.clearStorage();
           clearAuthStorage();
           window.dispatchEvent(new Event("gardavolt:logout"));
+          window.location.assign(new URL("/login", window.location.origin));
         }
       },
       updateAccount: (adminUser) =>

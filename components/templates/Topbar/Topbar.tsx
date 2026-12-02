@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { useRouter } from "next/navigation";
 import {
 	Building2,
 	ChevronDown,
@@ -23,7 +22,6 @@ import {
 import type { TopbarProps } from "./Topbar.interface";
 
 export function Topbar({ className }: TopbarProps) {
-	const router = useRouter();
 	const accountMenuRef = useRef<HTMLDivElement>(null);
 	const [accountMenuOpen, setAccountMenuOpen] = useState(false);
 	const [profileOpen, setProfileOpen] = useState(false);
@@ -122,7 +120,6 @@ export function Topbar({ className }: TopbarProps) {
 			toast.error(t.topbar.signOutFailed);
 		} finally {
 			setAccountMenuOpen(false);
-			router.replace("/login");
 		}
 	};
 

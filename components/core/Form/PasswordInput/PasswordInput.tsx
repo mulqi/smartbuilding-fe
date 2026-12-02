@@ -10,6 +10,7 @@ export function PasswordInput({
   label,
   id,
   className,
+  inputRef,
   ...inputProps
 }: PasswordInputProps) {
   const [showPassword, setShowPassword] = useState(false);
@@ -25,6 +26,7 @@ export function PasswordInput({
       <span className="relative block">
         <input
           {...inputProps}
+          ref={inputRef}
           id={id}
           type={showPassword ? "text" : "password"}
           className={`h-10 w-full rounded-md border border-border-subtle bg-bg-primary px-3 pr-10 text-sm text-text-primary outline-none placeholder:text-text-muted focus:border-border-active disabled:opacity-60 ${className ?? ""}`}
