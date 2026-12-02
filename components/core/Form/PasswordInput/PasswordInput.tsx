@@ -12,7 +12,7 @@ export function PasswordInput({
   className,
   ...inputProps
 }: PasswordInputProps) {
-  const [visible, setVisible] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
   const locale = useUiStore((state) => state.locale);
   const t = TRANSLATIONS[locale].passwordInput;
 
@@ -26,17 +26,17 @@ export function PasswordInput({
         <input
           {...inputProps}
           id={id}
-          type={visible ? "text" : "password"}
+          type={showPassword ? "text" : "password"}
           className={`h-10 w-full rounded-md border border-border-subtle bg-bg-primary px-3 pr-10 text-sm text-text-primary outline-none placeholder:text-text-muted focus:border-border-active disabled:opacity-60 ${className ?? ""}`}
         />
         <button
           type="button"
-          aria-label={visible ? t.hide : t.show}
-          aria-pressed={visible}
-          onClick={() => setVisible((current) => !current)}
+          aria-label={showPassword ? t.hide : t.show}
+          aria-pressed={showPassword}
+          onClick={() => setShowPassword((current) => !current)}
           className="absolute inset-y-0 right-0 inline-flex w-10 items-center justify-center rounded-r-md text-text-muted transition-colors hover:text-text-primary focus-visible:outline-2 focus-visible:outline-border-active"
         >
-          {visible ? (
+          {showPassword ? (
             <EyeOff size={16} strokeWidth={1.75} />
           ) : (
             <Eye size={16} strokeWidth={1.75} />

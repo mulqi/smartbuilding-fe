@@ -193,7 +193,7 @@ export default function LoginPage() {
 			});
 			toast.success(t.loginPage.resetPasswordSuccess);
 			setForgotOpen(false);
-			setUsername(recoveryUsername.trim());
+			setUsername("");
 			setPassword("");
 			setRecoveryPin("");
 			setNewPassword("");
