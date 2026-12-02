@@ -4,7 +4,13 @@ import { useCallback, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Pencil, Plus, Trash2 } from "lucide-react";
 import { toast } from "sonner";
-import { BuildingDialog, Button, PageHeader, PanelCard } from "@/components";
+import {
+	BuildingDialog,
+	Button,
+	DashboardSkeleton,
+	PageHeader,
+	PanelCard,
+} from "@/components";
 import { TRANSLATIONS } from "@/lib";
 import {
 	createBuilding,
@@ -19,6 +25,7 @@ export default function BuildingsPage() {
 	const router = useRouter();
 	const account = useAuthStore((state) => state.adminUser);
 	const hasHydrated = useAuthStore((state) => state.hasHydrated);
+	const dashboardReady = useBuildingStore((state) => state.dashboardReady);
 	const locale = useUiStore((state) => state.locale);
 	const t = TRANSLATIONS[locale].buildingsPage;
 	const setAvailableBuildings = useBuildingStore(
@@ -28,6 +35,7 @@ export default function BuildingsPage() {
 	const [selected, setSelected] = useState<BuildingRecord | null>(null);
 	const [dialogOpen, setDialogOpen] = useState(false);
 	const [deleting, setDeleting] = useState<BuildingRecord | null>(null);
+	const [loading, setLoading] = useState(true);
 
 	const loadBuildings = useCallback(async () => {
 		try {
@@ -36,6 +44,8 @@ export default function BuildingsPage() {
 			setAvailableBuildings(available);
 		} catch (error) {
 			toast.error(error instanceof Error ? error.message : t.title);
+		} finally {
+			setLoading(false);
 		}
 	}, [setAvailableBuildings, t.title]);
 
@@ -75,7 +85,14 @@ export default function BuildingsPage() {
 		}
 	};
 
-	if (!hasHydrated || account?.role !== "SUPER_ADMIN") return null;
+	if (
+		!hasHydrated ||
+		!dashboardReady ||
+		loading ||
+		account?.role !== "SUPER_ADMIN"
+	) {
+		return <DashboardSkeleton />;
+	}
 
 	return (
 		<>

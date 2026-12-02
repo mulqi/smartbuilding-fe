@@ -4,7 +4,14 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Pencil, Plus, Search, Trash2 } from "lucide-react";
 import { toast } from "sonner";
-import { Button, PageHeader, PanelCard, Select, UserDialog } from "@/components";
+import {
+  Button,
+  DashboardSkeleton,
+  PageHeader,
+  PanelCard,
+  Select,
+  UserDialog,
+} from "@/components";
 import { TRANSLATIONS } from "@/lib";
 import { useDebouncedValue } from "@/hooks";
 import {
@@ -45,6 +52,7 @@ export default function UsersPage() {
   const router = useRouter();
   const account = useAuthStore((state) => state.adminUser);
   const hasHydrated = useAuthStore((state) => state.hasHydrated);
+  const dashboardReady = useBuildingStore((state) => state.dashboardReady);
   const locale = useUiStore((state) => state.locale);
   const t = TRANSLATIONS[locale].usersPage;
   const setAvailableBuildings = useBuildingStore((state) => state.setAvailableBuildings);
@@ -54,6 +62,7 @@ export default function UsersPage() {
   const [selected, setSelected] = useState<UserRecord | null>(null);
   const [dialogOpen, setDialogOpen] = useState(false);
   const [deleting, setDeleting] = useState<UserRecord | null>(null);
+  const [loading, setLoading] = useState(true);
   const [buildingFilter, setBuildingFilter] = useState<string | null>(null);
   const [searchQuery, setSearchQuery] = useState("");
   const debouncedSearchQuery = useDebouncedValue(searchQuery);
@@ -78,6 +87,8 @@ export default function UsersPage() {
       setAvailableBuildings(nextBuildings);
     } catch (error) {
       toast.error(error instanceof Error ? error.message : t.title);
+    } finally {
+      setLoading(false);
     }
   }, [setAvailableBuildings, t.title]);
   const filteredUsers = useMemo(
@@ -153,9 +164,11 @@ export default function UsersPage() {
 
   if (
     !hasHydrated ||
+    !dashboardReady ||
+    loading ||
     (account?.role !== "SUPER_ADMIN" && account?.role !== "BUILDING_ADMIN")
   ) {
-    return null;
+    return <DashboardSkeleton />;
   }
 
   return (

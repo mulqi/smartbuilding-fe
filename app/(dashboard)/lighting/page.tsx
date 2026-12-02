@@ -1,6 +1,11 @@
 "use client";
 
-import { DeviceGrid, PageHeader, ZoneMasterControl } from "@/components";
+import {
+	DashboardSkeleton,
+	DeviceGrid,
+	PageHeader,
+	ZoneMasterControl,
+} from "@/components";
 import { useFilteredDevices, useReconciliationTimestamp } from "@/hooks";
 import {
 	FLOORS,
@@ -12,6 +17,7 @@ import {
 import { useBuildingStore, useUiStore } from "@/store";
 
 export default function LightingPage() {
+	const dashboardReady = useBuildingStore((state) => state.dashboardReady);
 	const devices = useFilteredDevices("lighting");
 	const selectedFloor = useBuildingStore((state) => state.selectedFloor);
 	const locale = useUiStore((state) => state.locale);
@@ -21,6 +27,8 @@ export default function LightingPage() {
 		selectedFloor === "All Floors"
 			? groupDevicesByFloor(devices)
 			: [[Number(selectedFloor.replace("Floor ", "")), devices]];
+
+	if (!dashboardReady) return <DashboardSkeleton />;
 
 	return (
 		<>

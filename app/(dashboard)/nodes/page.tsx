@@ -5,6 +5,7 @@ import { Cpu, Pencil, Plus, Radio, Trash2 } from "lucide-react";
 import {
 	AddDeviceModal,
 	Button,
+	DashboardSkeleton,
 	DeleteDeviceModal,
 	PageHeader,
 	PanelCard,
@@ -21,6 +22,7 @@ import { useAuthStore, useBuildingStore, useUiStore } from "@/store";
 import type { BuildingDevice } from "@/types";
 
 export default function NodesPage() {
+	const dashboardReady = useBuildingStore((state) => state.dashboardReady);
 	const nodes = useBuildingStore((state) => state.devices);
 	const removeDevice = useBuildingStore((state) => state.removeDevice);
 	const locale = useUiStore((state) => state.locale);
@@ -31,6 +33,8 @@ export default function NodesPage() {
 	const [addDeviceOpen, setAddDeviceOpen] = useState(false);
 	const [deviceToEdit, setDeviceToEdit] =
 		useState<BuildingDevice | null>(null);
+	if (!dashboardReady) return <DashboardSkeleton />;
+
 	return (
 		<>
 			<PageHeader

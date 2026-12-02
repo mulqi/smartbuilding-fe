@@ -11,6 +11,7 @@ import {
 	AddDeviceModal,
 	Button,
 	CctvPreviewCard,
+	DashboardSkeleton,
 	DeviceGrid,
 	MetricCounter,
 	PageHeader,
@@ -30,6 +31,7 @@ import type { BuildingDevice, SystemCategory } from "@/types";
 
 export default function OverviewPage() {
 	const [addDeviceOpen, setAddDeviceOpen] = useState(false);
+	const dashboardReady = useBuildingStore((state) => state.dashboardReady);
 	const metrics = useBuildingMetrics();
 	const selectedFloor = useBuildingStore((state) => state.selectedFloor);
 	const locale = useUiStore((state) => state.locale);
@@ -46,6 +48,8 @@ export default function OverviewPage() {
 		selectedFloor === "All Floors"
 			? groupDevicesByFloor(overviewDevices)
 			: [[Number(selectedFloor.replace("Floor ", "")), overviewDevices]];
+
+	if (!dashboardReady) return <DashboardSkeleton />;
 
 	return (
 		<>

@@ -4,6 +4,7 @@ import { useState } from "react";
 import { Plus } from "lucide-react";
 import {
   Button,
+  DashboardSkeleton,
   PageHeader,
   PanelCard,
   ScheduleCard,
@@ -14,6 +15,7 @@ import { useBuildingStore, useUiStore } from "@/store";
 import type { ScheduleRule } from "@/types";
 
 export default function SchedulesPage() {
+  const dashboardReady = useBuildingStore((state) => state.dashboardReady);
   const schedules = useBuildingStore((state) => state.schedules);
   const devices = useBuildingStore((state) => state.devices);
   const addSchedule = useBuildingStore((state) => state.addSchedule);
@@ -55,6 +57,8 @@ export default function SchedulesPage() {
       note: t.comingSoon.notes[category],
     });
   };
+
+  if (!dashboardReady) return <DashboardSkeleton />;
 
   return (
     <>
