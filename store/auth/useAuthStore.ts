@@ -12,9 +12,7 @@ import {
   setAccessToken,
   setUnauthorizedHandler,
 } from "@/services/http";
-import { useBuildingStore } from "./useBuildingStore";
-
-const USE_MOCK = process.env.NEXT_PUBLIC_USE_MOCK !== "false";
+import { useBuildingStore } from "../building/useBuildingStore";
 
 interface AuthState {
   adminUser: AdminAccount | null;
@@ -50,7 +48,7 @@ function clearAuthStorage(): void {
 }
 
 function clearUnauthorizedSession(): void {
-  if (USE_MOCK) clearSessionCookie();
+  clearSessionCookie();
   setAccessToken(null);
   useBuildingStore.getState().resetForLogout();
   clearAuthStorage();
@@ -74,7 +72,7 @@ export const useAuthStore = create<AuthState>()(
       login: async (username, password) => {
         const response = await loginRequest(username, password);
         setAccessToken(response.token);
-        if (USE_MOCK) setSessionCookie(response.token);
+        setSessionCookie(response.token);
         set({
           adminUser: response.user,
           token: response.token,
@@ -89,7 +87,7 @@ export const useAuthStore = create<AuthState>()(
         try {
           await logoutRequest();
         } finally {
-          if (USE_MOCK) clearSessionCookie();
+          clearSessionCookie();
           setAccessToken(null);
           useBuildingStore.getState().resetForLogout();
           set({

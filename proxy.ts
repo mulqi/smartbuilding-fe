@@ -1,7 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 
 export function proxy(request: NextRequest) {
-  if (request.cookies.has("gardavolt_session")) {
+  if (request.cookies.get("gardavolt_session")?.value) {
     return NextResponse.next();
   }
 

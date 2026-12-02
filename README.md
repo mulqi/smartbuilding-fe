@@ -122,13 +122,13 @@ NEXT_PUBLIC_API_URL=http://localhost:3001/api
 NEXT_PUBLIC_WS_URL=ws://localhost:3001/ws
 ```
 
-`NEXT_PUBLIC_*` values are included in browser bundles and must not contain secrets. At present, the service mocks do not read these variables; connect them in `services/apiClient.ts` and `services/realtimeService.ts` as part of backend integration.
+`NEXT_PUBLIC_*` values are included in browser bundles and must not contain secrets. REST calls use `services/http/client.ts` and domain adapters under `services/api/`; realtime events use `services/realtime/socket.service.ts`.
 
 ## Backend and hardware integration contract
 
-`services/deviceService.ts` is the adapter for loading devices and reconciling lighting commands. It currently returns local mock data through `services/apiClient.ts`. `services/realtimeService.ts` currently reports a simulated connected broker. Keep network and WebSocket code inside `services/` when replacing these implementations.
+Device operations and lighting reconciliation are handled by `services/api/devices/devices.service.ts`. Keep network and WebSocket code inside `services/` so UI components continue to use domain services.
 
-The frontend device model is defined in `types/building.ts`. REST responses should be normalized to this model before they reach the Zustand store. A device has the following common fields:
+The frontend device model is defined in `types/building/building.ts` and re-exported from `types/index.ts`. REST responses should be normalized to this model before they reach the Zustand store. A device has the following common fields:
 
 | Field | Type | Meaning |
 | --- | --- | --- |

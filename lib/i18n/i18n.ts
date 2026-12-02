@@ -1,4 +1,4 @@
-import type { FloorFilter } from "./constants";
+import type { FloorFilter } from "../config/constants";
 import type { ScheduleRule, SystemCategory } from "@/types";
 
 export const EN = {

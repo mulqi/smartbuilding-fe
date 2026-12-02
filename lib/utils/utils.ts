@@ -1,6 +1,6 @@
 import { clsx, type ClassValue } from "clsx";
 import { twMerge } from "tailwind-merge";
-import type { Locale } from "./i18n";
+import type { Locale } from "../i18n/i18n";
 import type { BuildingDevice } from "@/types";
 
 export function cn(...inputs: ClassValue[]): string {

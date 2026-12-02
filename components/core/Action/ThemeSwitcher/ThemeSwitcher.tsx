@@ -4,7 +4,7 @@ import { useEffect } from "react";
 import { Moon, Sun } from "lucide-react";
 import { cn, TRANSLATIONS } from "@/lib";
 import { useUiStore } from "@/store";
-import type { Theme } from "@/store/useUiStore";
+import type { Theme } from "@/store/ui/useUIStore";
 import type { ThemeSwitcherProps } from "./ThemeSwitcher.interface";
 
 function isTheme(value: string | null): value is Theme {

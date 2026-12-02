@@ -50,8 +50,8 @@ import {
   TRANSLATIONS,
   type FloorFilter,
 } from "@/lib";
-import { useUiStore } from "./useUiStore";
-import { useAuthStore } from "./useAuthStore";
+import { useUiStore } from "../ui/useUIStore";
+import { useAuthStore } from "../auth/useAuthStore";
 
 const ACTIVE_BUILDING_STORAGE_KEY = "gardavolt-active-building-id";
 

@@ -1,3 +1,3 @@
-export { useBuildingStore } from "./useBuildingStore";
-export { useAuthStore } from "./useAuthStore";
-export { useUiStore } from "./useUiStore";
+export * from "./auth";
+export * from "./building";
+export * from "./ui";

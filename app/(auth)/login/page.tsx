@@ -74,7 +74,6 @@ export default function LoginPage() {
 	const [now, setNow] = useState(0);
 	const [submitting, setSubmitting] = useState(false);
 	const [credentialFormVersion, setCredentialFormVersion] = useState(0);
-	const [credentialsReadOnly, setCredentialsReadOnly] = useState(true);
 	const isLocked = attemptState.lockoutUntil > now;
 	const remainingAttempts = Math.max(
 		0,
@@ -85,7 +84,6 @@ export default function LoginPage() {
 		const resetCredentials = () => {
 			setUsername("");
 			setPassword("");
-			setCredentialsReadOnly(true);
 			setCredentialFormVersion((version) => version + 1);
 		};
 		window.addEventListener("gardavolt:logout", resetCredentials);
@@ -255,16 +253,7 @@ export default function LoginPage() {
 								required
 								value={username}
 								onChange={(event) => setUsername(event.target.value)}
-								autoComplete="off"
-								readOnly={credentialsReadOnly}
-								onFocus={(event) => {
-									setCredentialsReadOnly(false);
-									event.currentTarget.removeAttribute("readOnly");
-								}}
-								onClick={(event) => {
-									setCredentialsReadOnly(false);
-									event.currentTarget.removeAttribute("readOnly");
-								}}
+								autoComplete="new-password"
 								className="h-10 w-full rounded-md border border-border-subtle bg-bg-primary px-3 text-sm text-text-primary outline-none placeholder:text-text-muted focus:border-border-active"
 							/>
 						</label>
@@ -275,16 +264,7 @@ export default function LoginPage() {
 							required
 							value={password}
 							onChange={(event) => setPassword(event.target.value)}
-							autoComplete="off"
-							readOnly={credentialsReadOnly}
-							onFocus={(event) => {
-								setCredentialsReadOnly(false);
-								event.currentTarget.removeAttribute("readOnly");
-							}}
-							onClick={(event) => {
-								setCredentialsReadOnly(false);
-								event.currentTarget.removeAttribute("readOnly");
-							}}
+							autoComplete="new-password"
 							disabled={isLocked}
 						/>
 						{isLocked ? (
