@@ -68,17 +68,27 @@ function getDeviceIconColor(
 export function DeviceCard({ device }: DeviceCardProps) {
   const toggleDevice = useBuildingStore((state) => state.toggleDevice);
   const removeDevice = useBuildingStore((state) => state.removeDevice);
+  const controllerNodes = useBuildingStore((state) => state.controllerNodes);
   const role = useAuthStore((state) => state.adminUser?.role);
   const openComingSoonModal = useUiStore((state) => state.openComingSoonModal);
   const locale = useUiStore((state) => state.locale);
   const t = TRANSLATIONS[locale];
   const [deleteModalOpen, setDeleteModalOpen] = useState(false);
   const isLighting = device.category === "lighting";
+  const controllerId = device.controllerId ?? device.nodeCode;
+  const parentNode = controllerNodes.find(
+    (node) =>
+      node.id === controllerId ||
+      node.hardwareUid === controllerId ||
+      node.id === device.nodeCode ||
+      node.hardwareUid === device.nodeCode,
+  );
+  const isOnline = device.isOnline && parentNode?.isOnline !== false;
   const isActiveCircuit =
-    isLighting && device.isOnline && device.actualState;
+    isLighting && isOnline && device.actualState;
   const isSyncing =
-    isLighting && device.isOnline && device.targetState !== device.actualState;
-  const connectionLabel = device.isOnline
+    isLighting && isOnline && device.targetState !== device.actualState;
+  const connectionLabel = isOnline
     ? t.devices.online
     : t.devices.offline;
   const categoryLabel = t.categories[device.category];
@@ -148,7 +158,7 @@ export function DeviceCard({ device }: DeviceCardProps) {
                 aria-label={connectionLabel}
                 title={connectionLabel}
                 className={`h-2 w-2 shrink-0 rounded-full ${
-                  device.isOnline ? "bg-emerald-500/85" : "bg-red-600/80"
+                  isOnline ? "bg-emerald-500/85" : "bg-red-600/80"
                 }`}
               />
             </div>
@@ -228,15 +238,23 @@ export function DeviceCard({ device }: DeviceCardProps) {
           )}
         </div>
         {isLighting ? (
-          <TactileSwitch
-            checked={device.targetState}
-            isSyncing={isSyncing}
-            label={t.devices.toggleLabel.replace(
-              "{{name}}",
-              getDeviceName(device.id, device.name, t),
-            )}
-            onCheckedChange={(checked) => void toggleDevice(device.id, checked)}
-          />
+          <span
+            title={!isOnline ? "Module offline" : undefined}
+            className="inline-flex"
+          >
+            <TactileSwitch
+              checked={device.targetState}
+              disabled={!isOnline}
+              isSyncing={isSyncing}
+              label={t.devices.toggleLabel.replace(
+                "{{name}}",
+                getDeviceName(device.id, device.name, t),
+              )}
+              onCheckedChange={(checked) =>
+                void toggleDevice(device.id, checked)
+              }
+            />
+          </span>
         ) : (
           <span className="flex shrink-0 items-center gap-1 text-xs text-text-muted">
             {t.devices.details}

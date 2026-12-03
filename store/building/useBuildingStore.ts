@@ -158,6 +158,22 @@ let buildingFetchSequence = 0;
 let telemetryFetchSequence = 0;
 let nodeStatusFetchSequence = 0;
 
+function isDeviceOnline(
+  device: BuildingDevice,
+  controllerNodes: ControllerNode[],
+): boolean {
+  if (!device.isOnline) return false;
+  const controllerId = device.controllerId ?? device.nodeCode;
+  const parentNode = controllerNodes.find(
+    (node) =>
+      node.id === controllerId ||
+      node.hardwareUid === controllerId ||
+      node.id === device.nodeCode ||
+      node.hardwareUid === device.nodeCode,
+  );
+  return parentNode?.isOnline !== false;
+}
+
 export const useBuildingStore = create<BuildingState>((set, get) => ({
   dashboardReady: false,
   devices: [],
@@ -394,6 +410,8 @@ export const useBuildingStore = create<BuildingState>((set, get) => ({
     set({
       devices: mapBackendOverviewDevices(overview, controllerNodes),
       controllerNodes,
+      overviewSummary: overview.summary,
+      lastReconciledAt: Date.now(),
     });
   },
   refreshTelemetrySummary: async () => {
@@ -849,6 +867,15 @@ export const useBuildingStore = create<BuildingState>((set, get) => ({
   toggleDevice: async (deviceId, requestedState, refreshTelemetry = true) => {
     const device = get().devices.find((item) => item.id === deviceId);
     if (!device || device.category !== "lighting") return false;
+    if (!isDeviceOnline(device, get().controllerNodes)) {
+      const t = TRANSLATIONS[useUiStore.getState().locale];
+      toast.warning(
+        interpolate(t.notifications.nodeOffline, {
+          roomName: getZoneName(device.zone, t),
+        }),
+      );
+      return false;
+    }
     const buildingId = get().buildingId;
     const targetState = requestedState ?? !device.targetState;
     set((state) => ({
@@ -940,8 +967,10 @@ export const useBuildingStore = create<BuildingState>((set, get) => ({
       (device): device is SwitchableDevice =>
         device.category === "lighting" &&
         device.isAvailable &&
+        isDeviceOnline(device, get().controllerNodes) &&
         (floor === undefined || device.floor === floor),
     );
+    if (!devices.length) return false;
     const results = await Promise.all(
       devices.map((device) => get().toggleDevice(device.id, false, false)),
     );
@@ -982,7 +1011,6 @@ export const useBuildingStore = create<BuildingState>((set, get) => ({
               device.id === event.payload.deviceId
                 ? {
                     ...device,
-                    isOnline: true,
                     currentWatt: event.payload.currentWatt,
                     lastHeartbeat:
                       event.payload.lastToggledAt ?? new Date(now).toISOString(),

@@ -13,6 +13,7 @@ export function ZoneMasterControl({
 	scope = "lights",
 }: ZoneMasterControlProps) {
 	const devices = useBuildingStore((state) => state.devices);
+	const controllerNodes = useBuildingStore((state) => state.controllerNodes);
 	const selectedFloor = useBuildingStore((state) => state.selectedFloor);
 	const selectedZone = useBuildingStore((state) => state.selectedZone);
 	const setSelectedZone = useBuildingStore((state) => state.setSelectedZone);
@@ -59,6 +60,21 @@ export function ZoneMasterControl({
 			),
 		[scopedDevices],
 	);
+	const onlineLighting = useMemo(
+		() =>
+			lighting.filter((device) => {
+				const controllerId = device.controllerId ?? device.nodeCode;
+				const parentNode = controllerNodes.find(
+					(node) =>
+						node.id === controllerId ||
+						node.hardwareUid === controllerId ||
+						node.id === device.nodeCode ||
+						node.hardwareUid === device.nodeCode,
+				);
+				return device.isOnline && parentNode?.isOnline !== false;
+			}),
+		[controllerNodes, lighting],
+	);
 	const count = scope === "devices" ? scopedDevices.length : lighting.length;
 	const countLabel = scope === "devices" ? t.zones.deviceCount : t.zones.count;
 	const setAll = async (target: boolean) => {
@@ -67,9 +83,9 @@ export function ZoneMasterControl({
 			return;
 		}
 		await Promise.all(
-			lighting.map((device) => toggleDevice(device.id, target, false)),
+			onlineLighting.map((device) => toggleDevice(device.id, target, false)),
 		);
-		if (lighting.length) void refreshTelemetrySummary();
+		if (onlineLighting.length) void refreshTelemetrySummary();
 	};
 
 	return (
@@ -101,6 +117,7 @@ export function ZoneMasterControl({
 				/>
 				<Button
 					size="sm"
+					disabled={!onlineLighting.length}
 					className="shrink-0 whitespace-nowrap"
 					onClick={() => void setAll(true)}
 				>
@@ -109,6 +126,7 @@ export function ZoneMasterControl({
 				<Button
 					size="sm"
 					variant="danger"
+					disabled={!onlineLighting.length}
 					className="shrink-0 whitespace-nowrap"
 					onClick={() => void setAll(false)}
 				>

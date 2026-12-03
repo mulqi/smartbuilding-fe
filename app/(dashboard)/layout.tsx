@@ -22,6 +22,11 @@ export default function DashboardLayout({ children }: LayoutProps<"/">) {
     (state) => state.restoreActiveBuildingId,
   );
   const fetchDevices = useBuildingStore((state) => state.fetchDevices);
+  const dashboardReady = useBuildingStore((state) => state.dashboardReady);
+  const activeBuildingId = useBuildingStore((state) => state.buildingId);
+  const refreshActiveBuildingStatus = useBuildingStore(
+    (state) => state.refreshActiveBuildingStatus,
+  );
   const applyRealtimeEvent = useBuildingStore((state) => state.applyRealtimeEvent);
   const setConnectionStatus = useBuildingStore((state) => state.setConnectionStatus);
   const setDashboardReady = useBuildingStore(
@@ -81,6 +86,33 @@ export default function DashboardLayout({ children }: LayoutProps<"/">) {
     setDashboardReady,
     setConnectionStatus,
   ]);
+
+  useEffect(() => {
+    if (!dashboardReady || !activeBuildingId) return;
+
+    let refreshInFlight = false;
+    const refreshStatus = () => {
+      if (document.visibilityState === "hidden" || refreshInFlight) return;
+      refreshInFlight = true;
+      void refreshActiveBuildingStatus()
+        .catch((error: unknown) => {
+          console.error("Background building status refresh failed.", error);
+        })
+        .finally(() => {
+          refreshInFlight = false;
+        });
+    };
+    const onVisibilityChange = () => {
+      if (document.visibilityState === "visible") refreshStatus();
+    };
+
+    const intervalId = window.setInterval(refreshStatus, 5000);
+    document.addEventListener("visibilitychange", onVisibilityChange);
+    return () => {
+      window.clearInterval(intervalId);
+      document.removeEventListener("visibilitychange", onVisibilityChange);
+    };
+  }, [activeBuildingId, dashboardReady, refreshActiveBuildingStatus]);
 
   return (
     <div className="flex h-screen overflow-hidden bg-bg-primary">

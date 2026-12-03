@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { Cpu, Pencil, Plus, Radio, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import {
@@ -26,9 +26,6 @@ export default function NodesPage() {
 	const controllerNodes = useBuildingStore((state) => state.controllerNodes);
 	const buildingId = useBuildingStore((state) => state.buildingId);
 	const building = useBuildingStore((state) => state.building);
-	const refreshActiveBuildingStatus = useBuildingStore(
-		(state) => state.refreshActiveBuildingStatus,
-	);
 	const removeControllerNode = useBuildingStore(
 		(state) => state.removeControllerNode,
 	);
@@ -45,39 +42,6 @@ export default function NodesPage() {
 	const modules = controllerNodes.filter(
 		(module) => module.buildingId === buildingId,
 	);
-
-	useEffect(() => {
-		if (!buildingId) return;
-
-		let refreshInFlight = false;
-		const refreshStatus = () => {
-			if (
-				document.visibilityState === "hidden" ||
-				refreshInFlight
-			) {
-				return;
-			}
-			refreshInFlight = true;
-			void refreshActiveBuildingStatus()
-				.catch((error: unknown) => {
-					console.error("Background node status refresh failed.", error);
-				})
-				.finally(() => {
-					refreshInFlight = false;
-				});
-		};
-		const onVisibilityChange = () => {
-			if (document.visibilityState === "visible") refreshStatus();
-		};
-
-		refreshStatus();
-		const intervalId = window.setInterval(refreshStatus, 5000);
-		document.addEventListener("visibilitychange", onVisibilityChange);
-		return () => {
-			window.clearInterval(intervalId);
-			document.removeEventListener("visibilitychange", onVisibilityChange);
-		};
-	}, [buildingId, refreshActiveBuildingStatus]);
 
 	const getConnectedDevices = (moduleId: string, hardwareUid: string) =>
 		nodes.filter((device) => {
