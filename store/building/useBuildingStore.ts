@@ -90,6 +90,7 @@ interface BuildingState {
   selectedZone: string;
   lastReconciledAt: number | null;
   fetchDevices: () => Promise<void>;
+  refreshActiveBuildingStatus: () => Promise<void>;
   setDashboardReady: (ready: boolean) => void;
   resetForLogout: () => void;
   refreshTelemetrySummary: () => Promise<void>;
@@ -155,6 +156,7 @@ const initialSchedules: ScheduleRule[] = [
 
 let buildingFetchSequence = 0;
 let telemetryFetchSequence = 0;
+let nodeStatusFetchSequence = 0;
 
 export const useBuildingStore = create<BuildingState>((set, get) => ({
   dashboardReady: false,
@@ -371,6 +373,27 @@ export const useBuildingStore = create<BuildingState>((set, get) => ({
       telemetryUpdatedAt: Date.now(),
       telemetryLogs,
       lastReconciledAt: Date.now(),
+    });
+  },
+  refreshActiveBuildingStatus: async () => {
+    const buildingId = get().buildingId;
+    if (!buildingId || USE_MOCK) return;
+
+    const requestSequence = ++nodeStatusFetchSequence;
+    const [overview, controllerNodes] = await Promise.all([
+      getBuildingOverview(buildingId),
+      getControllerNodes(buildingId),
+    ]);
+    if (
+      requestSequence !== nodeStatusFetchSequence ||
+      get().buildingId !== buildingId
+    ) {
+      return;
+    }
+
+    set({
+      devices: mapBackendOverviewDevices(overview, controllerNodes),
+      controllerNodes,
     });
   },
   refreshTelemetrySummary: async () => {
