@@ -699,6 +699,7 @@ export const useBuildingStore = create<BuildingState>((set, get) => ({
         const backendUpdates: Partial<Device> = {
           ...(updates.name !== undefined && { name: normalizedUpdates.name }),
           ...(updates.zone !== undefined && { zone: normalizedUpdates.zone }),
+          ...(updates.floor !== undefined && { floor: updates.floor }),
           ...(updates.category !== undefined && {
             category: updates.category,
           }),
@@ -711,6 +712,7 @@ export const useBuildingStore = create<BuildingState>((set, get) => ({
         updatedDevice = {
           ...currentDevice,
           ...saved,
+          ...(updates.floor !== undefined && { floor: updates.floor }),
           nodeCode: currentDevice.nodeCode,
           controllerId: currentDevice.controllerId,
           channel: currentDevice.channel,
@@ -754,6 +756,19 @@ export const useBuildingStore = create<BuildingState>((set, get) => ({
     }));
     if (nextWattage !== undefined) {
       void get().refreshTelemetrySummary();
+    }
+    if (!USE_MOCK && updates.floor !== undefined) {
+      try {
+        await get().refreshActiveBuildingStatus();
+      } catch (error) {
+        console.error("Device was saved, but building data refresh failed.", error);
+        toast.error(
+          error instanceof Error
+            ? `Device saved, but active building data could not be refreshed: ${error.message}`
+            : "Device saved, but active building data could not be refreshed.",
+        );
+        return true;
+      }
     }
     toast.success(
       interpolate(t.notifications.deviceUpdated, {

@@ -285,12 +285,19 @@ export async function updateBackendDevice(
     name?: string;
     roomZone?: string;
     floor?: string;
+    floorNumber?: number;
     category?: BackendDevice["category"];
     ratedWatt?: number;
   } = {};
   if (updates.name !== undefined) body.name = updates.name;
   if (updates.zone !== undefined) body.roomZone = updates.zone;
-  if (updates.floor !== undefined) body.floor = updates.floor;
+  if (updates.floor !== undefined) {
+    body.floor = updates.floor;
+    const floorNumberMatch = updates.floor.match(/(?:^|\D)(\d+)(?:\D|$)/);
+    if (floorNumberMatch) {
+      body.floorNumber = Number(floorNumberMatch[1]);
+    }
+  }
   if (updates.category !== undefined) {
     body.category = categoryToApi[updates.category];
   }
