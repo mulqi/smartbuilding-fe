@@ -267,7 +267,7 @@ export default function NodesPage() {
 															? "—"
 															: `${module.wifiRssi} dBm`}
 													</span>
-													<span>{`${usedPorts} / 8 ports used`}</span>
+													<span>{`${usedPorts} / ${module.totalPorts ?? 4} ports used`}</span>
 												</p>
 											</div>
 										</div>

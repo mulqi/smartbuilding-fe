@@ -14,7 +14,6 @@ import type { BuildingDevice, Device, SystemCategory } from "@/types";
 import type { AddDeviceModalProps } from "./AddDeviceModal.interface";
 
 const CATEGORIES: SystemCategory[] = ["lighting", "hvac", "cctv", "access"];
-const CHANNELS = [1, 2, 3, 4, 5, 6, 7, 8];
 const NEW_MODULE = "new-module";
 
 function getUniqueFloorNames(floors: string[]): string[] {
@@ -34,8 +33,12 @@ function getUniqueFloorNames(floors: string[]): string[] {
 function getAvailableChannels(
   controllerId: string,
   devices: BuildingDevice[],
+  totalPorts = 4,
   excludeDeviceId?: string,
 ): number[] {
+  const portCount = Number.isFinite(totalPorts)
+    ? Math.max(0, Math.floor(totalPorts))
+    : 4;
   const usedChannels = new Set(
     devices
       .filter(
@@ -45,15 +48,23 @@ function getAvailableChannels(
       )
       .map((device) => device.relayChannel ?? device.channel ?? 1),
   );
-  return CHANNELS.filter((channel) => !usedChannels.has(channel));
+  return Array.from({ length: portCount }, (_, index) => index + 1).filter(
+    (channel) => !usedChannels.has(channel),
+  );
 }
 
 function getNextAvailableChannel(
   controllerId: string,
   devices: BuildingDevice[],
+  totalPorts = 4,
   excludeDeviceId?: string,
 ): number {
-  return getAvailableChannels(controllerId, devices, excludeDeviceId)[0] ?? 0;
+  return getAvailableChannels(
+    controllerId,
+    devices,
+    totalPorts,
+    excludeDeviceId,
+  )[0] ?? 0;
 }
 
 export function AddDeviceModal({
@@ -91,9 +102,10 @@ function AddDeviceForm({
     ? controllerNodes.map((node) => ({
         id: node.hardwareUid,
         floor: node.floor,
+        totalPorts: node.totalPorts,
       }))
     : process.env.NEXT_PUBLIC_USE_MOCK !== "false"
-      ? TECHNICIAN_MODULES
+      ? TECHNICIAN_MODULES.map((module) => ({ ...module, totalPorts: 4 }))
       : [];
   const canEditWiring = !device || process.env.NEXT_PUBLIC_USE_MOCK !== "false";
   const locale = useUiStore((state) => state.locale);
@@ -110,6 +122,9 @@ function AddDeviceForm({
     installedModules[0]?.id ??
     "";
   const isInstalledModule = installedModules.some(
+    (module) => module.id === initialControllerId,
+  );
+  const initialModule = installedModules.find(
     (module) => module.id === initialControllerId,
   );
   const [name, setName] = useState(device?.name ?? "");
@@ -137,8 +152,9 @@ function AddDeviceForm({
     device?.relayChannel ??
       device?.channel ??
       getNextAvailableChannel(
-        TECHNICIAN_MODULES[0].id,
+        initialControllerId,
         devices,
+        initialModule?.totalPorts ?? 4,
         device?.id,
       ),
   );
@@ -149,10 +165,22 @@ function AddDeviceForm({
     moduleOption === NEW_MODULE
       ? newModuleCode.trim().toUpperCase()
       : moduleOption;
+  const selectedModule = installedModules.find(
+    (module) => module.id === controllerId,
+  );
+  const selectedTotalPorts = selectedModule?.totalPorts ?? 4;
+  const selectedPortCount = Number.isFinite(selectedTotalPorts)
+    ? Math.max(0, Math.floor(selectedTotalPorts))
+    : 4;
   const availableChannels = getAvailableChannels(
     controllerId,
     devices,
+    selectedTotalPorts,
     device?.id,
+  );
+  const portOptions = Array.from(
+    { length: selectedPortCount },
+    (_, index) => index + 1,
   );
   const channel = availableChannels.includes(selectedChannel)
     ? selectedChannel
@@ -174,7 +202,12 @@ function AddDeviceForm({
     if (installedModule) {
       setFloor(installedModule.floor);
       setSelectedChannel(
-        getNextAvailableChannel(installedModule.id, devices, device?.id),
+        getNextAvailableChannel(
+          installedModule.id,
+          devices,
+          installedModule.totalPorts ?? 4,
+          device?.id,
+        ),
       );
     } else {
       setSelectedChannel(1);
@@ -452,7 +485,12 @@ function AddDeviceForm({
                     const moduleCode = event.target.value.trim().toUpperCase();
                     setNewModuleCode(moduleCode);
                     setSelectedChannel(
-                      getNextAvailableChannel(moduleCode, devices, device?.id),
+                      getNextAvailableChannel(
+                        moduleCode,
+                        devices,
+                        4,
+                        device?.id,
+                      ),
                     );
                     setError("");
                   }}
@@ -465,13 +503,16 @@ function AddDeviceForm({
             <label className="block space-y-1.5 text-xs font-medium text-text-secondary">
               {t.addDevice.channel}
               <Select
-                options={CHANNELS.map((item) => ({
-                  value: String(item),
-                  label: interpolate(t.addDevice.portOption, {
-                    channel: item,
-                  }),
-                  disabled: !availableChannels.includes(item),
-                }))}
+                options={portOptions.map((item) => {
+                  const isInUse = !availableChannels.includes(item);
+                  return {
+                    value: String(item),
+                    label: `${interpolate(t.addDevice.portOption, {
+                      channel: item,
+                    })}${isInUse ? " (In use)" : ""}`,
+                    disabled: isInUse,
+                  };
+                })}
                 value={channel ? String(channel) : ""}
                 onChange={(value) => {
                   setSelectedChannel(Number(value));

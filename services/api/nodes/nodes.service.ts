@@ -1,5 +1,6 @@
 import type { ControllerNode } from "@/types";
 import { apiClient } from "../../http/client";
+import type { CreateNodeInput } from "./nodes.types";
 
 export async function getControllerNodes(
   buildingId: string,
@@ -9,12 +10,9 @@ export async function getControllerNodes(
   );
 }
 
-export async function createControllerNode(input: {
-  buildingId: string;
-  hardwareUid: string;
-  name: string;
-  floor: string;
-}): Promise<ControllerNode> {
+export async function createControllerNode(
+  input: CreateNodeInput,
+): Promise<ControllerNode> {
   return apiClient.post<ControllerNode>("/nodes", input);
 }
 

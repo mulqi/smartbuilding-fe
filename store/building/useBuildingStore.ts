@@ -539,13 +539,21 @@ export const useBuildingStore = create<BuildingState>((set, get) => ({
     const t = TRANSLATIONS[useUiStore.getState().locale];
     const controllerId = registration.controllerId.trim();
     const isValidControllerId = /^[A-Za-z0-9._:-]+$/.test(controllerId);
+    const selectedModule = get().controllerNodes.find(
+      (node) =>
+        node.hardwareUid === controllerId || node.id === controllerId,
+    );
+    const totalPorts = selectedModule?.totalPorts ?? 4;
+    if (!isValidControllerId) {
+      toast.error(t.addDevice.validation.module);
+      return false;
+    }
     if (
-      !isValidControllerId ||
       !Number.isInteger(registration.channel) ||
       registration.channel < 1 ||
-      registration.channel > 8
+      registration.channel > totalPorts
     ) {
-      toast.error(t.addDevice.validation.module);
+      toast.error(t.addDevice.validation.channel);
       return false;
     }
 
@@ -580,6 +588,7 @@ export const useBuildingStore = create<BuildingState>((set, get) => ({
             hardwareUid: controllerId,
             name: `${registration.floor} controller`,
             floor: registration.floor,
+            totalPorts: 4,
           });
           node = newlyCreatedNode;
         }
@@ -634,13 +643,20 @@ export const useBuildingStore = create<BuildingState>((set, get) => ({
       currentDevice.relayChannel ??
       currentDevice.channel ??
       1;
-    if (
-      !/^[A-Za-z0-9._:-]+$/.test(controllerId)
-    ) {
+    const selectedModule = get().controllerNodes.find(
+      (node) =>
+        node.hardwareUid === controllerId || node.id === controllerId,
+    );
+    const totalPorts = selectedModule?.totalPorts ?? 4;
+    if (!/^[A-Za-z0-9._:-]+$/.test(controllerId)) {
       toast.error(t.addDevice.validation.module);
       return false;
     }
-    if (!Number.isInteger(channel) || channel < 1 || channel > 8) {
+    if (
+      !Number.isInteger(channel) ||
+      channel < 1 ||
+      channel > totalPorts
+    ) {
       toast.error(t.addDevice.validation.channel);
       return false;
     }

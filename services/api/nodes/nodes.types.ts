@@ -7,4 +7,5 @@ export interface CreateNodeInput {
   hardwareUid: string;
   name: string;
   floor: string;
+  totalPorts: number;
 }

@@ -100,6 +100,7 @@ export interface ControllerNode {
   hardwareUid: string;
   name: string;
   floor: string;
+  totalPorts: number;
   isOnline: boolean;
   ipAddress: string | null;
   wifiRssi: number | null;
