@@ -28,13 +28,15 @@ import {
 import { useAuthStore, useBuildingStore, useUiStore } from "@/store";
 import type { BuildingDevice, SystemCategory } from "@/types";
 
+const EMPTY_FLOORS: string[] = [];
+
 export default function OverviewPage() {
 	const [addDeviceOpen, setAddDeviceOpen] = useState(false);
 	const dashboardReady = useBuildingStore((state) => state.dashboardReady);
 	const metrics = useBuildingMetrics();
 	const selectedFloor = useBuildingStore((state) => state.selectedFloor);
 	const buildingFloors = useBuildingStore(
-		(state) => state.building?.floors ?? [],
+		(state) => state.building?.floors ?? EMPTY_FLOORS,
 	);
 	const locale = useUiStore((state) => state.locale);
 	const role = useAuthStore((state) => state.adminUser?.role);

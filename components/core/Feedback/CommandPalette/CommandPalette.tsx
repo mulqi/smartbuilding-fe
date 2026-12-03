@@ -22,6 +22,7 @@ import type { SwitchableDevice, SystemCategory } from "@/types";
 import type { CommandPaletteProps } from "./CommandPalette.interface";
 
 const upcoming: SystemCategory[] = ["hvac", "cctv", "access"];
+const EMPTY_FLOORS: string[] = [];
 
 export function CommandPalette({ className }: CommandPaletteProps) {
 	const isOpen = useUiStore((state) => state.commandPalette.isOpen);
@@ -32,7 +33,7 @@ export function CommandPalette({ className }: CommandPaletteProps) {
 	const openComingSoonModal = useUiStore((state) => state.openComingSoonModal);
 	const devices = useBuildingStore((state) => state.devices);
 	const buildingFloors = useBuildingStore(
-		(state) => state.building?.floors ?? [],
+		(state) => state.building?.floors ?? EMPTY_FLOORS,
 	);
 	const buildings = useBuildingStore((state) => state.buildings);
 	const activeBuildingId = useBuildingStore((state) => state.buildingId);

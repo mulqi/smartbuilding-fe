@@ -15,12 +15,14 @@ import {
 } from "@/lib";
 import { useBuildingStore, useUiStore } from "@/store";
 
+const EMPTY_FLOORS: string[] = [];
+
 export default function LightingPage() {
 	const dashboardReady = useBuildingStore((state) => state.dashboardReady);
 	const devices = useFilteredDevices("lighting");
 	const selectedFloor = useBuildingStore((state) => state.selectedFloor);
 	const buildingFloors = useBuildingStore(
-		(state) => state.building?.floors ?? [],
+		(state) => state.building?.floors ?? EMPTY_FLOORS,
 	);
 	const locale = useUiStore((state) => state.locale);
 	const t = TRANSLATIONS[locale];
