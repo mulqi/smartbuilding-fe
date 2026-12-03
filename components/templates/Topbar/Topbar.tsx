@@ -21,6 +21,26 @@ import {
 } from "@/components/core";
 import type { TopbarProps } from "./Topbar.interface";
 
+function getUniqueFloorNames(floors: string[]): string[] {
+	const seen = new Set<string>();
+	const uniqueFloors: string[] = [];
+	for (const floor of floors) {
+		if (typeof floor !== "string") continue;
+		const trimmedFloor = floor.trim();
+		const normalizedFloor = trimmedFloor.toLowerCase();
+		if (
+			!trimmedFloor ||
+			normalizedFloor === ALL_FLOORS.toLowerCase() ||
+			seen.has(normalizedFloor)
+		) {
+			continue;
+		}
+		seen.add(normalizedFloor);
+		uniqueFloors.push(trimmedFloor);
+	}
+	return uniqueFloors;
+}
+
 export function Topbar({ className }: TopbarProps) {
 	const accountMenuRef = useRef<HTMLDivElement>(null);
 	const [accountMenuOpen, setAccountMenuOpen] = useState(false);
@@ -78,12 +98,10 @@ export function Topbar({ className }: TopbarProps) {
 			.join("")
 			.toUpperCase() || "GV";
 
-	const availableFloors = Array.from(
-		new Set([
-			...(activeBuilding?.floors ?? []),
-			...devices.map((device) => device.floor),
-		]),
-	);
+	const availableFloors = getUniqueFloorNames([
+		...(activeBuilding?.floors ?? []),
+		...devices.map((device) => device.floor),
+	]);
 	const floorOptions = [
 		{ value: ALL_FLOORS, label: t.floors.all },
 		...availableFloors.map((floor) => ({ value: floor, label: floor })),

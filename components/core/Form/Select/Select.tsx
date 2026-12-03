@@ -134,7 +134,7 @@ export function Select({
 				>
 					{options.map((option, index) => (
 						<button
-							key={option.value}
+							key={`${option.value}-${index}`}
 							ref={(node) => {
 								optionRefs.current[index] = node;
 							}}

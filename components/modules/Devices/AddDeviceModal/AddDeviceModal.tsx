@@ -17,6 +17,20 @@ const CATEGORIES: SystemCategory[] = ["lighting", "hvac", "cctv", "access"];
 const CHANNELS = [1, 2, 3, 4, 5, 6, 7, 8];
 const NEW_MODULE = "new-module";
 
+function getUniqueFloorNames(floors: string[]): string[] {
+  const seen = new Set<string>();
+  const uniqueFloors: string[] = [];
+  for (const floor of floors) {
+    if (typeof floor !== "string") continue;
+    const trimmedFloor = floor.trim();
+    const normalizedFloor = trimmedFloor.toLowerCase();
+    if (!trimmedFloor || seen.has(normalizedFloor)) continue;
+    seen.add(normalizedFloor);
+    uniqueFloors.push(trimmedFloor);
+  }
+  return uniqueFloors;
+}
+
 function getAvailableChannels(
   controllerId: string,
   devices: BuildingDevice[],
@@ -84,13 +98,12 @@ function AddDeviceForm({
   const canEditWiring = !device || process.env.NEXT_PUBLIC_USE_MOCK !== "false";
   const locale = useUiStore((state) => state.locale);
   const t = TRANSLATIONS[locale];
-  const availableFloors = Array.from(
-    new Set([
-      ...(activeBuilding?.floors.length ? activeBuilding.floors : ["Floor 1"]),
-      ...devices.map((item) => item.floor),
-      ...controllerNodes.map((node) => node.floor),
-    ]),
-  );
+  const floorNames = getUniqueFloorNames([
+    ...(activeBuilding?.floors.length ? activeBuilding.floors : ["Floor 1"]),
+    ...devices.map((item) => item.floor),
+    ...controllerNodes.map((node) => node.floor),
+  ]);
+  const availableFloors = floorNames.length ? floorNames : ["Floor 1"];
   const initialControllerId =
     device?.controllerId ??
     device?.nodeCode ??
@@ -104,7 +117,7 @@ function AddDeviceForm({
     device?.category ?? "lighting",
   );
   const [floor, setFloor] = useState(
-    device?.floor ?? availableFloors[0] ?? "Floor 1",
+    device?.floor.trim() || availableFloors[0] || "Floor 1",
   );
   const [extraFloors, setExtraFloors] = useState<string[]>([]);
   const [floorDraft, setFloorDraft] = useState("");
@@ -130,7 +143,7 @@ function AddDeviceForm({
       ),
   );
   const [error, setError] = useState("");
-  const floorOptions = Array.from(new Set([...availableFloors, ...extraFloors]));
+  const floorOptions = getUniqueFloorNames([...availableFloors, ...extraFloors]);
 
   const controllerId =
     moduleOption === NEW_MODULE
@@ -172,10 +185,13 @@ function AddDeviceForm({
   const addFloor = () => {
     const nextFloor = floorDraft.trim();
     if (!nextFloor) return;
-    setExtraFloors((current) =>
-    current.includes(nextFloor) ? current : [...current, nextFloor],
+    const existingFloor = floorOptions.find(
+      (item) => item.toLowerCase() === nextFloor.toLowerCase(),
     );
-    setFloor(nextFloor);
+    if (!existingFloor) {
+      setExtraFloors((current) => [...current, nextFloor]);
+    }
+    setFloor(existingFloor ?? nextFloor);
     setFloorDraft("");
     setError("");
   };
@@ -268,11 +284,11 @@ function AddDeviceForm({
                   const selectedBuilding = buildings.find(
                     (item) => item.id === value,
                   );
-                  setExtraFloors([]);
-                  setFloor(
-                    selectedBuilding?.floors[0] ??
-                      "Floor 1",
+                  const selectedBuildingFloors = getUniqueFloorNames(
+                    selectedBuilding?.floors ?? [],
                   );
+                  setExtraFloors([]);
+                  setFloor(selectedBuildingFloors[0] ?? "Floor 1");
                   void setActiveBuilding(value);
                 }}
                 aria-label={t.topbar.building}
