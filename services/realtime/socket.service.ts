@@ -11,7 +11,7 @@ export type RealtimeEvent =
       payload: {
         deviceId: string;
         buildingId: string;
-        floorNumber: number;
+        floor: string;
         state: "ON" | "OFF";
         currentWatt: number;
         lastToggledAt: string | null;
@@ -22,14 +22,14 @@ export type RealtimeEvent =
       type: "node:status";
       payload: Pick<
         ControllerNode,
-        "id" | "hardwareUid" | "buildingId" | "floorNumber" | "isOnline" | "ipAddress" | "wifiRssi" | "lastSeenAt"
+        "id" | "hardwareUid" | "buildingId" | "floor" | "isOnline" | "ipAddress" | "wifiRssi" | "lastSeenAt"
       >;
     }
   | {
       type: "telemetry:updated";
       payload: {
         buildingId: string;
-        floorNumber: number;
+        floor: string;
         deviceId: string;
         currentWatt: number;
         totalBuildingWatt: number;

@@ -1,7 +1,7 @@
 "use client";
 
 import { Camera, ScanLine } from "lucide-react";
-import { FLOORS, getDeviceName, getFloorLabel, getZoneName, TRANSLATIONS } from "@/lib";
+import { getDeviceName, getZoneName, TRANSLATIONS } from "@/lib";
 import { useUiStore } from "@/store";
 import { PanelCard, StatusBadge } from "@/components/core";
 import type { CctvPreviewCardProps } from "./CctvPreviewCard.interface";
@@ -36,7 +36,7 @@ export function CctvPreviewCard({ device }: CctvPreviewCardProps) {
         <div className="flex items-start justify-between gap-3 px-1 pb-1 pt-3">
           <div>
             <p className="text-sm font-medium">{getDeviceName(device.id, device.name, t)}</p>
-            <p className="mt-1 text-xs text-text-muted">{getZoneName(device.zone, t)} · {getFloorLabel(FLOORS[device.floor] ?? FLOORS[0], t)}</p>
+            <p className="mt-1 text-xs text-text-muted">{getZoneName(device.zone, t)} · {device.floor}</p>
           </div>
           <span className="shrink-0 rounded border border-border-subtle px-2 py-1 font-telemetry text-[10px] text-text-secondary">{device.resolution}</span>
         </div>

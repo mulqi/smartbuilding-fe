@@ -1,7 +1,7 @@
 import type { ComingSoonPayload, SystemCategory } from "@/types";
 
-export const FLOORS = ["All Floors", "Floor 1", "Floor 2", "Floor 3"] as const;
-export type FloorFilter = (typeof FLOORS)[number];
+export const ALL_FLOORS = "__all_floors__";
+export type FloorFilter = string;
 export const ALL_ZONES = "ALL";
 
 export const SUBSYSTEMS: Record<
@@ -34,9 +34,9 @@ export const CATEGORY_LABELS: Record<SystemCategory, string> = {
 };
 
 export const TECHNICIAN_MODULES = [
-  { id: "ESP32_L1_01", floor: 1 },
-  { id: "ESP32_L2_01", floor: 2 },
-  { id: "ESP32_L3_01", floor: 3 },
+  { id: "ESP32_L1_01", floor: "Floor 1" },
+  { id: "ESP32_L2_01", floor: "Floor 2" },
+  { id: "ESP32_L3_01", floor: "Floor 3" },
 ] as const;
 
 export const CHANNEL_GPIO_PINS = [26, 27, 14, 12, 33, 32, 25, 23] as const;

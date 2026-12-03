@@ -13,9 +13,7 @@ import {
 	StatusBadge,
 } from "@/components";
 import {
-	FLOORS,
 	getDeviceName,
-	getFloorLabel,
 	getZoneName,
 	TRANSLATIONS,
 } from "@/lib";
@@ -139,7 +137,7 @@ export default function NodesPage() {
 									</div>
 								</td>
 								<td className="px-3 py-4 text-xs text-text-secondary">
-									{getFloorLabel(FLOORS[node.floor] ?? FLOORS[0], t)} /{" "}
+									{node.floor} /{" "}
 									{getZoneName(node.zone, t)}
 								</td>
 								<td className="px-3 py-4 text-xs text-text-secondary">

@@ -10,9 +10,8 @@ import {
 	Search,
 } from "lucide-react";
 import {
-	FLOORS,
+	ALL_FLOORS,
 	getDeviceName,
-	getFloorLabel,
 	getSystemName,
 	getZoneName,
 	TRANSLATIONS,
@@ -32,6 +31,9 @@ export function CommandPalette({ className }: CommandPaletteProps) {
 	);
 	const openComingSoonModal = useUiStore((state) => state.openComingSoonModal);
 	const devices = useBuildingStore((state) => state.devices);
+	const buildingFloors = useBuildingStore(
+		(state) => state.building?.floors ?? [],
+	);
 	const buildings = useBuildingStore((state) => state.buildings);
 	const activeBuildingId = useBuildingStore((state) => state.buildingId);
 	const setActiveBuilding = useBuildingStore((state) => state.setActiveBuilding);
@@ -77,13 +79,20 @@ export function CommandPalette({ className }: CommandPaletteProps) {
 		[buildings, normalizedQuery],
 	);
 	const matchingFloors = useMemo(
-		() =>
-			FLOORS.filter((floor) =>
-				`floor ${floor} ${getFloorLabel(floor, t)}`
-					.toLowerCase()
-					.includes(normalizedQuery),
-			),
-		[normalizedQuery, t],
+		() => {
+			const floors = [
+				ALL_FLOORS,
+				...new Set([
+					...buildingFloors,
+					...devices.map((device) => device.floor),
+				]),
+			];
+			return floors.filter((floor) => {
+				const label = floor === ALL_FLOORS ? t.floors.all : floor;
+				return `floor ${label}`.toLowerCase().includes(normalizedQuery);
+			});
+		},
+		[buildingFloors, devices, normalizedQuery, t.floors.all],
 	);
 	const matchingUpcoming = useMemo(
 		() =>
@@ -172,7 +181,7 @@ export function CommandPalette({ className }: CommandPaletteProps) {
 					{matchingFloors.map((floor) => (
 						<Command.Item
 							key={floor}
-							value={`floor ${floor} ${getFloorLabel(floor, t)}`}
+							value={`floor ${floor === ALL_FLOORS ? t.floors.all : floor}`}
 							onSelect={() => {
 								setSelectedFloor(floor);
 								setOpen(false);
@@ -180,7 +189,7 @@ export function CommandPalette({ className }: CommandPaletteProps) {
 							className="flex cursor-pointer items-center gap-3 rounded px-3 py-2.5 text-sm text-text-secondary aria-selected:bg-bg-elevated aria-selected:text-text-primary"
 						>
 							<Building2 size={16} strokeWidth={1.75} />{" "}
-							{getFloorLabel(floor, t)}
+							{floor === ALL_FLOORS ? t.floors.all : floor}
 						</Command.Item>
 					))}
 				</Command.Group>

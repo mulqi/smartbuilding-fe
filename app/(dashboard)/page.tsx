@@ -20,8 +20,7 @@ import {
 } from "@/components";
 import { Cpu, Layers, Plus, Power, Zap } from "lucide-react";
 import {
-	FLOORS,
-	getFloorLabel,
+	ALL_FLOORS,
 	groupDevicesByFloor,
 	interpolate,
 	TRANSLATIONS,
@@ -34,6 +33,9 @@ export default function OverviewPage() {
 	const dashboardReady = useBuildingStore((state) => state.dashboardReady);
 	const metrics = useBuildingMetrics();
 	const selectedFloor = useBuildingStore((state) => state.selectedFloor);
+	const buildingFloors = useBuildingStore(
+		(state) => state.building?.floors ?? [],
+	);
 	const locale = useUiStore((state) => state.locale);
 	const role = useAuthStore((state) => state.adminUser?.role);
 	const t = TRANSLATIONS[locale];
@@ -44,10 +46,10 @@ export default function OverviewPage() {
 	const cameras = useFilteredDevices("cctv");
 	const reconciliationTimestamp = useReconciliationTimestamp();
 	const openComingSoonModal = useUiStore((state) => state.openComingSoonModal);
-	const floorGroups: [number, typeof overviewDevices][] =
-		selectedFloor === "All Floors"
-			? groupDevicesByFloor(overviewDevices)
-			: [[Number(selectedFloor.replace("Floor ", "")), overviewDevices]];
+	const floorGroups: [string, typeof overviewDevices][] =
+		selectedFloor === ALL_FLOORS
+			? groupDevicesByFloor(overviewDevices, buildingFloors)
+			: [[selectedFloor, overviewDevices]];
 
 	if (!dashboardReady) return <DashboardSkeleton />;
 
@@ -183,7 +185,7 @@ export default function OverviewPage() {
 						<section key={floor}>
 							<div className="mb-3 flex items-center justify-between border-b border-border-subtle pb-2">
 								<h3 className="text-xs font-mono uppercase tracking-wider text-text-secondary">
-									{getFloorLabel(FLOORS[floor] ?? FLOORS[0], t)}
+									{floor}
 								</h3>
 								<span className="font-mono text-[10px] uppercase tracking-wider text-text-muted">
 									{interpolate(t.floorSections.deviceCount, {

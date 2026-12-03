@@ -5,8 +5,6 @@ import { AnimatePresence, motion } from "framer-motion";
 import { Building2, LockKeyhole } from "lucide-react";
 import { Button, Select } from "@/components/core";
 import {
-  FLOORS,
-  getFloorLabel,
   interpolate,
   TECHNICIAN_MODULES,
   TRANSLATIONS,
@@ -74,10 +72,11 @@ function AddDeviceForm({
   const adminUser = useAuthStore((state) => state.adminUser);
   const addDevice = useBuildingStore((state) => state.addDevice);
   const updateDevice = useBuildingStore((state) => state.updateDevice);
+  const activeBuilding = buildings.find((item) => item.id === buildingId);
   const installedModules = controllerNodes.length
     ? controllerNodes.map((node) => ({
         id: node.hardwareUid,
-        floor: node.floorNumber,
+        floor: node.floor,
       }))
     : process.env.NEXT_PUBLIC_USE_MOCK !== "false"
       ? TECHNICIAN_MODULES
@@ -85,6 +84,13 @@ function AddDeviceForm({
   const canEditWiring = !device || process.env.NEXT_PUBLIC_USE_MOCK !== "false";
   const locale = useUiStore((state) => state.locale);
   const t = TRANSLATIONS[locale];
+  const availableFloors = Array.from(
+    new Set([
+      ...(activeBuilding?.floors.length ? activeBuilding.floors : ["Floor 1"]),
+      ...devices.map((item) => item.floor),
+      ...controllerNodes.map((node) => node.floor),
+    ]),
+  );
   const initialControllerId =
     device?.controllerId ??
     device?.nodeCode ??
@@ -97,7 +103,11 @@ function AddDeviceForm({
   const [category, setCategory] = useState<SystemCategory>(
     device?.category ?? "lighting",
   );
-  const [floor, setFloor] = useState(device?.floor ?? 1);
+  const [floor, setFloor] = useState(
+    device?.floor ?? availableFloors[0] ?? "Floor 1",
+  );
+  const [extraFloors, setExtraFloors] = useState<string[]>([]);
+  const [floorDraft, setFloorDraft] = useState("");
   const [area, setArea] = useState(device?.zone ?? "");
   const [ratedWattage, setRatedWattage] = useState(() =>
     device?.category === "lighting"
@@ -120,7 +130,7 @@ function AddDeviceForm({
       ),
   );
   const [error, setError] = useState("");
-  const activeBuilding = buildings.find((item) => item.id === buildingId);
+  const floorOptions = Array.from(new Set([...availableFloors, ...extraFloors]));
 
   const controllerId =
     moduleOption === NEW_MODULE
@@ -156,6 +166,17 @@ function AddDeviceForm({
     } else {
       setSelectedChannel(1);
     }
+    setError("");
+  };
+
+  const addFloor = () => {
+    const nextFloor = floorDraft.trim();
+    if (!nextFloor) return;
+    setExtraFloors((current) =>
+    current.includes(nextFloor) ? current : [...current, nextFloor],
+    );
+    setFloor(nextFloor);
+    setFloorDraft("");
     setError("");
   };
 
@@ -243,7 +264,17 @@ function AddDeviceForm({
                   label: `${item.code} · ${item.name}`,
                 }))}
                 value={buildingId ?? ""}
-                onChange={(value) => void setActiveBuilding(value)}
+                onChange={(value) => {
+                  const selectedBuilding = buildings.find(
+                    (item) => item.id === value,
+                  );
+                  setExtraFloors([]);
+                  setFloor(
+                    selectedBuilding?.floors[0] ??
+                      "Floor 1",
+                  );
+                  void setActiveBuilding(value);
+                }}
                 aria-label={t.topbar.building}
                 className="h-10 w-full bg-bg-primary px-3 text-sm"
               />
@@ -289,20 +320,43 @@ function AddDeviceForm({
                 className="h-10 w-full bg-bg-primary px-3 text-sm"
               />
             </label>
-            <label className="block space-y-1.5 text-xs font-medium text-text-secondary">
-              {t.addDevice.floor}
+            <div className="space-y-1.5 text-xs font-medium text-text-secondary">
+              <span className="block">{t.addDevice.floor}</span>
               <Select
-                options={[1, 2, 3].map((item) => ({
-                  value: String(item),
-                  label: getFloorLabel(FLOORS[item] ?? FLOORS[0], t),
+                options={floorOptions.map((item) => ({
+                  value: item,
+                  label: item,
                 }))}
-                value={String(floor)}
-                onChange={(value) => setFloor(Number(value))}
-                disabled={!canEditWiring}
+                value={floor}
+                onChange={setFloor}
                 aria-label={t.addDevice.floor}
                 className="h-10 w-full bg-bg-primary px-3 text-sm"
               />
-            </label>
+              <span className="flex gap-2">
+                <input
+                  type="text"
+                  value={floorDraft}
+                  onChange={(event) => setFloorDraft(event.target.value)}
+                  onKeyDown={(event) => {
+                    if (event.key === "Enter") {
+                      event.preventDefault();
+                      addFloor();
+                    }
+                  }}
+                  placeholder={t.buildingsPage.floorPlaceholder}
+                  className="h-9 min-w-0 flex-1 rounded-md border border-border-subtle bg-bg-primary px-3 text-xs text-text-primary outline-none placeholder:text-text-muted focus:border-border-active"
+                />
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="secondary"
+                  disabled={!floorDraft.trim()}
+                  onClick={addFloor}
+                >
+                  {t.buildingsPage.addFloor}
+                </Button>
+              </span>
+            </div>
             <label className="block space-y-1.5 text-xs font-medium text-text-secondary">
               {t.addDevice.area}
               <input

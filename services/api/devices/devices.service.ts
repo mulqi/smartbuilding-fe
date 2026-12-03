@@ -42,7 +42,7 @@ export function mapBackendDevice(device: BackendDevice): BuildingDevice {
     contactMode: "NO" as const,
     mqttTopic: `gardavolt/${device.node?.hardwareUid ?? device.nodeId}/ch${device.channel}/command`,
     name: device.name,
-    floor: device.floorNumber,
+    floor: device.floor,
     zone: device.roomZone,
     isOnline: device.node?.isOnline ?? false,
     currentWatt: device.currentWatt,
@@ -76,10 +76,7 @@ export function mapBackendOverviewDevices(
   overview: BuildingOverview,
   controllerNodes: ControllerNode[] = [],
 ) {
-  const devices = overview.floors.length
-    ? overview.floors.flatMap((floor) => floor.devices)
-    : overview.devices;
-  return devices.map((device) => {
+  return overview.devices.map((device) => {
     const mapped = mapBackendDevice(device);
     const node = controllerNodes.find((item) => item.id === device.nodeId);
     return node
@@ -98,7 +95,7 @@ const initialDevices: BuildingDevice[] = [
     nodeCode: "ESP32_L1_01",
     name: "Lobby downlights",
     category: "lighting",
-    floor: 1,
+    floor: "Floor 1",
     zone: "Main Lobby",
     isOnline: true,
     isAvailable: true,
@@ -112,7 +109,7 @@ const initialDevices: BuildingDevice[] = [
     nodeCode: "ESP32_L1_02",
     name: "West corridor",
     category: "lighting",
-    floor: 1,
+    floor: "Floor 1",
     zone: "West Wing",
     isOnline: true,
     isAvailable: true,
@@ -126,7 +123,7 @@ const initialDevices: BuildingDevice[] = [
     nodeCode: "ESP32_L1_03",
     name: "Meeting suite",
     category: "lighting",
-    floor: 1,
+    floor: "Floor 1",
     zone: "Meeting Rooms",
     isOnline: false,
     isAvailable: true,
@@ -140,7 +137,7 @@ const initialDevices: BuildingDevice[] = [
     nodeCode: "ESP32_L2_01",
     name: "Open office",
     category: "lighting",
-    floor: 2,
+    floor: "Floor 2",
     zone: "North Office",
     isOnline: true,
     isAvailable: true,
@@ -154,7 +151,7 @@ const initialDevices: BuildingDevice[] = [
     nodeCode: "ESP32_L2_02",
     name: "Prototype lab",
     category: "lighting",
-    floor: 2,
+    floor: "Floor 2",
     zone: "Engineering",
     isOnline: true,
     isAvailable: true,
@@ -168,7 +165,7 @@ const initialDevices: BuildingDevice[] = [
     nodeCode: "ESP32_L3_01",
     name: "Boardroom",
     category: "lighting",
-    floor: 3,
+    floor: "Floor 3",
     zone: "Executive",
     isOnline: true,
     isAvailable: true,
@@ -182,7 +179,7 @@ const initialDevices: BuildingDevice[] = [
     nodeCode: "ESP32_L3_02",
     name: "Terrace perimeter",
     category: "lighting",
-    floor: 3,
+    floor: "Floor 3",
     zone: "Outdoor",
     isOnline: true,
     isAvailable: true,
@@ -196,7 +193,7 @@ const initialDevices: BuildingDevice[] = [
     nodeCode: "BMS_HVAC_L1",
     name: "Floor 1 climate",
     category: "hvac",
-    floor: 1,
+    floor: "Floor 1",
     zone: "Mechanical",
     isOnline: false,
     isAvailable: false,
@@ -207,7 +204,7 @@ const initialDevices: BuildingDevice[] = [
     nodeCode: "BMS_HVAC_L2",
     name: "Floor 2 climate",
     category: "hvac",
-    floor: 2,
+    floor: "Floor 2",
     zone: "Mechanical",
     isOnline: false,
     isAvailable: false,
@@ -218,7 +215,7 @@ const initialDevices: BuildingDevice[] = [
     nodeCode: "BMS_ACC_L1",
     name: "Lobby entry",
     category: "access",
-    floor: 1,
+    floor: "Floor 1",
     zone: "Main Lobby",
     isOnline: false,
     isAvailable: false,
@@ -229,7 +226,7 @@ const initialDevices: BuildingDevice[] = [
     nodeCode: "CAM_L1_01",
     name: "Lobby overview",
     category: "cctv",
-    floor: 1,
+    floor: "Floor 1",
     zone: "Main Lobby",
     isOnline: false,
     isAvailable: false,
@@ -241,7 +238,7 @@ const initialDevices: BuildingDevice[] = [
     nodeCode: "CAM_L1_02",
     name: "Loading bay",
     category: "cctv",
-    floor: 1,
+    floor: "Floor 1",
     zone: "Service Entrance",
     isOnline: false,
     isAvailable: false,
@@ -269,7 +266,7 @@ export async function createBackendDevice(
     channel: input.channel,
     name: input.name,
     roomZone: input.zone,
-    floorNumber: input.floor,
+    floor: input.floor,
     category: categoryToApi[input.category],
     ratedWatt: input.ratedWattage ?? 0,
   });
@@ -287,18 +284,20 @@ export async function updateBackendDevice(
   const body: {
     name?: string;
     roomZone?: string;
+    floor?: string;
     category?: BackendDevice["category"];
     ratedWatt?: number;
   } = {};
   if (updates.name !== undefined) body.name = updates.name;
   if (updates.zone !== undefined) body.roomZone = updates.zone;
+  if (updates.floor !== undefined) body.floor = updates.floor;
   if (updates.category !== undefined) {
     body.category = categoryToApi[updates.category];
   }
   const wattage = updates.ratedWattage ?? updates.wattage;
   if (wattage !== undefined) body.ratedWatt = wattage;
   if (!Object.keys(body).length) {
-    throw new Error("The backend does not support changes to floor or controller wiring.");
+    throw new Error("The backend does not support changes to controller wiring.");
   }
   const device = await apiClient.patch<BackendDevice>(
     `/devices/${encodeURIComponent(deviceId)}`,

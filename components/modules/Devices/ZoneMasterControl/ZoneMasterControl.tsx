@@ -3,7 +3,7 @@
 import { useMemo } from "react";
 import { Power, Radio } from "lucide-react";
 import { Button, PanelCard, Select } from "@/components/core";
-import { ALL_ZONES, getZoneName, interpolate, TRANSLATIONS } from "@/lib";
+import { ALL_FLOORS, ALL_ZONES, getZoneName, interpolate, TRANSLATIONS } from "@/lib";
 import { useBuildingStore, useUiStore } from "@/store";
 import type { SwitchableDevice } from "@/types";
 import type { ZoneMasterControlProps } from "./ZoneMasterControl.interface";
@@ -25,9 +25,9 @@ export function ZoneMasterControl({
 	const t = TRANSLATIONS[locale];
 	const effectiveFloor =
 		floor ??
-		(selectedFloor === "All Floors"
+		(selectedFloor === ALL_FLOORS
 			? undefined
-			: Number(selectedFloor.replace("Floor ", "")));
+			: selectedFloor);
 	const zones = useMemo(
 		() =>
 			Array.from(

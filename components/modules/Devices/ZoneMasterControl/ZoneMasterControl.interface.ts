@@ -1,4 +1,4 @@
 export interface ZoneMasterControlProps {
-  floor?: number;
+  floor?: string;
   scope?: "devices" | "lights";
 }

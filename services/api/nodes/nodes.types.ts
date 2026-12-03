@@ -6,5 +6,5 @@ export interface CreateNodeInput {
   buildingId: string;
   hardwareUid: string;
   name: string;
-  floorNumber: number;
+  floor: string;
 }

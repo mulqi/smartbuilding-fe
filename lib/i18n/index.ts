@@ -3,7 +3,6 @@ export {
   ID,
   TRANSLATIONS,
   getDeviceName,
-  getFloorLabel,
   getScheduleName,
   getSystemName,
   getZoneName,

@@ -43,6 +43,7 @@ import { getTelemetryLogs, getTelemetrySummary } from "@/services/api/telemetry"
 import { USE_MOCK } from "@/services/http";
 import type { RealtimeEvent } from "@/services/realtime";
 import {
+  ALL_FLOORS,
   ALL_ZONES,
   getDeviceName,
   getZoneName,
@@ -112,7 +113,7 @@ interface BuildingState {
   removeDevice: (deviceId: string) => Promise<void>;
   applyRealtimeEvent: (event: RealtimeEvent) => void;
   setConnectionStatus: (status: "connected" | "disconnected") => void;
-  masterFloorOff: (floor?: number) => Promise<boolean>;
+  masterFloorOff: (floor?: string) => Promise<boolean>;
   emergencyMasterOff: () => Promise<void>;
 }
 
@@ -169,7 +170,7 @@ export const useBuildingStore = create<BuildingState>((set, get) => ({
   telemetryUpdatedAt: null,
   telemetryLogs: [],
   connectionStatus: USE_MOCK ? "connected" : "disconnected",
-  selectedFloor: "All Floors",
+  selectedFloor: ALL_FLOORS,
   selectedZone: ALL_ZONES,
   lastReconciledAt: null,
   setDashboardReady: (ready) => set({ dashboardReady: ready }),
@@ -191,7 +192,7 @@ export const useBuildingStore = create<BuildingState>((set, get) => ({
       telemetryUpdatedAt: null,
       telemetryLogs: [],
       connectionStatus: USE_MOCK ? "connected" : "disconnected",
-      selectedFloor: "All Floors",
+      selectedFloor: ALL_FLOORS,
       selectedZone: ALL_ZONES,
       lastReconciledAt: null,
     });
@@ -217,6 +218,7 @@ export const useBuildingStore = create<BuildingState>((set, get) => ({
         telemetryUpdatedAt: null,
         telemetryLogs: [],
         lastReconciledAt: null,
+        selectedFloor: ALL_FLOORS,
       });
     }
   },
@@ -230,7 +232,7 @@ export const useBuildingStore = create<BuildingState>((set, get) => ({
 
     try {
       const controllerNodes = await getControllerNodes(buildingId);
-      if (get().buildingId === buildingId) set({ controllerNodes });
+      if (get().buildingId === buildingId)       set({ controllerNodes });
     } catch (error) {
       toast.error(
         error instanceof Error
@@ -258,6 +260,7 @@ export const useBuildingStore = create<BuildingState>((set, get) => ({
           (account?.role === "SUPER_ADMIN" ? "GardaVolt HQ" : buildingId),
         address: account?.building?.address ?? null,
         timezone: "Asia/Jakarta",
+        floors: ["Floor 1", "Floor 2", "Floor 3"],
       };
       if (requestSequence === buildingFetchSequence) {
         const buildings = [building];
@@ -320,6 +323,7 @@ export const useBuildingStore = create<BuildingState>((set, get) => ({
                 name: account.building?.name ?? account.buildingId,
                 address: account.building?.address ?? null,
                 timezone: "Asia/Jakarta",
+                floors: [],
               }
             : undefined);
     const selectedBuildingId =
@@ -435,6 +439,7 @@ export const useBuildingStore = create<BuildingState>((set, get) => ({
         telemetryUpdatedAt: null,
         telemetryLogs: [],
         lastReconciledAt: null,
+        selectedFloor: ALL_FLOORS,
       });
     } else {
       set({
@@ -476,6 +481,7 @@ export const useBuildingStore = create<BuildingState>((set, get) => ({
         telemetryUpdatedAt: null,
         telemetryLogs: [],
         lastReconciledAt: null,
+        selectedFloor: ALL_FLOORS,
       });
     }
     try {
@@ -531,8 +537,8 @@ export const useBuildingStore = create<BuildingState>((set, get) => ({
           newlyCreatedNode = await createControllerNode({
             buildingId,
             hardwareUid: controllerId,
-            name: `Floor ${registration.floor} controller`,
-            floorNumber: registration.floor,
+            name: `${registration.floor} controller`,
+            floor: registration.floor,
           });
           node = newlyCreatedNode;
         }

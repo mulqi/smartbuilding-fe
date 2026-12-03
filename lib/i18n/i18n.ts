@@ -1,4 +1,3 @@
-import type { FloorFilter } from "../config/constants";
 import type { ScheduleRule, SystemCategory } from "@/types";
 
 export const EN = {
@@ -8,9 +7,6 @@ export const EN = {
 	},
 	floors: {
 		all: "All Floors",
-		floor1: "Floor 1",
-		floor2: "Floor 2",
-		floor3: "Floor 3",
 	},
 	sidebar: {
 		operations: "OPERATIONS",
@@ -405,6 +401,10 @@ export const EN = {
 		name: "Name",
 		address: "Address",
 		timezone: "Timezone",
+		floors: "Floors",
+		floorPlaceholder: "Enter a floor name",
+		addFloor: "Add floor",
+		removeFloor: "Remove floor",
 		actions: "Actions",
 		save: "Save Building",
 		cancel: "Cancel",
@@ -501,9 +501,6 @@ export const ID: TranslationDictionary = {
 	},
 	floors: {
 		all: "Semua Lantai",
-		floor1: "Lantai 1",
-		floor2: "Lantai 2",
-		floor3: "Lantai 3",
 	},
 	sidebar: {
 		operations: "OPERASIONAL",
@@ -899,6 +896,10 @@ export const ID: TranslationDictionary = {
 		name: "Nama",
 		address: "Alamat",
 		timezone: "Zona Waktu",
+		floors: "Lantai",
+		floorPlaceholder: "Masukkan nama lantai",
+		addFloor: "Tambah lantai",
+		removeFloor: "Hapus lantai",
 		actions: "Tindakan",
 		save: "Simpan Gedung",
 		cancel: "Batal",
@@ -1007,20 +1008,6 @@ export function getScheduleName(
 		return translations.schedules.seedNames.officeWorkday;
 	}
 	return schedule.name;
-}
-
-const FLOOR_KEYS: Record<FloorFilter, keyof TranslationDictionary["floors"]> = {
-	"All Floors": "all",
-	"Floor 1": "floor1",
-	"Floor 2": "floor2",
-	"Floor 3": "floor3",
-};
-
-export function getFloorLabel(
-	floor: FloorFilter,
-	translations: TranslationDictionary,
-): string {
-	return translations.floors[FLOOR_KEYS[floor]];
 }
 
 export function getDeviceName(

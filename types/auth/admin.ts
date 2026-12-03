@@ -6,6 +6,7 @@ export interface BuildingRecord {
   name: string;
   address: string | null;
   timezone: string;
+  floors: string[];
   _count?: { nodes: number; devices: number };
 }
 
@@ -17,7 +18,10 @@ export interface AdminAccount {
   role: UserRole;
   isActive: boolean;
   buildingId: string | null;
-  building?: Pick<BuildingRecord, "id" | "code" | "name" | "address"> | null;
+  building?: Pick<
+    BuildingRecord,
+    "id" | "code" | "name" | "address" | "floors"
+  > | null;
 }
 
 export interface UserRecord extends AdminAccount {
@@ -46,4 +50,5 @@ export interface BuildingInput {
   name: string;
   address: string | null;
   timezone: string;
+  floors: string[];
 }

@@ -21,7 +21,7 @@ export interface BaseDevice {
   mqttTopic?: string;
   name: string;
   category: SystemCategory;
-  floor: number;
+  floor: string;
   zone: string;
   isOnline: boolean;
   isAvailable: boolean;
@@ -51,7 +51,7 @@ export interface SwitchableDevice extends BaseDevice {
 export interface DeviceRegistrationInput {
   name: string;
   category: SystemCategory;
-  floor: number;
+  floor: string;
   zone: string;
   controllerId: string;
   channel: number;
@@ -99,7 +99,7 @@ export interface ControllerNode {
   buildingId: string;
   hardwareUid: string;
   name: string;
-  floorNumber: number;
+  floor: string;
   isOnline: boolean;
   ipAddress: string | null;
   wifiRssi: number | null;
@@ -112,6 +112,7 @@ export interface BackendBuilding {
   name: string;
   address: string | null;
   timezone: string;
+  floors: string[];
   _count?: { nodes: number; devices: number };
 }
 
@@ -122,7 +123,7 @@ export interface BackendDevice {
   channel: number;
   name: string;
   roomZone: string;
-  floorNumber: number;
+  floor: string;
   category: "LIGHTING" | "HVAC" | "POWER_OUTLET" | "SECURITY" | "OTHER";
   state: "ON" | "OFF";
   ratedWatt: number;
@@ -140,7 +141,6 @@ export interface BuildingOverview extends BackendBuilding {
     onlineNodes: number;
     totalCurrentWatts: number;
   };
-  floors: { floorNumber: number; devices: BackendDevice[] }[];
 }
 
 export interface BackendSchedule {
@@ -153,7 +153,7 @@ export interface BackendSchedule {
   isEnabled: boolean;
   device?: Pick<
     BackendDevice,
-    "id" | "name" | "floorNumber" | "roomZone" | "category" | "state"
+    "id" | "name" | "floor" | "roomZone" | "category" | "state"
   >;
 }
 
@@ -171,5 +171,5 @@ export interface TelemetryLog {
   source: string;
   note: string | null;
   createdAt: string;
-  device: Pick<BackendDevice, "id" | "name" | "floorNumber" | "roomZone">;
+  device: Pick<BackendDevice, "id" | "name" | "floor" | "roomZone">;
 }

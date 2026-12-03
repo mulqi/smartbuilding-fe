@@ -1,7 +1,8 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useState, type FormEvent, type KeyboardEvent } from "react";
 import { AnimatePresence, motion } from "framer-motion";
+import { X } from "lucide-react";
 import { Button } from "@/components/core";
 import { TRANSLATIONS } from "@/lib";
 import { useUiStore } from "@/store";
@@ -21,14 +22,20 @@ export function BuildingDialog({
     name: building?.name ?? "",
     address: building?.address ?? "",
     timezone: building?.timezone ?? "Asia/Jakarta",
+    floors: building?.floors ?? ["Floor 1"],
   }));
+  const [floorDraft, setFloorDraft] = useState("");
   const [saving, setSaving] = useState(false);
 
   const submit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     setSaving(true);
     try {
-      await onSave({ ...form, address: form.address?.trim() || null });
+      await onSave({
+        ...form,
+        address: form.address?.trim() || null,
+        floors: [...new Set(form.floors.map((floor) => floor.trim()).filter(Boolean))],
+      });
       onClose();
     } catch {
       return;
@@ -37,8 +44,27 @@ export function BuildingDialog({
     }
   };
 
-  const update = (key: keyof BuildingInput, value: string) =>
+  const update = (
+    key: "code" | "name" | "address" | "timezone",
+    value: string,
+  ) =>
     setForm((current) => ({ ...current, [key]: value }));
+  const addFloor = () => {
+    const floor = floorDraft.trim();
+    if (!floor) return;
+    setForm((current) =>
+      current.floors.includes(floor)
+        ? current
+        : { ...current, floors: [...current.floors, floor] },
+    );
+    setFloorDraft("");
+  };
+  const handleFloorKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
+    if (event.key === "Enter") {
+      event.preventDefault();
+      addFloor();
+    }
+  };
 
   return (
     <AnimatePresence>
@@ -82,11 +108,65 @@ export function BuildingDialog({
                   />
                 </label>
               ))}
+              <div className="space-y-2">
+                <label
+                  htmlFor="building-floor-draft"
+                  className="block text-xs font-medium text-text-secondary"
+                >
+                  {t.floors}
+                </label>
+                <div className="flex gap-2">
+                  <input
+                    id="building-floor-draft"
+                    value={floorDraft}
+                    onChange={(event) => setFloorDraft(event.target.value)}
+                    onKeyDown={handleFloorKeyDown}
+                    placeholder={t.floorPlaceholder}
+                    className="h-9 min-w-0 flex-1 rounded-md border border-border-subtle bg-bg-primary px-3 text-sm text-text-primary outline-none placeholder:text-text-muted focus:border-border-active"
+                  />
+                  <Button
+                    type="button"
+                    variant="secondary"
+                    size="sm"
+                    disabled={!floorDraft.trim()}
+                    onClick={addFloor}
+                  >
+                    {t.addFloor}
+                  </Button>
+                </div>
+                <div className="flex flex-wrap gap-2">
+                  {form.floors.map((floor) => (
+                    <span
+                      key={floor}
+                      className="inline-flex h-7 items-center gap-1.5 rounded border border-border-subtle bg-bg-primary px-2 font-telemetry text-[11px] text-text-secondary"
+                    >
+                      {floor}
+                      <button
+                        type="button"
+                        aria-label={`${t.removeFloor}: ${floor}`}
+                        onClick={() =>
+                          setForm((current) => ({
+                            ...current,
+                            floors: current.floors.filter((item) => item !== floor),
+                          }))
+                        }
+                        className="text-text-muted hover:text-text-primary"
+                      >
+                        <X size={12} strokeWidth={1.75} />
+                      </button>
+                    </span>
+                  ))}
+                </div>
+              </div>
               <div className="flex justify-end gap-2 pt-2">
                 <Button type="button" variant="secondary" onClick={onClose}>
                   {t.cancel}
                 </Button>
-                <Button type="submit" variant="primary" disabled={saving}>
+                <Button
+                  type="submit"
+                  variant="primary"
+                  disabled={saving || form.floors.length === 0}
+                >
                   {t.save}
                 </Button>
               </div>

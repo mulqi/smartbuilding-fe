@@ -5,9 +5,7 @@ import { createPortal } from "react-dom";
 import { AnimatePresence, motion } from "framer-motion";
 import { Button } from "@/components/core";
 import {
-  FLOORS,
   getDeviceName,
-  getFloorLabel,
   getZoneName,
   TRANSLATIONS,
 } from "@/lib";
@@ -71,7 +69,7 @@ export function DeleteDeviceModal({
                   </p>
                   <p className="mt-1 text-xs text-text-secondary">
                     {t.categories[device.category]} ·{" "}
-                    {getFloorLabel(FLOORS[device.floor] ?? FLOORS[0], t)} ·{" "}
+                    {device.floor} ·{" "}
                     {getZoneName(device.zone, t)}
                   </p>
                   <div className="mt-3 border-t border-border-subtle pt-3">

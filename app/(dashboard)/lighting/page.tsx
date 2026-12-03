@@ -8,8 +8,7 @@ import {
 } from "@/components";
 import { useFilteredDevices, useReconciliationTimestamp } from "@/hooks";
 import {
-	FLOORS,
-	getFloorLabel,
+	ALL_FLOORS,
 	groupDevicesByFloor,
 	interpolate,
 	TRANSLATIONS,
@@ -20,13 +19,16 @@ export default function LightingPage() {
 	const dashboardReady = useBuildingStore((state) => state.dashboardReady);
 	const devices = useFilteredDevices("lighting");
 	const selectedFloor = useBuildingStore((state) => state.selectedFloor);
+	const buildingFloors = useBuildingStore(
+		(state) => state.building?.floors ?? [],
+	);
 	const locale = useUiStore((state) => state.locale);
 	const t = TRANSLATIONS[locale];
 	const reconciliationTimestamp = useReconciliationTimestamp();
-	const floorGroups: [number, typeof devices][] =
-		selectedFloor === "All Floors"
-			? groupDevicesByFloor(devices)
-			: [[Number(selectedFloor.replace("Floor ", "")), devices]];
+	const floorGroups: [string, typeof devices][] =
+		selectedFloor === ALL_FLOORS
+			? groupDevicesByFloor(devices, buildingFloors)
+			: [[selectedFloor, devices]];
 
 	if (!dashboardReady) return <DashboardSkeleton />;
 
@@ -57,7 +59,7 @@ export default function LightingPage() {
 						<section key={floor}>
 							<div className="mb-3 flex items-center justify-between border-b border-border-subtle pb-2">
 								<h3 className="text-xs font-mono uppercase tracking-wider text-text-secondary">
-									{getFloorLabel(FLOORS[floor] ?? FLOORS[0], t)}
+									{floor}
 								</h3>
 								<span className="font-mono text-[10px] uppercase tracking-wider text-text-muted">
 									{interpolate(t.floorSections.nodeCount, {

@@ -10,7 +10,7 @@ import {
 	Power,
 } from "lucide-react";
 import { toast } from "sonner";
-import { FLOORS, getFloorLabel, TRANSLATIONS, type FloorFilter } from "@/lib";
+import { ALL_FLOORS, TRANSLATIONS, type FloorFilter } from "@/lib";
 import { useAuthStore, useBuildingStore, useUiStore } from "@/store";
 import {
 	AccountProfileModal,
@@ -28,6 +28,7 @@ export function Topbar({ className }: TopbarProps) {
 	const brokerStatus = useBuildingStore((state) => state.connectionStatus);
 	const brokerOnline = brokerStatus === "connected";
 	const selectedFloor = useBuildingStore((state) => state.selectedFloor);
+	const devices = useBuildingStore((state) => state.devices);
 	const buildings = useBuildingStore((state) => state.buildings);
 	const buildingsLoading = useBuildingStore((state) => state.buildingsLoading);
 	const activeBuildingId = useBuildingStore((state) => state.buildingId);
@@ -77,10 +78,16 @@ export function Topbar({ className }: TopbarProps) {
 			.join("")
 			.toUpperCase() || "GV";
 
-	const floorOptions = FLOORS.map((floor) => ({
-		value: floor,
-		label: getFloorLabel(floor, t),
-	}));
+	const availableFloors = Array.from(
+		new Set([
+			...(activeBuilding?.floors ?? []),
+			...devices.map((device) => device.floor),
+		]),
+	);
+	const floorOptions = [
+		{ value: ALL_FLOORS, label: t.floors.all },
+		...availableFloors.map((floor) => ({ value: floor, label: floor })),
+	];
 	const renderFloorSelect = (className: string) => (
 		<Select
 			options={floorOptions}

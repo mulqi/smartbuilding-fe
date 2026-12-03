@@ -13,7 +13,7 @@ export async function createControllerNode(input: {
   buildingId: string;
   hardwareUid: string;
   name: string;
-  floorNumber: number;
+  floor: string;
 }): Promise<ControllerNode> {
   return apiClient.post<ControllerNode>("/nodes", input);
 }

@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo } from "react";
-import { ALL_ZONES } from "@/lib";
+import { ALL_FLOORS, ALL_ZONES } from "@/lib";
 import { useBuildingStore } from "@/store";
 import type { SystemCategory } from "@/types";
 
@@ -13,8 +13,7 @@ export function useFilteredDevices(category?: SystemCategory) {
     () =>
       devices.filter(
         (device) =>
-          (selectedFloor === "All Floors" ||
-            device.floor === Number(selectedFloor.replace("Floor ", ""))) &&
+          (selectedFloor === ALL_FLOORS || device.floor === selectedFloor) &&
           (selectedZone === ALL_ZONES || device.zone === selectedZone) &&
           (!category || device.category === category),
       ),

@@ -4,9 +4,7 @@ import { useEffect, useMemo, useState, type FormEvent } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { Button, Select } from "@/components/core";
 import {
-  FLOORS,
   getDeviceName,
-  getFloorLabel,
   getScheduleName,
   getZoneName,
   interpolate,
@@ -107,11 +105,7 @@ function ScheduleDialogForm({
           label: interpolate(t.schedules.zoneOption, {
             zone: getZoneName(zone, t),
             category: t.categories.lighting,
-            floor: getFloorLabel(
-              FLOORS[lightingDevices.find((device) => device.zone === zone)?.floor ?? 0] ??
-                FLOORS[0],
-              t,
-            ),
+            floor: lightingDevices.find((device) => device.zone === zone)?.floor ?? "",
           }),
         }))
       : lightingDevices.map((device) => ({
@@ -119,7 +113,7 @@ function ScheduleDialogForm({
           label: interpolate(t.schedules.deviceOption, {
             name: getDeviceName(device.id, device.name, t),
             category: t.categories.lighting,
-            floor: getFloorLabel(FLOORS[device.floor] ?? FLOORS[0], t),
+            floor: device.floor,
           }),
         }));
 

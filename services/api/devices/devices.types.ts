@@ -8,7 +8,7 @@ export interface DeviceCreateInput {
   channel: number;
   name: string;
   roomZone: string;
-  floorNumber: number;
+  floor: string;
   category: SystemCategory;
   ratedWatt: number;
 }
@@ -16,6 +16,7 @@ export interface DeviceCreateInput {
 export interface DeviceUpdateInput {
   name?: string;
   roomZone?: string;
+  floor?: string;
   category?: SystemCategory;
   ratedWatt?: number;
 }

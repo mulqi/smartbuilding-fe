@@ -9,8 +9,9 @@ export function cn(...inputs: ClassValue[]): string {
 
 export function groupDevicesByFloor<T extends Pick<BuildingDevice, "floor">>(
   devices: T[],
-): [number, T[]][] {
-  const groups = new Map<number, T[]>();
+  buildingFloors: string[] = [],
+): [string, T[]][] {
+  const groups = new Map<string, T[]>();
 
   for (const device of devices) {
     const floorDevices = groups.get(device.floor);
@@ -21,7 +22,15 @@ export function groupDevicesByFloor<T extends Pick<BuildingDevice, "floor">>(
     }
   }
 
-  return [...groups.entries()].sort(([floorA], [floorB]) => floorA - floorB);
+  const floorOrder = new Map(buildingFloors.map((floor, index) => [floor, index]));
+  return [...groups.entries()].sort(([floorA], [floorB]) => {
+    const indexA = floorOrder.get(floorA);
+    const indexB = floorOrder.get(floorB);
+    if (indexA !== undefined || indexB !== undefined) {
+      return (indexA ?? Number.MAX_SAFE_INTEGER) - (indexB ?? Number.MAX_SAFE_INTEGER);
+    }
+    return floorA.localeCompare(floorB);
+  });
 }
 
 export function formatElapsedTime(
