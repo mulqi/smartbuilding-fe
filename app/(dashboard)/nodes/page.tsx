@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { Cpu, Pencil, Plus, Radio, Trash2 } from "lucide-react";
+import { toast } from "sonner";
 import {
 	AddDeviceModal,
 	Button,
@@ -24,6 +25,12 @@ import type { BuildingDevice } from "@/types";
 export default function NodesPage() {
 	const dashboardReady = useBuildingStore((state) => state.dashboardReady);
 	const nodes = useBuildingStore((state) => state.devices);
+	const controllerNodes = useBuildingStore((state) => state.controllerNodes);
+	const buildingId = useBuildingStore((state) => state.buildingId);
+	const building = useBuildingStore((state) => state.building);
+	const removeControllerNode = useBuildingStore(
+		(state) => state.removeControllerNode,
+	);
 	const removeDevice = useBuildingStore((state) => state.removeDevice);
 	const locale = useUiStore((state) => state.locale);
 	const role = useAuthStore((state) => state.adminUser?.role);
@@ -33,6 +40,52 @@ export default function NodesPage() {
 	const [addDeviceOpen, setAddDeviceOpen] = useState(false);
 	const [deviceToEdit, setDeviceToEdit] =
 		useState<BuildingDevice | null>(null);
+	const [deletingModuleId, setDeletingModuleId] = useState<string | null>(null);
+	const modules = controllerNodes.filter(
+		(module) => module.buildingId === buildingId,
+	);
+	const getConnectedDevices = (moduleId: string, hardwareUid: string) =>
+		nodes.filter((device) => {
+			const controllerId = device.controllerId ?? device.nodeCode;
+			return (
+				controllerId === hardwareUid ||
+				controllerId === moduleId ||
+				device.nodeCode === moduleId
+			);
+		});
+
+	const handleDeleteModule = async (
+		moduleId: string,
+		hardwareUid: string,
+	) => {
+		const controllerNode = modules.find((item) => item.id === moduleId);
+		if (!controllerNode || role === "OPERATOR") return;
+		const connectedDevices = getConnectedDevices(
+			controllerNode.id,
+			controllerNode.hardwareUid,
+		);
+		if (
+			connectedDevices.length > 0 ||
+			!window.confirm(`Remove unused module ${hardwareUid}?`)
+		) {
+			return;
+		}
+
+		setDeletingModuleId(moduleId);
+		try {
+			await removeControllerNode(moduleId);
+			toast.success("Technician module removed.");
+		} catch (error) {
+			toast.error(
+				error instanceof Error
+					? error.message
+					: "Technician module could not be removed.",
+			);
+		} finally {
+			setDeletingModuleId(null);
+		}
+	};
+
 	if (!dashboardReady) return <DashboardSkeleton />;
 
 	return (
@@ -150,6 +203,104 @@ export default function NodesPage() {
 					</tbody>
 				</table>
 			</PanelCard>
+			<section aria-labelledby="technician-modules-title" className="space-y-3">
+				<div className="flex items-center justify-between gap-3">
+					<div>
+						<h2
+							id="technician-modules-title"
+							className="text-sm font-medium uppercase tracking-wider text-text-secondary"
+						>
+							Technician Modules
+						</h2>
+						<p className="mt-1 text-xs text-text-muted">
+							Active building:{" "}
+							<span className="font-telemetry">
+								{building?.code ?? buildingId ?? "—"}
+							</span>
+						</p>
+					</div>
+					<span className="font-telemetry text-[10px] text-text-muted">
+						{String(modules.length).padStart(2, "0")}
+					</span>
+				</div>
+				<PanelCard padding="sm">
+					{modules.length ? (
+						<ul className="divide-y divide-border-subtle">
+							{modules.map((module) => {
+								const usedPorts = getConnectedDevices(
+									module.id,
+									module.hardwareUid,
+								).length;
+								const isInUse = usedPorts > 0;
+								return (
+									<li
+										key={module.id}
+										className="flex flex-wrap items-center justify-between gap-3 py-3 first:pt-0 last:pb-0"
+									>
+										<div className="flex min-w-0 flex-1 items-start gap-3">
+											<Cpu
+												size={16}
+												className="mt-0.5 shrink-0 text-text-secondary"
+												strokeWidth={1.75}
+											/>
+											<div className="min-w-0 space-y-1">
+												<div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+													<span className="truncate text-sm font-medium text-text-primary">
+														{module.name}
+													</span>
+													<StatusBadge
+														status={module.isOnline ? "online" : "offline"}
+														label={
+															module.isOnline
+																? t.devices.online
+																: t.devices.offline
+														}
+													/>
+												</div>
+												<p className="break-all font-telemetry text-xs text-text-secondary">
+													{module.hardwareUid}
+												</p>
+												<p className="flex flex-wrap gap-x-3 text-[11px] text-text-muted">
+													<span>IP {module.ipAddress ?? "—"}</span>
+													<span>
+														RSSI{" "}
+														{module.wifiRssi === null
+															? "—"
+															: `${module.wifiRssi} dBm`}
+													</span>
+													<span>{`${usedPorts} / 8 ports used`}</span>
+												</p>
+											</div>
+										</div>
+										{role !== "OPERATOR" && (
+											<button
+												type="button"
+												aria-label={`Remove technician module ${module.hardwareUid}`}
+												title={
+													isInUse
+														? "Remove connected devices first"
+														: "Remove technician module"
+												}
+												disabled={isInUse || deletingModuleId === module.id}
+												onClick={() =>
+													void handleDeleteModule(module.id, module.hardwareUid)
+												}
+												className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-md border border-border-subtle text-text-muted transition-colors hover:border-signal-crimson/40 hover:text-signal-crimson disabled:cursor-not-allowed disabled:opacity-40"
+											>
+												<Trash2 size={15} strokeWidth={1.75} />
+											</button>
+										)}
+									</li>
+								);
+							})}
+						</ul>
+					) : (
+						<p className="py-2 text-sm text-text-muted">
+							No technician modules registered for this building.
+						</p>
+					)}
+				</PanelCard>
+			</section>
 			<DeleteDeviceModal
 				device={deviceToRemove}
 				open={deviceToRemove !== null}

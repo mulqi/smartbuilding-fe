@@ -35,7 +35,7 @@ import {
 } from "@/services/api/schedules";
 import {
   createControllerNode,
-  deleteControllerNode,
+  deleteControllerNode as deleteControllerNodeRequest,
   getControllerNodes,
 } from "@/services/api/nodes";
 import { getBuildingOverview, getBuildings } from "@/services/api/buildings";
@@ -93,6 +93,7 @@ interface BuildingState {
   resetForLogout: () => void;
   refreshTelemetrySummary: () => Promise<void>;
   restoreActiveBuildingId: () => void;
+  removeControllerNode: (nodeId: string) => Promise<void>;
   setAvailableBuildings: (buildings: BackendBuilding[]) => void;
   setActiveBuilding: (buildingId: string) => Promise<void>;
   addDevice: (device: DeviceRegistrationInput) => Promise<boolean>;
@@ -217,6 +218,25 @@ export const useBuildingStore = create<BuildingState>((set, get) => ({
         telemetryLogs: [],
         lastReconciledAt: null,
       });
+    }
+  },
+  removeControllerNode: async (nodeId) => {
+    const buildingId = get().buildingId;
+    await deleteControllerNodeRequest(nodeId);
+    set((state) => ({
+      controllerNodes: state.controllerNodes.filter((node) => node.id !== nodeId),
+    }));
+    if (!buildingId) return;
+
+    try {
+      const controllerNodes = await getControllerNodes(buildingId);
+      if (get().buildingId === buildingId) set({ controllerNodes });
+    } catch (error) {
+      toast.error(
+        error instanceof Error
+          ? error.message
+          : TRANSLATIONS[useUiStore.getState().locale].notifications.loadFailed,
+      );
     }
   },
   fetchDevices: async () => {
@@ -542,7 +562,7 @@ export const useBuildingStore = create<BuildingState>((set, get) => ({
     } catch (error) {
       if (newlyCreatedNode) {
         try {
-          await deleteControllerNode(newlyCreatedNode.id);
+          await deleteControllerNodeRequest(newlyCreatedNode.id);
         } catch (cleanupError) {
           console.error("Could not remove controller node after device registration failed", cleanupError);
         }
