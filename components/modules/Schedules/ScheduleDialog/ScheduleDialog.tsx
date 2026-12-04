@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState, type FormEvent } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { Button, Select } from "@/components/core";
+import { Button, Select, TimePicker } from "@/components/core";
 import {
   getDeviceName,
   getScheduleName,
@@ -10,7 +10,7 @@ import {
   interpolate,
   TRANSLATIONS,
 } from "@/lib";
-import { useUiStore } from "@/store";
+import { useBuildingStore, useUiStore } from "@/store";
 import type {
   ScheduleDay,
   ScheduleTargetType,
@@ -57,6 +57,8 @@ function ScheduleDialogForm({
 }: Omit<ScheduleDialogProps, "open">) {
   const locale = useUiStore((state) => state.locale);
   const t = TRANSLATIONS[locale];
+  const buildingTimezone =
+    useBuildingStore((state) => state.building?.timezone) ?? "Asia/Jakarta";
   const lightingDevices = useMemo(
     () =>
       devices.filter(
@@ -329,43 +331,45 @@ function ScheduleDialogForm({
                 )}
               </div>
 
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                 <div>
-                  <label
-                    htmlFor="schedule-on-time"
-                    className="mb-1.5 block text-xs font-medium text-text-secondary"
-                  >
-                    {t.schedules.onTime}
-                  </label>
-                  <input
-                    id="schedule-on-time"
-                    type="time"
-                    step={60}
+                  <div className="mb-1.5 flex flex-wrap items-baseline justify-between gap-x-2 gap-y-1">
+                    <span className="text-xs font-medium text-text-secondary">
+                      {t.schedules.onTime}
+                    </span>
+                    <span className="font-mono text-[10px] text-text-muted">
+                      {buildingTimezone}
+                    </span>
+                  </div>
+                  <TimePicker
                     value={onTime}
-                    onChange={(event) => {
-                      setOnTime(event.target.value);
+                    onChange={(value) => {
+                      setOnTime(value);
                       setError("");
                     }}
-                    className="h-10 w-full rounded-md border border-border-subtle bg-bg-primary px-3 font-mono text-sm tabular-nums text-text-primary outline-none focus:border-border-active"
+                    ariaLabel={t.schedules.onTime}
+                    hourLabel={t.schedules.hour}
+                    minuteLabel={t.schedules.minute}
                   />
                 </div>
                 <div>
-                  <label
-                    htmlFor="schedule-off-time"
-                    className="mb-1.5 block text-xs font-medium text-text-secondary"
-                  >
-                    {t.schedules.offTime}
-                  </label>
-                  <input
-                    id="schedule-off-time"
-                    type="time"
-                    step={60}
+                  <div className="mb-1.5 flex flex-wrap items-baseline justify-between gap-x-2 gap-y-1">
+                    <span className="text-xs font-medium text-text-secondary">
+                      {t.schedules.offTime}
+                    </span>
+                    <span className="font-mono text-[10px] text-text-muted">
+                      {buildingTimezone}
+                    </span>
+                  </div>
+                  <TimePicker
                     value={offTime}
-                    onChange={(event) => {
-                      setOffTime(event.target.value);
+                    onChange={(value) => {
+                      setOffTime(value);
                       setError("");
                     }}
-                    className="h-10 w-full rounded-md border border-border-subtle bg-bg-primary px-3 font-mono text-sm tabular-nums text-text-primary outline-none focus:border-border-active"
+                    ariaLabel={t.schedules.offTime}
+                    hourLabel={t.schedules.hour}
+                    minuteLabel={t.schedules.minute}
                   />
                 </div>
               </div>
