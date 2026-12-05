@@ -52,7 +52,7 @@ export default function BuildingsPage() {
 	useEffect(() => {
 		if (!hasHydrated) return;
 		if (account?.role !== "SUPER_ADMIN") {
-			router.replace("/");
+			router.replace("/overview");
 			return;
 		}
 		const timeout = window.setTimeout(() => void loadBuildings(), 0);

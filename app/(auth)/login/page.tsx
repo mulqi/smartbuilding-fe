@@ -163,7 +163,7 @@ export default function LoginPage() {
 			localStorage.removeItem(LOGIN_ATTEMPTS_KEY);
 			setAttemptState({ failedAttempts: 0, lockoutUntil: 0 });
 			toast.success(t.loginPage.signedIn);
-			router.replace("/");
+			router.replace("/overview");
 		} catch (error) {
 			if (error instanceof ApiClientError && error.status === 401) {
 				const failedAttempts = attemptState.failedAttempts + 1;

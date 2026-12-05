@@ -113,7 +113,7 @@ export default function UsersPage() {
       account?.role !== "SUPER_ADMIN" &&
       account?.role !== "BUILDING_ADMIN"
     ) {
-      router.replace("/");
+      router.replace("/overview");
       return;
     }
     const timeout = window.setTimeout(() => void load(), 0);

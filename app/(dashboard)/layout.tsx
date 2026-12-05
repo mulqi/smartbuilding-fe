@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
+import type { ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import {
@@ -13,7 +14,9 @@ import { TRANSLATIONS } from "@/lib";
 import { realtimeService } from "@/services/realtime";
 import { useAuthStore, useBuildingStore, useUiStore } from "@/store";
 
-export default function DashboardLayout({ children }: LayoutProps<"/">) {
+export default function DashboardLayout({
+  children,
+}: Readonly<{ children: ReactNode }>) {
   const router = useRouter();
   const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
   const hasHydrated = useAuthStore((state) => state.hasHydrated);

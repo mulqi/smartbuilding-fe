@@ -32,7 +32,7 @@ const activeItems: {
 	href: string;
 	icon: LucideIcon;
 }[] = [
-	{ id: "overview", label: "overview", href: "/", icon: Grid2X2 },
+	{ id: "overview", label: "overview", href: "/overview", icon: Grid2X2 },
 	{
 		id: "lighting",
 		label: "lightingPower",
@@ -114,7 +114,7 @@ export function Sidebar({ className }: SidebarProps) {
 					className={`flex h-14 shrink-0 items-center border-b border-border-subtle ${isCollapsed ? "justify-center" : "justify-between px-4"}`}
 				>
 					<Link
-						href="/"
+						href="/overview"
 						aria-label={t.sidebar.brandHome}
 						onClick={closeAfterNavigation}
 						className="flex items-center gap-2.5 overflow-hidden"
