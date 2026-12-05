@@ -58,14 +58,14 @@ export function BuildingCutawaySvg() {
 							<path
 								d={`M268 ${y + 35}h25v-12h18v23h24`}
 								fill="none"
-								stroke={floor.active ? "#0d9488" : "#94a3b8"}
+								stroke={floor.active ? "#f59e0b" : "#94a3b8"}
 								strokeWidth="1.5"
 							/>
 							<circle
 								cx="336"
 								cy={y + 46}
 								r="4"
-								fill={floor.active ? "#10b981" : "#f59e0b"}
+								fill={floor.active ? "#fbbf24" : "#94a3b8"}
 							/>
 							<text
 								className="diagram-mono"
@@ -81,7 +81,7 @@ export function BuildingCutawaySvg() {
 							<text
 								x="372"
 								y={y + 48}
-								fill={floor.active ? "#0f766e" : "#b45309"}
+								fill={floor.active ? "#92400e" : "#64748b"}
 								fontSize="8"
 								fontWeight="650"
 								letterSpacing="0.4"
@@ -91,7 +91,7 @@ export function BuildingCutawaySvg() {
 						</g>
 					);
 				})}
-				<path d="M106 68h24m-24 80h24m-24 80h24m-24 80h24m-24 80h24" stroke="#0d9488" strokeWidth="2" />
+				<path d="M106 68h24m-24 80h24m-24 80h24m-24 80h24m-24 80h24" stroke="#f59e0b" strokeWidth="2" />
 				<text x="88" y="510" fill="#64748b" fontSize="8" letterSpacing="1">
 					ILLUSTRATIVE ZONING · FLOOR NAMES ARE CONFIGURABLE
 				</text>

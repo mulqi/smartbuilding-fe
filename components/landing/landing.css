@@ -3,10 +3,12 @@
 	--landing-slate: #0d131d;
 	--landing-slate-2: #111925;
 	--landing-line: rgba(255, 255, 255, 0.08);
-	--landing-line-hover: rgba(20, 184, 166, 0.35);
-	--landing-teal: #14b8a6;
-	--landing-teal-dark: #0d9488;
+	--landing-line-hover: rgba(56, 189, 248, 0.35);
 	--landing-amber: #f59e0b;
+	--landing-amber-hover: #d97706;
+	--landing-highlight: #fbbf24;
+	--landing-blue: #38bdf8;
+	--landing-blue-deep: #0284c7;
 	--landing-emerald: #10b981;
 	--landing-text: #f8fafc;
 	--landing-muted: #94a3b8;
@@ -84,7 +86,7 @@
 	bottom: -7px;
 	left: 0;
 	height: 1px;
-	background: var(--landing-teal);
+	background: var(--landing-blue);
 	content: "";
 	transform: scaleX(0);
 	transform-origin: right;
@@ -126,10 +128,10 @@
 	align-items: center;
 	justify-content: center;
 	padding: 0 20px;
-	border: 1px solid var(--landing-teal);
+	border: 1px solid var(--landing-amber);
 	border-radius: 999px;
-	background: var(--landing-teal);
-	color: #04100e;
+	background: var(--landing-amber);
+	color: #181006;
 	font-size: 12px;
 	font-weight: 800;
 	text-decoration: none;
@@ -140,8 +142,8 @@
 }
 
 .landing-pill:hover {
-	border-color: #5eead4;
-	background: #5eead4;
+	border-color: var(--landing-amber-hover);
+	background: var(--landing-amber-hover);
 	transform: translateY(-1px);
 }
 
@@ -169,7 +171,8 @@
 	padding: 148px 0 92px;
 	border-bottom: 1px solid var(--landing-line);
 	background:
-		radial-gradient(ellipse 42% 18% at 50% 78%, rgba(20, 184, 166, 0.09), transparent 68%),
+		radial-gradient(ellipse 38% 18% at 50% 76%, rgba(245, 158, 11, 0.09), transparent 70%),
+		radial-gradient(ellipse 44% 24% at 50% 43%, rgba(56, 189, 248, 0.07), transparent 72%),
 		linear-gradient(180deg, #090d14 0%, var(--landing-obsidian) 84%);
 }
 
@@ -192,11 +195,11 @@
 	left: 50%;
 	width: min(780px, 82vw);
 	height: 190px;
-	border-top: 1px solid rgba(45, 212, 191, 0.32);
+	border-top: 1px solid rgba(251, 191, 36, 0.42);
 	border-radius: 50% 50% 0 0;
 	box-shadow:
-		0 -12px 34px rgba(20, 184, 166, 0.06),
-		0 -1px 14px rgba(20, 184, 166, 0.11);
+		0 -12px 34px rgba(245, 158, 11, 0.07),
+		0 -1px 14px rgba(56, 189, 248, 0.1);
 	transform: translateX(-50%);
 	animation: landing-horizon-breathe 5s ease-in-out infinite;
 	pointer-events: none;
@@ -219,10 +222,10 @@
 	gap: 9px;
 	margin: 0 0 21px;
 	padding: 7px 12px;
-	border: 1px solid rgba(20, 184, 166, 0.24);
+	border: 1px solid rgba(56, 189, 248, 0.24);
 	border-radius: 999px;
-	background: rgba(20, 184, 166, 0.05);
-	color: #99f6e4;
+	background: rgba(56, 189, 248, 0.05);
+	color: #7dd3fc;
 	font-family: var(--font-jetbrains-mono), monospace;
 	font-size: 9px;
 	font-weight: 750;
@@ -234,8 +237,8 @@
 	width: 6px;
 	height: 6px;
 	border-radius: 50%;
-	background: var(--landing-emerald);
-	box-shadow: 0 0 12px rgba(16, 185, 129, 0.75);
+	background: var(--landing-blue);
+	box-shadow: 0 0 12px rgba(56, 189, 248, 0.45);
 	content: "";
 }
 
@@ -423,7 +426,7 @@
 	flex: 1;
 	min-width: 4px;
 	border-radius: 2px 2px 0 0;
-	background: linear-gradient(180deg, #fbbf24 0%, #d97706 100%);
+	background: linear-gradient(180deg, var(--landing-highlight) 0%, var(--landing-amber-hover) 100%);
 	transition: height 180ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
@@ -461,12 +464,12 @@
 }
 
 .telemetry-channel button[aria-pressed="true"] {
-	border-color: var(--landing-teal);
-	background: var(--landing-teal-dark);
+	border-color: var(--landing-amber);
+	background: var(--landing-amber-hover);
 }
 
 .telemetry-channel button:focus-visible {
-	outline: 2px solid #5eead4;
+	outline: 2px solid var(--landing-blue);
 	outline-offset: 2px;
 }
 
@@ -502,7 +505,7 @@
 	flex: 0 0 auto;
 	margin-top: 3px;
 	border-radius: 50%;
-	background: var(--landing-emerald);
+	background: var(--landing-blue);
 }
 
 .telemetry-feed-time {
@@ -535,7 +538,7 @@
 .landing-section-kicker {
 	display: block;
 	margin-bottom: 12px;
-	color: var(--landing-teal);
+	color: var(--landing-blue);
 	font-family: var(--font-jetbrains-mono), monospace;
 	font-size: 9px;
 	font-weight: 800;
@@ -589,10 +592,10 @@
 	height: 40px;
 	align-items: center;
 	justify-content: center;
-	border: 1px solid rgba(20, 184, 166, 0.16);
+	border: 1px solid rgba(56, 189, 248, 0.18);
 	border-radius: 6px;
-	background: rgba(20, 184, 166, 0.06);
-	color: var(--landing-teal);
+	background: rgba(56, 189, 248, 0.06);
+	color: var(--landing-blue);
 }
 
 .landing-feature-icon svg {
@@ -661,8 +664,8 @@
 }
 
 .landing-domain-dot.is-active {
-	background: var(--landing-emerald);
-	box-shadow: 0 0 12px rgba(16, 185, 129, 0.5);
+	background: var(--landing-blue);
+	box-shadow: 0 0 12px rgba(56, 189, 248, 0.38);
 }
 
 .landing-domain-item > span:not(.landing-domain-dot) {
@@ -727,7 +730,7 @@
 }
 
 .landing-bento-index {
-	color: var(--landing-teal);
+	color: var(--landing-amber);
 	font-family: var(--font-jetbrains-mono), monospace;
 	font-size: 8px;
 	font-weight: 800;
@@ -857,7 +860,7 @@
 
 .landing-code-panel code {
 	overflow-wrap: anywhere;
-	color: #b8e5df;
+	color: #7dd3fc;
 	font-family: var(--font-jetbrains-mono), monospace;
 	font-size: 10px;
 	font-variant-numeric: tabular-nums;
@@ -898,7 +901,7 @@
 }
 
 .landing-faq-item button > span:last-child {
-	color: var(--landing-teal);
+	color: var(--landing-blue);
 	font-family: var(--font-jetbrains-mono), monospace;
 	font-size: 18px;
 }
@@ -974,7 +977,7 @@
 }
 
 .landing-footer-grid a:hover {
-	color: var(--landing-teal);
+	color: var(--landing-blue);
 }
 
 .landing-status {
@@ -989,8 +992,8 @@
 	width: 7px;
 	height: 7px;
 	border-radius: 50%;
-	background: var(--landing-emerald);
-	box-shadow: 0 0 10px rgba(16, 185, 129, 0.42);
+	background: var(--landing-blue);
+	box-shadow: 0 0 10px rgba(56, 189, 248, 0.38);
 }
 
 .landing-footer-bottom {

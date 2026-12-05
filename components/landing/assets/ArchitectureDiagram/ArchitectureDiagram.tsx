@@ -20,19 +20,19 @@ export function ArchitectureDiagram() {
 						refY="4"
 						orient="auto"
 					>
-						<path d="M0 0 8 4 0 8" fill="none" stroke="#14b8a6" strokeWidth="1.5" />
+						<path d="M0 0 8 4 0 8" fill="none" stroke="#38bdf8" strokeWidth="1.5" />
 					</marker>
 				</defs>
 				<path
 					d="M324 169H389M660 169H724"
 					className="landing-architecture-flow"
 					fill="none"
-					stroke="#14b8a6"
+					stroke="#38bdf8"
 					strokeDasharray="5 6"
 					strokeWidth="1.5"
 					markerEnd="url(#architecture-arrow)"
 				/>
-				<circle r="3" fill="#5eead4">
+				<circle r="3" fill="#38bdf8">
 					<animateMotion dur="2.4s" repeatCount="indefinite" path="M324 169H389M660 169H724" />
 				</circle>
 				<path
@@ -43,10 +43,10 @@ export function ArchitectureDiagram() {
 					strokeWidth="1"
 					markerEnd="url(#architecture-arrow)"
 				/>
-				<text x="355" y="151" fill="#80d9d1" fontSize="10" textAnchor="middle">
+				<text x="355" y="151" fill="#7dd3fc" fontSize="10" textAnchor="middle">
 					DEVICE EVENTS
 				</text>
-				<text x="692" y="151" fill="#80d9d1" fontSize="10" textAnchor="middle">
+				<text x="692" y="151" fill="#7dd3fc" fontSize="10" textAnchor="middle">
 					LIVE UPDATES
 				</text>
 				<text x="355" y="209" fill="#94a3b8" fontSize="9" textAnchor="middle">
@@ -58,12 +58,12 @@ export function ArchitectureDiagram() {
 
 				<g transform="translate(40 73)">
 					<rect width="284" height="188" rx="5" fill="#111c2c" stroke="#3b4b60" />
-					<text x="20" y="28" fill="#5eead4" fontSize="10" fontWeight="700" letterSpacing="1.4">
+					<text x="20" y="28" fill="#fbbf24" fontSize="10" fontWeight="700" letterSpacing="1.4">
 						01 / EDGE HARDWARE
 					</text>
 					<rect x="20" y="47" width="244" height="74" rx="4" fill="#182538" stroke="#36485e" />
-					<rect x="35" y="65" width="39" height="39" rx="3" fill="#0b1120" stroke="#14b8a6" />
-					<path d="M45 87h19m-15-9h11m-8 18h5" stroke="#5eead4" strokeWidth="1.5" />
+					<rect x="35" y="65" width="39" height="39" rx="3" fill="#0b1120" stroke="#f59e0b" />
+					<path d="M45 87h19m-15-9h11m-8 18h5" stroke="#fbbf24" strokeWidth="1.5" />
 					<text x="87" y="76" fill="#e2e8f0" fontSize="12" fontWeight="650">
 						ESP32 relay node
 					</text>
@@ -81,7 +81,7 @@ export function ArchitectureDiagram() {
 
 				<g transform="translate(389 73)">
 					<rect width="271" height="188" rx="5" fill="#111c2c" stroke="#3b4b60" />
-					<text x="20" y="28" fill="#5eead4" fontSize="10" fontWeight="700" letterSpacing="1.4">
+					<text x="20" y="28" fill="#38bdf8" fontSize="10" fontWeight="700" letterSpacing="1.4">
 						02 / BACKEND SERVICES
 					</text>
 					<rect x="20" y="47" width="231" height="48" rx="4" fill="#182538" stroke="#36485e" />
@@ -93,8 +93,8 @@ export function ArchitectureDiagram() {
 						Buildings · devices · schedules
 					</text>
 					<rect x="20" y="105" width="231" height="48" rx="4" fill="#182538" stroke="#36485e" />
-					<circle cx="49" cy="129" r="10" fill="none" stroke="#14b8a6" strokeWidth="1.4" />
-					<path d="M39 129h20m-10-10v20" stroke="#14b8a6" strokeWidth="1.1" />
+					<circle cx="49" cy="129" r="10" fill="none" stroke="#38bdf8" strokeWidth="1.4" />
+					<path d="M39 129h20m-10-10v20" stroke="#38bdf8" strokeWidth="1.1" />
 					<text x="75" y="125" fill="#e2e8f0" fontSize="11" fontWeight="650">
 						Socket.IO events
 					</text>
@@ -108,12 +108,12 @@ export function ArchitectureDiagram() {
 
 				<g transform="translate(724 73)">
 					<rect width="284" height="188" rx="5" fill="#111c2c" stroke="#3b4b60" />
-					<text x="20" y="28" fill="#5eead4" fontSize="10" fontWeight="700" letterSpacing="1.4">
+					<text x="20" y="28" fill="#38bdf8" fontSize="10" fontWeight="700" letterSpacing="1.4">
 						03 / GARDAVOLT BMS
 					</text>
 					<rect x="20" y="47" width="244" height="74" rx="4" fill="#182538" stroke="#36485e" />
 					<rect x="35" y="62" width="42" height="43" rx="3" fill="#0b1120" stroke="#64748b" />
-					<path d="M40 94V81h7v13m4 0V73h7v21m4 0V84h7v10" fill="none" stroke="#14b8a6" strokeWidth="1.5" />
+					<path d="M40 94V81h7v13m4 0V73h7v21m4 0V84h7v10" fill="none" stroke="#38bdf8" strokeWidth="1.5" />
 					<text x="88" y="76" fill="#e2e8f0" fontSize="12" fontWeight="650">
 						Operator console
 					</text>
