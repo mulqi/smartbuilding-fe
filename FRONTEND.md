@@ -33,7 +33,12 @@ yarn add zustand framer-motion lucide-react cmdk sonner clsx tailwind-merge
 5. **Hierarchical Barrel Exports (`index.ts`):**
    Every component lives in its own folder with `[Name].tsx`, `[Name].interface.ts`, and `index.ts`, re-exported up through every parent directory to `components/index.ts`.
 
-6. Git & Commit Message Convention
+6. **Public Marketing and Authenticated Operations:**
+   - `app/(marketing)/page.tsx` owns the public `/` landing page and uses a lightweight marketing layout. It must not mount the authenticated dashboard shell or its realtime connection.
+   - Operational pages live in `app/(dashboard)/`; the overview route is `/overview`. `proxy.ts` protects operational routes while leaving `/` public.
+   - Keep landing styles and the Industrial IoT palette scoped to `components/landing/`. Label local interactive previews as illustrative, and do not claim firmware, broker, or physical-switch behavior unless confirmed by the backend and device implementation.
+
+7. Git & Commit Message Convention
 After completing any requested feature or fix and verifying there are zero TypeScript errors:
 1. Stage all changes (`git add .`).
 2. Write a concise, descriptive commit message following Conventional Commits (`feat:`, `fix:`, `style:`, `refactor:`) with a short bullet body if multiple files were modified.
@@ -46,12 +51,16 @@ After completing any requested feature or fix and verifying there are zero TypeS
 ```text
 smartbuilding-fe/
 ├── app/
+│   ├── (marketing)/
+│   │   ├── layout.tsx
+│   │   └── page.tsx                     # Public landing page: /
 │   ├── (auth)/
 │   │   └── login/
 │   │       └── page.tsx
 │   ├── (dashboard)/
 │   │   ├── layout.tsx
-│   │   ├── page.tsx                     # Overview: Lighting controls + Preview cards (CCTV, HVAC, Access)
+│   │   ├── overview/
+│   │   │   └── page.tsx                 # Authenticated overview: /overview
 │   │   ├── lighting/
 │   │   │   └── page.tsx                 # Full active Lighting control view
 │   │   └── nodes/
@@ -64,6 +73,7 @@ smartbuilding-fe/
 │   └── images/
 │
 ├── components/
+│   ├── landing/                         # Public marketing UI and bespoke SVG illustrations
 │   ├── core/
 │   │   ├── Action/
 │   │   │   ├── Button/
@@ -208,7 +218,7 @@ smartbuilding-fe/
 │   │   └── index.ts
 │   └── index.ts
 │
-├── DESIGN.md
+├── DESIGN.md                            # Optional design reference when present
 └── FRONTEND.md
 ````
 
