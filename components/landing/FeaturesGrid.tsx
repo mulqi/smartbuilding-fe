@@ -1,6 +1,10 @@
 import { MotionCard, Reveal } from "./MotionPrimitives";
 
-function TechnicalIcon({ name }: { name: "relay" | "schedule" | "rbac" | "switch" | "energy" | "floor" }) {
+function TechnicalIcon({
+	name,
+}: {
+	name: "relay" | "schedule" | "rbac" | "switch" | "energy" | "floor";
+}) {
 	const paths = {
 		relay: (
 			<>
@@ -39,8 +43,19 @@ function TechnicalIcon({ name }: { name: "relay" | "schedule" | "rbac" | "switch
 	};
 
 	return (
-		<span className="landing-feature-icon" aria-hidden="true">
-			<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+		<span
+			className="inline-flex h-10 w-10 items-center justify-center rounded-md border border-sky-400/20 bg-sky-400/6 text-sky-400"
+			aria-hidden="true"
+		>
+			<svg
+				className="h-5.25 w-5.25"
+				viewBox="0 0 24 24"
+				fill="none"
+				stroke="currentColor"
+				strokeWidth="1.5"
+				strokeLinecap="round"
+				strokeLinejoin="round"
+			>
 				{paths[name]}
 			</svg>
 		</span>
@@ -88,28 +103,44 @@ const features = [
 
 export function FeaturesGrid() {
 	return (
-		<section className="landing-section" id="capabilities" aria-labelledby="capabilities-title">
-			<div className="landing-container">
-				<Reveal className="landing-section-heading landing-section-heading-split">
+		<section
+			className="border-b border-white/8 py-16 md:py-24"
+			id="capabilities"
+			aria-labelledby="capabilities-title"
+		>
+			<div className="mx-auto w-[min(1180px,calc(100%-32px))] md:w-[min(1180px,calc(100%-48px))]">
+				<Reveal className="mb-8 grid grid-cols-1 items-end gap-7 md:grid-cols-[minmax(0,1.35fr)_minmax(280px,0.65fr)] md:gap-11">
 					<div>
-						<span className="landing-section-kicker">Platform capabilities</span>
-						<h2 id="capabilities-title">Enterprise IoT BMS Capabilities Built for Multi-Floor Facilities</h2>
+						<span className="mb-3 block font-mono text-[9px] font-extrabold tracking-[0.11em] text-sky-400 uppercase">
+							Platform capabilities
+						</span>
+						<h2
+							id="capabilities-title"
+							className="max-w-190 text-[clamp(34px,4.2vw,52px)] font-semibold leading-[1.06] tracking-[-0.035em] text-slate-50 text-balance"
+						>
+							Enterprise IoT BMS Capabilities Built for Multi-Floor Facilities
+						</h2>
 					</div>
-					<p>
-						Facility operations connected from controller node status to scheduled
-						actions and hourly energy records.
+					<p className="mb-0.5 text-[13px] leading-[1.75] text-slate-400">
+						Facility operations connected from controller node status to
+						scheduled actions and hourly energy records.
 					</p>
 				</Reveal>
-				<div className="landing-feature-grid">
+
+				<div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
 					{features.map((feature, index) => (
 						<MotionCard
-							className="landing-feature-card"
+							className="min-h-52.5 rounded-lg border border-white/8 bg-[#0D131D] p-5.5 transition-colors duration-200 hover:border-sky-400/35 hover:bg-[#0F1723]"
 							key={feature.title}
 							style={{ transitionDelay: `${index * 80}ms` }}
 						>
 							<TechnicalIcon name={feature.name} />
-							<h3>{feature.title}</h3>
-							<p>{feature.description}</p>
+							<h3 className="mt-4.75 mb-2.25 text-[15px] font-bold tracking-tight text-slate-50">
+								{feature.title}
+							</h3>
+							<p className="text-xs leading-[1.75] text-slate-400">
+								{feature.description}
+							</p>
 						</MotionCard>
 					))}
 				</div>

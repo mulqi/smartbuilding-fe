@@ -5,7 +5,7 @@ import { BuildingCutawaySvg } from "./assets/BuildingCutawaySvg";
 export function BentoArchitecture() {
 	return (
 		<section
-			className="border-b border-white/[0.08] bg-[#080C12] py-16 md:py-24"
+			className="border-b border-white/8 bg-[#080C12] py-16 md:py-24"
 			id="architecture"
 			aria-labelledby="architecture-title"
 		>
@@ -24,9 +24,9 @@ export function BentoArchitecture() {
 
 				<div className="grid grid-cols-1 gap-3 lg:grid-cols-[minmax(0,1.5fr)_minmax(320px,0.5fr)]">
 					{/* Card 01: Wide IoT Pipeline */}
-					<MotionCard className="flex flex-col justify-between overflow-hidden rounded-lg border border-white/[0.08] bg-[#0D131D] transition-colors duration-200 hover:border-sky-400/35">
+					<MotionCard className="flex flex-col justify-between overflow-hidden rounded-lg border border-white/8 bg-[#0D131D] transition-colors duration-200 hover:border-sky-400/35">
 						<div className="p-5 md:p-6">
-							<span className="font-mono text-[9px] font-extrabold tracking-[0.1em] text-amber-500 uppercase">
+							<span className="font-mono text-[9px] font-extrabold tracking-widest text-amber-500 uppercase">
 								01 / NETWORK PIPELINE
 							</span>
 							<h3 className="mt-2 mb-2 text-base font-bold tracking-[-0.025em] text-slate-50 md:text-[17px]">
@@ -46,9 +46,9 @@ export function BentoArchitecture() {
 					{/* Right Column: Card 02 & Card 03 */}
 					<div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-1 lg:grid-rows-[minmax(0,1.25fr)_auto]">
 						{/* Card 02: Floor Cutaway */}
-						<MotionCard className="flex flex-col justify-between overflow-hidden rounded-lg border border-white/[0.08] bg-[#0D131D] transition-colors duration-200 hover:border-sky-400/35">
+						<MotionCard className="flex flex-col justify-between overflow-hidden rounded-lg border border-white/8 bg-[#0D131D] transition-colors duration-200 hover:border-sky-400/35">
 							<div className="px-5 pt-5 pb-2 md:px-6 md:pt-6">
-								<span className="font-mono text-[9px] font-extrabold tracking-[0.1em] text-amber-500 uppercase">
+								<span className="font-mono text-[9px] font-extrabold tracking-widest text-amber-500 uppercase">
 									02 / SITE TOPOLOGY
 								</span>
 								<h3 className="mt-2 text-base font-bold tracking-[-0.025em] text-slate-50 md:text-[17px]">
@@ -62,9 +62,9 @@ export function BentoArchitecture() {
 						</MotionCard>
 
 						{/* Card 03: Governance */}
-						<MotionCard className="flex flex-col justify-between overflow-hidden rounded-lg border border-white/[0.08] bg-[#0D131D] p-5 transition-colors duration-200 hover:border-sky-400/35">
+						<MotionCard className="flex flex-col justify-between overflow-hidden rounded-lg border border-white/8 bg-[#0D131D] p-5 transition-colors duration-200 hover:border-sky-400/35">
 							<div>
-								<span className="font-mono text-[9px] font-extrabold tracking-[0.1em] text-amber-500 uppercase">
+								<span className="font-mono text-[9px] font-extrabold tracking-widest text-amber-500 uppercase">
 									03 / GOVERNANCE
 								</span>
 								<h3 className="mt-2 text-base font-bold tracking-[-0.025em] text-slate-50 md:text-[17px]">
@@ -76,13 +76,13 @@ export function BentoArchitecture() {
 								className="mt-4 grid grid-cols-3 gap-1.5"
 								aria-label="GardaVolt roles"
 							>
-								<span className="rounded border border-white/[0.08] bg-white/[0.02] px-1.5 py-2 text-center font-mono text-[8px] font-semibold text-slate-300">
+								<span className="rounded border border-white/8 bg-white/[0.02] px-1.5 py-2 text-center font-mono text-[8px] font-semibold text-slate-300">
 									SUPER_ADMIN
 								</span>
-								<span className="rounded border border-white/[0.08] bg-white/[0.02] px-1.5 py-2 text-center font-mono text-[8px] font-semibold text-slate-300">
+								<span className="rounded border border-white/8 bg-white/[0.02] px-1.5 py-2 text-center font-mono text-[8px] font-semibold text-slate-300">
 									BUILDING_ADMIN
 								</span>
-								<span className="rounded border border-white/[0.08] bg-white/[0.02] px-1.5 py-2 text-center font-mono text-[8px] font-semibold text-slate-300">
+								<span className="rounded border border-white/8 bg-white/[0.02] px-1.5 py-2 text-center font-mono text-[8px] font-semibold text-slate-300">
 									OPERATOR
 								</span>
 							</div>

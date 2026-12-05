@@ -12,7 +12,12 @@ const initialActivity = [
 ];
 
 export function HeroTelemetryPreview() {
-	const [activeChannels, setActiveChannels] = useState([true, true, false, true]);
+	const [activeChannels, setActiveChannels] = useState([
+		true,
+		true,
+		false,
+		true,
+	]);
 	const [activity, setActivity] = useState(initialActivity);
 	const activeCount = activeChannels.filter(Boolean).length;
 	const sampleWatts = activeCount * 46 + 18;
@@ -29,52 +34,91 @@ export function HeroTelemetryPreview() {
 			second: "2-digit",
 			hour12: false,
 		}).format(new Date());
-		setActivity((current) => [
-			{
-				message: `Channel ${index + 1} toggled in demo`,
-				time: stamp,
-			},
-			...current,
-		].slice(0, 3));
+		setActivity((current) =>
+			[
+				{
+					message: `Channel ${index + 1} toggled in demo`,
+					time: stamp,
+				},
+				...current,
+			].slice(0, 3),
+		);
 	};
 
 	return (
-		<div className="telemetry-preview" aria-label="Interactive controller telemetry demo">
-			<div className="telemetry-topbar">
-				<div className="telemetry-brandline">
-					<span className="telemetry-heartbeat" aria-hidden="true" />
+		<div
+			className="overflow-hidden rounded-xl border border-white/9 bg-[#0B111B] shadow-[0_26px_70px_rgba(0,0,0,0.35)]"
+			aria-label="Interactive controller telemetry demo"
+		>
+			{/* Top Bar */}
+			<div className="flex min-h-13.5 items-center justify-between border-b border-white/8 px-4.5">
+				<div className="flex items-center gap-2.5 text-[11px] font-bold text-[#DCE6EF]">
+					<span
+						className="h-1.75 w-1.75 animate-pulse rounded-full bg-emerald-500 shadow-[0_0_0_4px_rgba(16,185,129,0.12)]"
+						aria-hidden="true"
+					/>
 					Controller preview
-					<span className="telemetry-demo-tag">DEMO DATA</span>
+					<span className="rounded-full border border-white/10 px-1.5 py-0.5 font-mono text-[8px] text-[#7F91A6]">
+						DEMO DATA
+					</span>
 				</div>
-				<span className="telemetry-state">HEARTBEAT · ONLINE</span>
+				<span className="font-mono text-[9px] text-emerald-300">
+					HEARTBEAT · ONLINE
+				</span>
 			</div>
-			<div className="telemetry-content">
-				<section className="telemetry-node-card" aria-label="Controller details">
-					<span className="telemetry-caption">Technician module</span>
-					<code className="telemetry-uid">GV-ESP32-88B6CF0D5020</code>
-					<div className="telemetry-node-meta">
+
+			{/* Main Content Grid */}
+			<div className="grid grid-cols-1 gap-3 p-3.5 sm:grid-cols-[1.08fr_0.92fr]">
+				{/* Controller Node Info */}
+				<section
+					className="rounded-[7px] border border-white/7 bg-[#101822] p-3 sm:col-span-full"
+					aria-label="Controller details"
+				>
+					<span className="text-[8px] font-bold tracking-widest text-[#7F91A6] uppercase">
+						Technician module
+					</span>
+					<code className="mt-1.5 block font-mono text-[13px] tabular-nums text-[#EDF7F5]">
+						GV-ESP32-88B6CF0D5020
+					</code>
+					<div className="mt-2.5 flex flex-wrap items-center justify-between gap-2 font-mono text-[9px] tabular-nums text-[#91A1B4]">
 						<span>192.168.1.42</span>
 						<span>RSSI −61 dBm</span>
 						<span>{activeCount} / 4 ports active</span>
 					</div>
-					<div className="telemetry-floor-list" aria-label="Example building floors">
+					<div
+						className="mt-2.5 flex flex-wrap gap-1.5"
+						aria-label="Example building floors"
+					>
 						{["Floor 1", "Lobby", "Basement"].map((floor) => (
-							<span className="telemetry-floor-tag" key={floor}>
+							<span
+								className="rounded border border-white/8 px-1.5 py-1 text-[8px] text-[#ABB8C7]"
+								key={floor}
+							>
 								{floor}
 							</span>
 						))}
 					</div>
 				</section>
 
-				<section className="telemetry-chart-card" aria-labelledby="preview-load-heading">
-					<div className="telemetry-card-heading">
-						<span className="telemetry-caption" id="preview-load-heading">
+				{/* Sample Load & Relay Controls */}
+				<section
+					className="rounded-[7px] border border-white/7 bg-[#101822] p-3"
+					aria-labelledby="preview-load-heading"
+				>
+					<div className="flex items-baseline justify-between">
+						<span
+							className="text-[8px] font-bold tracking-widest text-[#7F91A6] uppercase"
+							id="preview-load-heading"
+						>
 							Sample load
 						</span>
-						<span className="telemetry-wattage">{sampleWatts} W</span>
+						<span className="font-mono text-base tabular-nums text-amber-500">
+							{sampleWatts} W
+						</span>
 					</div>
+
 					<div
-						className="telemetry-chart"
+						className="mt-3 flex h-19.5 items-end gap-1.5 border-b border-white/8"
 						role="img"
 						aria-label="Illustrative hourly energy bar chart"
 					>
@@ -82,53 +126,88 @@ export function HeroTelemetryPreview() {
 							const height = Math.round(value * (activeCount / 3));
 							return (
 								<span
-									className="telemetry-bar"
+									className="min-w-1 flex-1 rounded-t-xs bg-linear-to-b from-amber-400 to-amber-600 transition-[height] duration-200"
 									key={`${index}-${value}`}
 									style={{ height: `${height}%` }}
 								/>
 							);
 						})}
 					</div>
-					<div className="telemetry-chart-labels">
+
+					<div className="mt-1.5 flex justify-between font-mono text-[8px] text-[#687990]">
 						<span>00:00</span>
 						<span>06:00</span>
 						<span>12:00</span>
 						<span>18:00</span>
 					</div>
-					<div className="telemetry-channels" aria-label="Interactive demo relay channels">
+
+					<div
+						className="mt-2.5 grid gap-1.5"
+						aria-label="Interactive demo relay channels"
+					>
 						{channels.map((channel, index) => (
-							<div className="telemetry-channel" key={channel}>
-								<span>CH{index + 1} · {channel}</span>
+							<div
+								className="flex items-center justify-between text-[9px] text-[#ADB9C7]"
+								key={channel}
+							>
+								<span>
+									CH{index + 1} · {channel}
+								</span>
 								<button
 									type="button"
 									aria-label={`${channel} demo relay`}
 									aria-pressed={activeChannels[index]}
 									onClick={() => toggleChannel(index)}
+									className={`h-3.75 w-6.75 cursor-pointer rounded-full border p-0.5 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-400 ${
+										activeChannels[index]
+											? "border-amber-500 bg-amber-600"
+											: "border-[#45556A] bg-[#263244]"
+									}`}
 								>
-									<span className="telemetry-channel-thumb" />
+									<span
+										className={`block h-2.25 w-2.25 rounded-full bg-white transition-transform duration-150 ${
+											activeChannels[index] ? "translate-x-2.75" : ""
+										}`}
+									/>
 								</button>
 							</div>
 						))}
 					</div>
 				</section>
 
-				<section className="telemetry-activity-card" aria-label="Sample activity">
-					<span className="telemetry-caption">Recent activity</span>
-					<div className="telemetry-activity-list" aria-live="polite">
+				{/* Recent Activity */}
+				<section
+					className="rounded-[7px] border border-white/7 bg-[#101822] p-3"
+					aria-label="Sample activity"
+				>
+					<span className="text-[8px] font-bold tracking-widest text-[#7F91A6] uppercase">
+						Recent activity
+					</span>
+					<div className="mt-3 grid gap-2.5" aria-live="polite">
 						{activity.map((item, index) => (
-							<div className="telemetry-feed-row" key={`${item.message}-${item.time}-${index}`}>
-								<span className="telemetry-feed-dot" aria-hidden="true" />
+							<div
+								className="flex items-start gap-2.5 text-[9px] leading-[1.45] text-[#BAC6D3]"
+								key={`${item.message}-${item.time}-${index}`}
+							>
+								<span
+									className="mt-1 h-1.5 w-1.5 flex-none rounded-full bg-sky-400"
+									aria-hidden="true"
+								/>
 								<span>
 									{item.message}
-									<span className="telemetry-feed-time">{item.time}</span>
+									<span className="mt-0.5 block font-mono text-[8px] text-[#687990]">
+										{item.time}
+									</span>
 								</span>
 							</div>
 						))}
 					</div>
 				</section>
 			</div>
-			<p className="marketing-demo-note">
-				Illustrative values and browser-local switches. Not connected to a live building.
+
+			<p className="px-3.5 pb-3.5 text-[8px] text-[#687990]">
+				Illustrative values and browser-local switches. Not connected to a live
+				building.
 			</p>
 		</div>
 	);

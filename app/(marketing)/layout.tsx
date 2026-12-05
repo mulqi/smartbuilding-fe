@@ -1,8 +1,9 @@
 import type { ReactNode } from "react";
-import "@/components/landing/landing.css";
 
-export default function MarketingLayout({
-	children,
-}: Readonly<{ children: ReactNode }>) {
-	return <div className="marketing-root" data-theme="landing-dark">{children}</div>;
+export default function MarketingLayout({ children }: { children: ReactNode }) {
+	return (
+		<div className="min-h-screen overflow-x-hidden bg-[#06090E] text-slate-50 antialiased">
+			{children}
+		</div>
+	);
 }

@@ -12,7 +12,7 @@ export function HeroSection() {
 
 	return (
 		<section
-			className="relative min-h-[880px] overflow-hidden border-b border-white/[0.08] bg-[#06090E] pt-32 pb-24 md:pt-36"
+			className="relative min-h-[880px] overflow-hidden border-b border-white/8 bg-[#06090E] pt-32 pb-24 md:pt-36"
 			aria-labelledby="landing-hero-title"
 		>
 			{/* Subtle, controlled ambient radial glow */}
@@ -24,7 +24,7 @@ export function HeroSection() {
 
 			<div className="relative z-10 mx-auto w-[min(1180px,calc(100%-32px))] text-center md:w-[min(1180px,calc(100%-48px))]">
 				<Reveal delay={0.05}>
-					<p className="mb-5 inline-flex items-center gap-2.5 rounded-full border border-sky-400/25 bg-sky-400/[0.06] px-3 py-1.5 font-mono text-[10px] font-bold tracking-[0.1em] text-sky-300 uppercase">
+					<p className="mb-5 inline-flex items-center gap-2.5 rounded-full border border-sky-400/25 bg-sky-400/6 px-3 py-1.5 font-mono text-[10px] font-bold tracking-widest text-sky-300 uppercase">
 						<span className="h-1.5 w-1.5 rounded-full bg-sky-400 shadow-[0_0_10px_rgba(56,189,248,0.5)]" />
 						Industrial IoT Building Management System
 					</p>
@@ -57,7 +57,7 @@ export function HeroSection() {
 							Explore IoT Architecture
 						</a>
 						<Link
-							className="inline-flex min-h-[46px] items-center justify-center rounded-full border border-white/10 bg-transparent px-5 text-xs font-extrabold text-slate-50 transition-all duration-200 hover:-translate-y-0.5 hover:border-sky-400/40 hover:bg-white/[0.04]"
+							className="inline-flex min-h-[46px] items-center justify-center rounded-full border border-white/10 bg-transparent px-5 text-xs font-extrabold text-slate-50 transition-all duration-200 hover:-translate-y-0.5 hover:border-sky-400/40 hover:bg-white/4"
 							href={consoleHref}
 						>
 							Sign In

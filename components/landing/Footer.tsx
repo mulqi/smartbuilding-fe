@@ -3,36 +3,92 @@ import Link from "next/link";
 
 export function Footer() {
 	return (
-		<footer className="landing-footer" id="faq">
-			<div className="landing-container landing-footer-grid">
-				<div>
-					<Link className="landing-brand" href="/" aria-label="GardaVolt home">
-						<Image src="/icon.svg" width={30} height={30} alt="" unoptimized />
+		<footer
+			className="border-t border-white/8 bg-[#090D13] pt-13 pb-6"
+			id="faq"
+		>
+			<div className="mx-auto grid w-[min(1180px,calc(100%-32px))] grid-cols-1 gap-9 sm:grid-cols-[1.5fr_1fr_1fr] md:w-[min(1180px,calc(100%-48px))] lg:grid-cols-[1.8fr_repeat(3,1fr)]">
+				<div className="flex min-w-0 flex-col items-start gap-2">
+					<Link
+						className="inline-flex items-center gap-2.5 text-sm font-bold tracking-[-0.035em] text-slate-50 no-underline"
+						href="/"
+						aria-label="GardaVolt home"
+					>
+						<Image
+							className="rounded-[7px] border border-white/8 bg-[#0D131D]"
+							src="/icon.svg"
+							width={30}
+							height={30}
+							alt=""
+							unoptimized
+						/>
 						<span>GardaVolt</span>
 					</Link>
-					<p>IoT building operations for lighting, power, and energy telemetry.</p>
+					<p className="mt-2 max-w-67.5 text-[11px] leading-[1.7] text-slate-400">
+						IoT building operations for lighting, power, and energy telemetry.
+					</p>
 				</div>
-				<div>
-					<h2>Platform</h2>
-					<a href="#capabilities">Capabilities</a>
-					<a href="#architecture">Architecture</a>
-					<a href="#hardware">Hardware &amp; MQTT</a>
+
+				<div className="flex min-w-0 flex-col items-start gap-2">
+					<h2 className="mt-1 mb-2 text-[10px] font-extrabold tracking-[0.08em] text-slate-300 uppercase">
+						Platform
+					</h2>
+					<a
+						className="text-[11px] text-slate-400 no-underline transition-colors hover:text-sky-400"
+						href="#capabilities"
+					>
+						Capabilities
+					</a>
+					<a
+						className="text-[11px] text-slate-400 no-underline transition-colors hover:text-sky-400"
+						href="#architecture"
+					>
+						Architecture
+					</a>
+					<a
+						className="text-[11px] text-slate-400 no-underline transition-colors hover:text-sky-400"
+						href="#hardware"
+					>
+						Hardware &amp; MQTT
+					</a>
 				</div>
-				<div>
-					<h2>Console</h2>
-					<Link href="/login">Sign In</Link>
-					<Link href="/login">Open BMS Console</Link>
+
+				<div className="flex min-w-0 flex-col items-start gap-2">
+					<h2 className="mt-1 mb-2 text-[10px] font-extrabold tracking-[0.08em] text-slate-300 uppercase">
+						Console
+					</h2>
+					<Link
+						className="text-[11px] text-slate-400 no-underline transition-colors hover:text-sky-400"
+						href="/login"
+					>
+						Sign In
+					</Link>
+					<Link
+						className="text-[11px] text-slate-400 no-underline transition-colors hover:text-sky-400"
+						href="/login"
+					>
+						Open BMS Console
+					</Link>
 				</div>
-				<div>
-					<h2>System status</h2>
-					<span className="landing-status">
-						<span aria-hidden="true" />
+
+				<div className="flex min-w-0 flex-col items-start gap-2 sm:col-span-full lg:col-span-1">
+					<h2 className="mt-1 mb-2 text-[10px] font-extrabold tracking-[0.08em] text-slate-300 uppercase">
+						System status
+					</h2>
+					<span className="inline-flex items-center gap-2 text-[10px] text-[#B9C5D1]">
+						<span
+							className="h-1.75 w-1.75 rounded-full bg-sky-400 shadow-[0_0_10px_rgba(56,189,248,0.4)]"
+							aria-hidden="true"
+						/>
 						API integration available
 					</span>
-					<p>Realtime status depends on backend and broker connectivity.</p>
+					<p className="mt-2 max-w-67.5 text-[11px] leading-[1.7] text-slate-400">
+						Realtime status depends on backend and broker connectivity.
+					</p>
 				</div>
 			</div>
-			<div className="landing-container landing-footer-bottom">
+
+			<div className="mx-auto mt-9 flex w-[min(1180px,calc(100%-32px))] justify-between gap-3 border-t border-white/8 pt-[18px] text-[9px] text-[#69798D] md:w-[min(1180px,calc(100%-48px))]">
 				<span>© 2026 GardaVolt</span>
 				<span>Smart facility operations</span>
 			</div>
