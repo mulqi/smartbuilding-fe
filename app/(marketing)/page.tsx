@@ -1,41 +1,27 @@
 import type { Metadata } from "next";
-import { LandingPage } from "@/components/landing";
+import { BentoArchitecture } from "@/components/landing/BentoArchitecture";
+import { DomainStrip } from "@/components/landing/DomainStrip";
+import { FeaturesGrid } from "@/components/landing/FeaturesGrid";
+import { Footer } from "@/components/landing/Footer";
+import { HeroSection } from "@/components/landing/HeroSection";
+import { Navbar } from "@/components/landing/Navbar";
+import { TechnicalFaq } from "@/components/landing/TechnicalFaq";
 
 const siteUrl = "https://gardavolt.tech";
 
-const faqs = [
-	{
-		question: "How do ESP32 nodes communicate with GardaVolt?",
-		answer:
-			"The frontend integrates with GardaVolt services through REST APIs and Socket.IO events. The repository does not define the firmware-to-broker topology, so MQTT configuration depends on the deployed backend and device firmware.",
-	},
-	{
-		question: "Will wall switches keep working during an internet outage?",
-		answer:
-			"Physical switch behavior is determined by the installed wiring and firmware and is not specified by this frontend. Confirm and test the local override and outage behavior during commissioning.",
-	},
-	{
-		question: "Can I use multiple buildings and custom floor names?",
-		answer:
-			"Yes. Building records include their own floor names, and device and controller records are scoped to a building. Floor names can be site-specific rather than limited to numbered floors.",
-	},
-	{
-		question: "Which user roles are available?",
-		answer:
-			"The application defines SUPER_ADMIN, BUILDING_ADMIN, and OPERATOR roles, with different access to building and user administration.",
-	},
-];
-
 export const metadata: Metadata = {
-	title: "GardaVolt | Smart Building Operations",
+	title: "GardaVolt | IoT Building Management System (BMS) & Smart Energy Automation",
 	description:
-		"Manage building floors, ESP32 controller nodes, lighting devices, schedules, and energy telemetry with GardaVolt.",
+		"Enterprise IoT Building Management System powered by ESP32 controller nodes and real-time MQTT telemetry. Automate multi-floor lighting, power outlets, cron schedules, and hourly energy analytics.",
 	keywords: [
+		"IoT Building Management System",
+		"Smart Building BMS",
+		"ESP32 Building Automation",
+		"MQTT Energy Monitoring",
+		"Industrial IoT Relay Controller",
+		"Smart Facility Management",
+		"Sistem Manajemen Gedung IoT",
 		"GardaVolt",
-		"building management",
-		"ESP32 controller",
-		"lighting control",
-		"building energy telemetry",
 	],
 	alternates: {
 		canonical: siteUrl,
@@ -43,16 +29,16 @@ export const metadata: Metadata = {
 	openGraph: {
 		type: "website",
 		url: siteUrl,
-		title: "GardaVolt | Smart Building Operations",
+		title: "GardaVolt | IoT Building Management System",
 		description:
-			"Building-scoped operations for ESP32 nodes, lighting devices, schedules, and energy telemetry.",
+			"ESP32 building automation, relay control, schedules, and hourly energy telemetry.",
 		siteName: "GardaVolt",
 	},
 	twitter: {
 		card: "summary",
-		title: "GardaVolt | Smart Building Operations",
+		title: "GardaVolt | IoT Building Management System",
 		description:
-			"Building-scoped operations for ESP32 nodes, lighting devices, schedules, and energy telemetry.",
+			"ESP32 building automation, relay control, schedules, and hourly energy telemetry.",
 	},
 	robots: {
 		index: true,
@@ -60,17 +46,40 @@ export const metadata: Metadata = {
 	},
 };
 
+const faqs = [
+	{
+		question: "How do ESP32 nodes integrate with GardaVolt?",
+		answer:
+			"Devices are registered against a controller node with a hardware UID, floor, room zone, relay channel, and rated wattage. The frontend sends control operations through the service layer and renders realtime device and node events through Socket.IO. The firmware-to-broker topology is deployment-specific.",
+	},
+	{
+		question: "How do physical wall switches behave during internet outages?",
+		answer:
+			"The repository exposes source-aware activity records and realtime state reconciliation, but it does not implement or verify a specific wall-switch firmware failsafe. Local switch behavior must be confirmed against the installed ESP32 firmware and wiring.",
+	},
+	{
+		question: "Can one console manage many buildings and custom floors?",
+		answer:
+			"Yes. Buildings include their own floor-name arrays and timezone, while devices and controller nodes are scoped to a building and floor string. Common names include Basement, Lobby, Rooftop, and Floor 1.",
+	},
+	{
+		question: "How is hourly energy telemetry logged?",
+		answer:
+			"The telemetry API provides hourly records with recorded hour, average wattage, energy in Wh, and converted kWh. Activity logs include state, source, note, timestamp, and a reference to the affected device.",
+	},
+];
+
 const structuredData = {
 	"@context": "https://schema.org",
 	"@graph": [
 		{
 			"@type": "SoftwareApplication",
-			name: "GardaVolt Smart Building Management System",
+			name: "GardaVolt IoT Building Management System",
 			applicationCategory: "BusinessApplication",
 			operatingSystem: "Web",
 			url: siteUrl,
 			description:
-				"Building-scoped operations for ESP32 controller nodes, lighting devices, schedules, and energy telemetry.",
+				"ESP32 building automation for multi-floor lighting, power outlets, schedules, node status, and hourly energy telemetry.",
 		},
 		{
 			"@type": "FAQPage",
@@ -95,7 +104,15 @@ export default function MarketingHomePage() {
 					__html: JSON.stringify(structuredData).replace(/</g, "\\u003c"),
 				}}
 			/>
-			<LandingPage faqs={faqs} />
+			<Navbar />
+			<main>
+				<HeroSection />
+				<FeaturesGrid />
+				<DomainStrip />
+				<BentoArchitecture />
+				<TechnicalFaq />
+			</main>
+			<Footer />
 		</>
 	);
 }
