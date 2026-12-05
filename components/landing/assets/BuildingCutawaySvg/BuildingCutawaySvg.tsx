@@ -26,7 +26,7 @@ export function BuildingCutawaySvg() {
 				{floors.map((floor, index) => {
 					const y = 73 + index * 80;
 					return (
-						<g key={floor.name}>
+						<g className="landing-floor-zone" key={floor.name}>
 							<rect
 								x="88"
 								y={y}

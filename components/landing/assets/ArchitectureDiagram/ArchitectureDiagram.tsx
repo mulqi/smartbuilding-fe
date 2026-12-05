@@ -25,12 +25,16 @@ export function ArchitectureDiagram() {
 				</defs>
 				<path
 					d="M324 169H389M660 169H724"
+					className="landing-architecture-flow"
 					fill="none"
 					stroke="#14b8a6"
 					strokeDasharray="5 6"
 					strokeWidth="1.5"
 					markerEnd="url(#architecture-arrow)"
 				/>
+				<circle r="3" fill="#5eead4">
+					<animateMotion dur="2.4s" repeatCount="indefinite" path="M324 169H389M660 169H724" />
+				</circle>
 				<path
 					d="M389 186H324M724 186H660"
 					fill="none"
