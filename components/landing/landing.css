@@ -48,7 +48,7 @@
 	width: min(1180px, calc(100% - 48px));
 	height: 76px;
 	margin-inline: auto;
-	grid-template-columns: 1fr auto 1fr;
+	grid-template-columns: auto minmax(0, 1fr) auto;
 	align-items: center;
 }
 
@@ -60,6 +60,7 @@
 
 .landing-nav-links {
 	gap: 24px;
+	justify-content: center;
 }
 
 .landing-nav-actions {
@@ -1043,13 +1044,13 @@
 	}
 
 	.landing-nav-shell {
-		grid-template-columns: 1fr auto;
+		grid-template-columns: auto 1fr auto;
 	}
 	.landing-nav-links {
 		display: none;
 	}
 	.landing-nav-actions {
-		grid-column: 2;
+		grid-column: 3;
 	}
 	.landing-signin {
 		display: none;

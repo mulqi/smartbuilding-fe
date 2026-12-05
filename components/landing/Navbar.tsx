@@ -12,19 +12,20 @@ export function Navbar() {
 	return (
 		<header className="landing-header">
 			<div className="landing-nav-shell">
-				<nav className="landing-nav-links landing-nav-left" aria-label="Landing page sections">
-					<a href="#architecture">Architecture</a>
-					<a href="#capabilities">Capabilities</a>
-					<a href="#hardware">Hardware &amp; MQTT</a>
-				</nav>
-
 				<Link className="landing-brand" href="/" aria-label="GardaVolt home">
 					<Image src="/icon.svg" width={30} height={30} alt="" unoptimized />
 					<span>GardaVolt</span>
 				</Link>
 
+				<nav className="landing-nav-links" aria-label="Landing page sections">
+					<a href="#architecture">Architecture</a>
+					<a href="#capabilities">Capabilities</a>
+					<a href="#hardware">Hardware &amp; MQTT</a>
+					<a href="#faq">FAQ</a>
+				</nav>
+
 				<nav className="landing-nav-actions" aria-label="Account navigation">
-					<a className="landing-signin" href={consoleHref}>Sign In</a>
+					<Link className="landing-signin" href={consoleHref}>Sign In</Link>
 					<Link className="landing-pill landing-pill-small" href={consoleHref}>
 						Open BMS Console
 					</Link>
