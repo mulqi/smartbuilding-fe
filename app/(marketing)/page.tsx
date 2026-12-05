@@ -10,7 +10,8 @@ import { TechnicalFaq } from "@/components/landing/TechnicalFaq";
 const siteUrl = "https://gardavolt.tech";
 
 export const metadata: Metadata = {
-	title: "GardaVolt | IoT Building Management System (BMS) & Smart Energy Automation",
+	title:
+		"GardaVolt | IoT Building Management System (BMS) & Smart Energy Automation",
 	description:
 		"Enterprise IoT Building Management System powered by ESP32 controller nodes and real-time MQTT telemetry. Automate multi-floor lighting, power outlets, cron schedules, and hourly energy analytics.",
 	keywords: [
@@ -33,12 +34,21 @@ export const metadata: Metadata = {
 		description:
 			"ESP32 building automation, relay control, schedules, and hourly energy telemetry.",
 		siteName: "GardaVolt",
+		images: [
+			{
+				url: `${siteUrl}/images/og-image.png`,
+				width: 1200,
+				height: 630,
+				alt: "GardaVolt IoT Building Management System",
+			},
+		],
 	},
 	twitter: {
-		card: "summary",
+		card: "summary_large_image",
 		title: "GardaVolt | IoT Building Management System",
 		description:
 			"ESP32 building automation, relay control, schedules, and hourly energy telemetry.",
+		images: [`${siteUrl}/images/og-image.png`],
 	},
 	robots: {
 		index: true,

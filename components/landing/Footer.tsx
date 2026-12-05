@@ -88,7 +88,7 @@ export function Footer() {
 				</div>
 			</div>
 
-			<div className="mx-auto mt-9 flex w-[min(1180px,calc(100%-32px))] justify-between gap-3 border-t border-white/8 pt-[18px] text-[9px] text-[#69798D] md:w-[min(1180px,calc(100%-48px))]">
+			<div className="mx-auto mt-9 flex w-[min(1180px,calc(100%-32px))] justify-between gap-3 border-t border-white/8 pt-4.5 text-[9px] text-[#69798D] md:w-[min(1180px,calc(100%-48px))]">
 				<span>© 2026 GardaVolt</span>
 				<span>Smart facility operations</span>
 			</div>

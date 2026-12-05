@@ -58,8 +58,8 @@ export function TechnicalFaq() {
 					>
 						{[
 							{
-								label: "Broker endpoint",
-								value: "gardavolt.tech:1883",
+								label: "Broker protocol",
+								value: "mqtts://<broker-host>:8883 (TLS)",
 							},
 							{
 								label: "Command topic",
@@ -96,10 +96,7 @@ export function TechnicalFaq() {
 						{faqs.map((faq, index) => {
 							const open = openIndex === index;
 							return (
-								<article
-									className="border-b border-white/8"
-									key={faq.question}
-								>
+								<article className="border-b border-white/8" key={faq.question}>
 									<h3>
 										<button
 											type="button"
