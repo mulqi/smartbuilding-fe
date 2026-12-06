@@ -251,7 +251,7 @@ export default function LoginPage() {
 							className="h-8 w-8 shrink-0 rounded-lg"
 						/>
 						<span className="text-xs font-semibold tracking-[0.08em]">
-							GardaVolt <span className="text-text-muted">teST</span>
+							GardaVolt <span className="text-text-muted">BMS</span>
 						</span>
 					</Link>
 					<StatusBadge status="online" label={t.loginPage.systemReady} />
