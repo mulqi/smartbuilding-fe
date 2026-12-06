@@ -1,12 +1,6 @@
 "use client";
 
-import {
-	useEffect,
-	useId,
-	useRef,
-	useState,
-	type FormEvent,
-} from "react";
+import { useEffect, useId, useRef, useState, type FormEvent } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -257,7 +251,7 @@ export default function LoginPage() {
 							className="h-8 w-8 shrink-0 rounded-lg"
 						/>
 						<span className="text-xs font-semibold tracking-[0.08em]">
-							GardaVolt <span className="text-text-muted">BMS</span>
+							GardaVolt <span className="text-text-muted">teST</span>
 						</span>
 					</Link>
 					<StatusBadge status="online" label={t.loginPage.systemReady} />
