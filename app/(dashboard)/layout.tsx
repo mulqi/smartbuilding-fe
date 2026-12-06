@@ -5,25 +5,9 @@ import type { ReactNode } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { CommandPalette, ComingSoonModal, Sidebar, Topbar } from "@/components";
-import { TRANSLATIONS } from "@/lib";
+import { isDashboardPath, TRANSLATIONS } from "@/lib";
 import { realtimeService } from "@/services/realtime";
 import { useAuthStore, useBuildingStore, useUiStore } from "@/store";
-
-const DASHBOARD_ROUTES = [
-	"/overview",
-	"/lighting",
-	"/nodes",
-	"/schedules",
-	"/buildings",
-	"/users",
-];
-
-function isDashboardPath(pathname: string | null): boolean {
-	if (!pathname) return false;
-	return DASHBOARD_ROUTES.some(
-		(route) => pathname === route || pathname.startsWith(`${route}/`),
-	);
-}
 
 export default function DashboardLayout({
 	children,

@@ -1,14 +1,10 @@
-"use client";
-
 import Link from "next/link";
-import { useAuthStore } from "@/store";
-import { HeroTelemetryPreview } from "./HeroTelemetryPreview";
+import Image from "next/image";
+import { DeferredTelemetryPreview } from "./DeferredTelemetryPreview";
 import { Reveal } from "./MotionPrimitives";
 
 export function HeroSection() {
-	const hasHydrated = useAuthStore((state) => state.hasHydrated);
-	const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
-	const consoleHref = hasHydrated && isAuthenticated ? "/overview" : "/login";
+	const consoleHref = "/login";
 
 	return (
 		<section
@@ -16,11 +12,14 @@ export function HeroSection() {
 			aria-labelledby="landing-hero-title"
 		>
 			{/* Architectural Night Skyscraper Backdrop + Deep Vignette */}
-			<div
-				className="pointer-events-none absolute inset-0 bg-cover bg-center bg-no-repeat opacity-30 mix-blend-luminosity"
-				style={{
-					backgroundImage: `url('/images/hero-building.jpg')`,
-				}}
+			<Image
+				src="/images/hero-building.jpg"
+				alt=""
+				fill
+				priority
+				sizes="100vw"
+				quality={70}
+				className="pointer-events-none object-cover object-center opacity-30 mix-blend-luminosity"
 				aria-hidden="true"
 			/>
 			{/* Radial & Linear Vignette Fade to Obsidian */}
@@ -104,7 +103,7 @@ export function HeroSection() {
 					className="mx-auto mt-16 w-[min(860px,100%)] text-left"
 					delay={0.32}
 				>
-					<HeroTelemetryPreview />
+					<DeferredTelemetryPreview />
 				</Reveal>
 			</div>
 		</section>

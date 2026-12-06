@@ -3,6 +3,7 @@
 import { create } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
 import type { AdminAccount } from "@/types";
+import { isDashboardPath } from "@/lib";
 import {
   getCurrentAccount,
   loginRequest,
@@ -57,7 +58,7 @@ function clearUnauthorizedSession(): void {
     token: null,
     isAuthenticated: false,
   });
-  if (window.location.pathname !== "/login") {
+  if (isDashboardPath(window.location.pathname)) {
     window.dispatchEvent(new Event("gardavolt:unauthorized"));
   }
 }

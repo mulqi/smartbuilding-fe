@@ -1,4 +1,4 @@
-const CACHE_NAME = "gardavolt-shell-v1";
+const CACHE_NAME = "gardavolt-shell-v2";
 const SHELL_ASSETS = [
   "/manifest.webmanifest",
   "/icon.svg",
@@ -25,9 +25,9 @@ self.addEventListener("activate", (event) => {
             )
             .map((key) => caches.delete(key)),
         ),
-      ),
+      )
+      .then(() => self.clients.claim()),
   );
-  self.clients.claim();
 });
 
 self.addEventListener("fetch", (event) => {
@@ -41,6 +41,8 @@ self.addEventListener("fetch", (event) => {
     url.pathname.startsWith("/api/") ||
     url.pathname === "/ws" ||
     request.mode === "navigate" ||
+    request.destination === "document" ||
+    url.pathname.startsWith("/_next/") ||
     !SHELL_ASSETS.includes(url.pathname)
   ) {
     return;

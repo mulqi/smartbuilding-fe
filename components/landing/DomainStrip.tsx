@@ -1,3 +1,4 @@
+import Image from "next/image";
 import { Reveal } from "./MotionPrimitives";
 
 const domains = [
@@ -17,12 +18,10 @@ export function DomainStrip() {
 				{/* Left: Architectural Visual Card with Teal Accent Frame */}
 				<Reveal className="relative lg:col-span-6">
 					<div className="relative overflow-hidden rounded-2xl border border-white/10 bg-[#0B121D] shadow-[0_24px_60px_rgba(0,0,0,0.5)]">
-						<div
-							className="h-[340px] w-full bg-cover bg-center sm:h-[400px]"
-							style={{
-								backgroundImage: `linear-gradient(180deg, rgba(6,10,16,0.15) 0%, rgba(6,10,16,0.85) 100%), url('/images/hero-building.jpg')`,
-							}}
-						/>
+						<div className="relative h-[340px] w-full sm:h-[400px]">
+							<Image src="/images/hero-building.jpg" alt="" fill sizes="(min-width: 1024px) 50vw, 100vw" quality={65} className="object-cover object-center" />
+							<div className="absolute inset-0 bg-linear-to-b from-[rgba(6,10,16,0.15)] to-[rgba(6,10,16,0.85)]" aria-hidden="true" />
+						</div>
 						{/* Subtle Bottom Status Overlay */}
 						<div className="absolute inset-x-4 bottom-4 flex items-center justify-between rounded-xl border border-white/10 bg-[#070C14]/85 px-4 py-3 backdrop-blur-md">
 							<div>

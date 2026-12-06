@@ -1,4 +1,4 @@
-export { ApiClientError, apiClient } from "./client";
+export { ApiClientError, apiClient, http } from "./client";
 export {
   getAccessToken,
   handleUnauthorized,

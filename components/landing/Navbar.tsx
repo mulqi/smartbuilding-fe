@@ -1,13 +1,8 @@
-"use client";
-
 import Image from "next/image";
 import Link from "next/link";
-import { useAuthStore } from "@/store";
 
 export function Navbar() {
-	const hasHydrated = useAuthStore((state) => state.hasHydrated);
-	const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
-	const consoleHref = hasHydrated && isAuthenticated ? "/overview" : "/login";
+	const consoleHref = "/login";
 
 	return (
 		<header className="absolute top-0 left-0 z-30 w-full">
