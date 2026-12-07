@@ -34,26 +34,11 @@ export function Navbar() {
 				{/* Center Links */}
 				<nav
 					className="hidden items-center gap-8 md:flex"
-					aria-label="Landing page sections"
+					aria-label="Marketing pages"
 				>
-					{[
-						{ href: "#architecture", label: "Architecture", active: true },
-						{ href: "#capabilities", label: "Capabilities", active: false },
-						{ href: "#hardware", label: "Hardware & MQTT", active: false },
-						{ href: "#faq", label: "FAQ", active: false },
-					].map((item) => (
-						<a
-							key={item.href}
-							href={item.href}
-							className={`relative py-1 text-xs font-medium tracking-wide no-underline transition-colors ${
-								item.active
-									? "text-white after:absolute after:-bottom-1.5 after:left-1/2 after:h-1 after:w-4 after:-translate-x-1/2 after:rounded-full after:bg-cyan-400"
-									: "text-slate-400 hover:text-white"
-							}`}
-						>
-							{item.label}
-						</a>
-					))}
+					<Link className="text-xs font-medium text-slate-400 no-underline hover:text-white" href="/">Home</Link>
+					<Link className="text-xs font-medium text-slate-400 no-underline hover:text-white" href="/features">Features</Link>
+					<Link className="text-xs font-medium text-slate-400 no-underline hover:text-white" href="/architecture">Architecture</Link>
 				</nav>
 
 				{/* Right Actions */}

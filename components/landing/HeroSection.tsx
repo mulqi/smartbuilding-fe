@@ -39,9 +39,9 @@ export function HeroSection() {
 						id="landing-hero-title"
 						className="mx-auto max-w-[820px] text-[clamp(38px,5.6vw,68px)] font-semibold leading-[1.12] tracking-[-0.03em] text-white"
 					>
-						Unleash Precision Control{" "}
+						GardaVolt: Building Control{" "}
 						<span className="relative inline-block whitespace-nowrap text-cyan-300">
-							Over Building Energy
+							from the Web
 							{/* Hand-crafted curved arc accent */}
 							<svg
 								className="pointer-events-none absolute -bottom-2.5 left-0 h-3.5 w-full text-cyan-400"
@@ -105,6 +105,7 @@ export function HeroSection() {
 				>
 					<DeferredTelemetryPreview />
 				</Reveal>
+				<p className="mt-3 text-center text-[10px] text-slate-500">Illustrative interface preview; live status depends on backend and device connectivity.</p>
 			</div>
 		</section>
 	);

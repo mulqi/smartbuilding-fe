@@ -1,4 +1,5 @@
 import { MotionCard, Reveal } from "./MotionPrimitives";
+import { marketingAdvantages } from "@/lib";
 
 function TechnicalIcon({
 	name,
@@ -118,7 +119,7 @@ export function FeaturesGrid() {
 							id="capabilities-title"
 							className="max-w-190 text-[clamp(34px,4.2vw,52px)] font-semibold leading-[1.06] tracking-[-0.035em] text-slate-50 text-balance"
 						>
-							Enterprise IoT BMS Capabilities Built for Multi-Floor Facilities
+							Keunggulan Sistem GardaVolt
 						</h2>
 					</div>
 					<p className="mb-0.5 text-[13px] leading-[1.75] text-slate-400">
@@ -128,13 +129,13 @@ export function FeaturesGrid() {
 				</Reveal>
 
 				<div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
-					{features.map((feature, index) => (
+					{marketingAdvantages.map((feature, index) => (
 						<MotionCard
 							className="min-h-52.5 rounded-lg border border-white/8 bg-[#0D131D] p-5.5 transition-colors duration-200 hover:border-sky-400/35 hover:bg-[#0F1723]"
 							key={feature.title}
 							style={{ transitionDelay: `${index * 80}ms` }}
 						>
-							<TechnicalIcon name={feature.name} />
+							<TechnicalIcon name={features[index]?.name ?? "floor"} />
 							<h3 className="mt-4.75 mb-2.25 text-[15px] font-bold tracking-tight text-slate-50">
 								{feature.title}
 							</h3>

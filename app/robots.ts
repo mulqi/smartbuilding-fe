@@ -5,15 +5,7 @@ export default function robots(): MetadataRoute.Robots {
 		rules: {
 			userAgent: "*",
 			allow: "/",
-			disallow: [
-				"/overview/",
-				"/nodes/",
-				"/devices/",
-				"/schedules/",
-				"/buildings/",
-				"/users/",
-				"/login",
-			],
+			disallow: ["/overview", "/lighting", "/nodes", "/login"],
 		},
 		sitemap: "https://gardavolt.tech/sitemap.xml",
 	};

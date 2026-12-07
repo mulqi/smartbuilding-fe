@@ -33,18 +33,12 @@ export function Footer() {
 					<h2 className="mt-1 mb-2 text-[10px] font-extrabold tracking-[0.08em] text-slate-300 uppercase">
 						Platform
 					</h2>
-					<a
-						className="text-[11px] text-slate-400 no-underline transition-colors hover:text-sky-400"
-						href="#capabilities"
-					>
+					<Link className="text-[11px] text-slate-400 no-underline transition-colors hover:text-sky-400" href="/features">
 						Capabilities
-					</a>
-					<a
-						className="text-[11px] text-slate-400 no-underline transition-colors hover:text-sky-400"
-						href="#architecture"
-					>
+					</Link>
+					<Link className="text-[11px] text-slate-400 no-underline transition-colors hover:text-sky-400" href="/architecture">
 						Architecture
-					</a>
+					</Link>
 					<a
 						className="text-[11px] text-slate-400 no-underline transition-colors hover:text-sky-400"
 						href="#hardware"
@@ -90,7 +84,7 @@ export function Footer() {
 
 			<div className="mx-auto mt-9 flex w-[min(1180px,calc(100%-32px))] justify-between gap-3 border-t border-white/8 pt-4.5 text-[9px] text-[#69798D] md:w-[min(1180px,calc(100%-48px))]">
 				<span>© 2026 GardaVolt</span>
-				<span>Smart facility operations</span>
+				<a className="text-[#69798D] no-underline" href="https://gardavolt.tech">gardavolt.tech</a>
 			</div>
 		</footer>
 	);

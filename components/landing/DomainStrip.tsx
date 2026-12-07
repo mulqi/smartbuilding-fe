@@ -3,7 +3,7 @@ import { Reveal } from "./MotionPrimitives";
 
 const domains = [
 	{ name: "Smart Lighting", code: "LIGHTING · ACTIVE", active: true },
-	{ name: "Power Outlets", code: "POWER_OUTLET · ACTIVE", active: true },
+	{ name: "Device Monitoring", code: "STATUS · DASHBOARD", active: true },
 	{ name: "HVAC Automation", code: "PHASE 2 ROADMAP", active: false },
 	{ name: "Facility Security", code: "PHASE 2 ROADMAP", active: false },
 ];
@@ -33,7 +33,7 @@ export function DomainStrip() {
 								</p>
 							</div>
 							<span className="rounded-full border border-emerald-400/30 bg-emerald-400/10 px-2.5 py-1 font-mono text-[10px] font-semibold text-emerald-300">
-								ESP32 READY
+								ESP32 NODES
 							</span>
 						</div>
 					</div>
