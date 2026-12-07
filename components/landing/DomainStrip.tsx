@@ -2,10 +2,10 @@ import Image from "next/image";
 import { Reveal } from "./MotionPrimitives";
 
 const domains = [
-	{ name: "Smart Lighting", code: "LIGHTING · ACTIVE", active: true },
-	{ name: "Device Monitoring", code: "STATUS · DASHBOARD", active: true },
-	{ name: "HVAC Automation", code: "PHASE 2 ROADMAP", active: false },
-	{ name: "Facility Security", code: "PHASE 2 ROADMAP", active: false },
+	{ name: "Pencahayaan", code: "PENCAHAYAAN · TAHAP AWAL", active: true },
+	{ name: "Pemantauan perangkat", code: "STATUS · DASHBOARD", active: true },
+	{ name: "Otomasi HVAC", code: "RENCANA PENGEMBANGAN", active: false },
+	{ name: "Keamanan fasilitas", code: "RENCANA PENGEMBANGAN", active: false },
 ];
 
 export function DomainStrip() {
@@ -26,10 +26,10 @@ export function DomainStrip() {
 						<div className="absolute inset-x-4 bottom-4 flex items-center justify-between rounded-xl border border-white/10 bg-[#070C14]/85 px-4 py-3 backdrop-blur-md">
 							<div>
 								<p className="font-mono text-[10px] tracking-wider text-cyan-400 uppercase">
-									MULTI-FLOOR TOPOLOGY
+									SUSUNAN BEBERAPA LANTAI
 								</p>
 								<p className="mt-0.5 text-xs font-semibold text-slate-100">
-									Basement · Lobby · Floor 1–N · Rooftop
+									Bawah tanah · Lobi · Lantai 1–N · Atap
 								</p>
 							</div>
 							<span className="rounded-full border border-emerald-400/30 bg-emerald-400/10 px-2.5 py-1 font-mono text-[10px] font-semibold text-emerald-300">
@@ -48,16 +48,16 @@ export function DomainStrip() {
 				<Reveal className="lg:col-span-6" delay={0.1}>
 					<div className="inline-flex items-center gap-3 font-mono text-[11px] font-bold tracking-[0.16em] text-cyan-400 uppercase">
 						<span className="h-px w-7 bg-cyan-400" />
-						<span>Explore Domains</span>
+						<span>Jelajahi Sistem</span>
 					</div>
 
 					<h2
 						id="domains-title"
 						className="mt-4 text-[clamp(30px,3.8vw,44px)] font-semibold leading-[1.15] tracking-[-0.03em] text-white"
 					>
-						One Unified Surface{" "}
+						Satu Tampilan Terpadu{" "}
 						<span className="relative inline-block text-cyan-300">
-							Across Every Zone
+							untuk Setiap Area
 							<svg
 								className="pointer-events-none absolute -bottom-2 left-0 h-2.5 w-full text-cyan-400"
 								viewBox="0 0 240 12"
@@ -76,14 +76,12 @@ export function DomainStrip() {
 					</h2>
 
 					<p className="mt-5 text-sm leading-[1.75] text-slate-400">
-						Manage active lighting circuits and high-load power outlets today,
-						with an extensible device schema built for HVAC and facility
-						security modules.
+						Mulai dari kendali pencahayaan dan pemantauan status perangkat. Modul lain dapat direncanakan bertahap setelah kebutuhan serta integrasinya dipastikan.
 					</p>
 
 					<div
 						className="mt-7 grid grid-cols-1 gap-3 sm:grid-cols-2"
-						aria-label="GardaVolt system domains"
+						aria-label="Modul sistem GardaVolt"
 					>
 						{domains.map((domain) => (
 							<div

@@ -9,7 +9,7 @@ export function organizationSchema(): JsonLd {
 }
 
 export function softwareApplicationSchema(): JsonLd {
-	return { "@context": "https://schema.org", "@type": "SoftwareApplication", name: "GardaVolt BMS", applicationCategory: "BusinessApplication", operatingSystem: "Web, ESP32 Firmware", url: siteUrl, description: "IoT Building Management System with ESP32 hardware nodes and a web dashboard for lighting control and facility monitoring." };
+	return { "@context": "https://schema.org", "@type": "SoftwareApplication", name: "GardaVolt BMS", applicationCategory: "BusinessApplication", operatingSystem: "Web, Firmware ESP32", url: siteUrl, description: "Sistem Manajemen Gedung IoT dengan node perangkat keras ESP32 dan dashboard web untuk kendali pencahayaan serta pemantauan fasilitas." };
 }
 
 export function faqPageSchema(): JsonLd {

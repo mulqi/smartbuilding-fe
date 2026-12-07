@@ -12,7 +12,7 @@ export function Footer() {
 					<Link
 						className="inline-flex items-center gap-2.5 text-sm font-bold tracking-[-0.035em] text-slate-50 no-underline"
 						href="/"
-						aria-label="GardaVolt home"
+						aria-label="Beranda GardaVolt"
 					>
 						<Image
 							className="rounded-[7px] border border-white/8 bg-[#0D131D]"
@@ -25,59 +25,59 @@ export function Footer() {
 						<span>GardaVolt</span>
 					</Link>
 					<p className="mt-2 max-w-67.5 text-[11px] leading-[1.7] text-slate-400">
-						IoT building operations for lighting, power, and energy telemetry.
+						Pengelolaan gedung berbasis IoT untuk pencahayaan, perangkat listrik, dan pemantauan energi.
 					</p>
 				</div>
 
 				<div className="flex min-w-0 flex-col items-start gap-2">
 					<h2 className="mt-1 mb-2 text-[10px] font-extrabold tracking-[0.08em] text-slate-300 uppercase">
-						Platform
+						Layanan
 					</h2>
 					<Link className="text-[11px] text-slate-400 no-underline transition-colors hover:text-sky-400" href="/features">
-						Capabilities
+						Fitur
 					</Link>
 					<Link className="text-[11px] text-slate-400 no-underline transition-colors hover:text-sky-400" href="/architecture">
-						Architecture
+						Arsitektur
 					</Link>
 					<a
 						className="text-[11px] text-slate-400 no-underline transition-colors hover:text-sky-400"
 						href="#hardware"
 					>
-						Hardware &amp; MQTT
+						Perangkat &amp; MQTT
 					</a>
 				</div>
 
 				<div className="flex min-w-0 flex-col items-start gap-2">
 					<h2 className="mt-1 mb-2 text-[10px] font-extrabold tracking-[0.08em] text-slate-300 uppercase">
-						Console
+						Konsol
 					</h2>
 					<Link
 						className="text-[11px] text-slate-400 no-underline transition-colors hover:text-sky-400"
 						href="/login"
 					>
-						Sign In
+						Masuk
 					</Link>
 					<Link
 						className="text-[11px] text-slate-400 no-underline transition-colors hover:text-sky-400"
 						href="/login"
 					>
-						Open BMS Console
+						Buka Konsol BMS
 					</Link>
 				</div>
 
 				<div className="flex min-w-0 flex-col items-start gap-2 sm:col-span-full lg:col-span-1">
 					<h2 className="mt-1 mb-2 text-[10px] font-extrabold tracking-[0.08em] text-slate-300 uppercase">
-						System status
+						Status sistem
 					</h2>
 					<span className="inline-flex items-center gap-2 text-[10px] text-[#B9C5D1]">
 						<span
 							className="h-1.75 w-1.75 rounded-full bg-sky-400 shadow-[0_0_10px_rgba(56,189,248,0.4)]"
 							aria-hidden="true"
 						/>
-						API integration available
+						Integrasi API tersedia
 					</span>
 					<p className="mt-2 max-w-67.5 text-[11px] leading-[1.7] text-slate-400">
-						Realtime status depends on backend and broker connectivity.
+						Status langsung bergantung pada koneksi backend dan perangkat.
 					</p>
 				</div>
 			</div>

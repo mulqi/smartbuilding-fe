@@ -63,44 +63,7 @@ function TechnicalIcon({
 	);
 }
 
-const features = [
-	{
-		name: "relay" as const,
-		title: "Multi-Channel Relay Control",
-		description:
-			"Switch configured relay channels across ESP32 nodes, with total port capacity and rated and active wattage visibility.",
-	},
-	{
-		name: "schedule" as const,
-		title: "Automated Cron Schedules",
-		description:
-			"Set day-of-week rules and strict 24-hour ON and OFF times for lighting and power-outlet devices.",
-	},
-	{
-		name: "rbac" as const,
-		title: "Multi-Building & RBAC",
-		description:
-			"Separate SUPER_ADMIN, BUILDING_ADMIN, and OPERATOR scopes across building and user operations.",
-	},
-	{
-		name: "switch" as const,
-		title: "Source-Aware State Audit",
-		description:
-			"Review activity records containing state, timestamp, source, and notes supplied by the backend integration.",
-	},
-	{
-		name: "energy" as const,
-		title: "Hourly Energy Telemetry",
-		description:
-			"Inspect hourly energy aggregates with average wattage, energy in Wh, and converted kWh totals.",
-	},
-	{
-		name: "floor" as const,
-		title: "Custom Floor Topology",
-		description:
-			"Configure arbitrary building floor names such as Basement, Lobby, Rooftop, or Floor 1 through N.",
-	},
-];
+const featureIcons = ["relay", "schedule", "switch", "floor", "energy"] as const;
 
 export function FeaturesGrid() {
 	return (
@@ -113,7 +76,7 @@ export function FeaturesGrid() {
 				<Reveal className="mb-8 grid grid-cols-1 items-end gap-7 md:grid-cols-[minmax(0,1.35fr)_minmax(280px,0.65fr)] md:gap-11">
 					<div>
 						<span className="mb-3 block font-mono text-[9px] font-extrabold tracking-[0.11em] text-sky-400 uppercase">
-							Platform capabilities
+						Kemampuan platform
 						</span>
 						<h2
 							id="capabilities-title"
@@ -123,8 +86,7 @@ export function FeaturesGrid() {
 						</h2>
 					</div>
 					<p className="mb-0.5 text-[13px] leading-[1.75] text-slate-400">
-						Facility operations connected from controller node status to
-						scheduled actions and hourly energy records.
+						Kendali melalui web, susunan sistem yang terpisah, dan kesiapan pengembangan bertahap.
 					</p>
 				</Reveal>
 
@@ -135,7 +97,7 @@ export function FeaturesGrid() {
 							key={feature.title}
 							style={{ transitionDelay: `${index * 80}ms` }}
 						>
-							<TechnicalIcon name={features[index]?.name ?? "floor"} />
+							<TechnicalIcon name={featureIcons[index] ?? "floor"} />
 							<h3 className="mt-4.75 mb-2.25 text-[15px] font-bold tracking-tight text-slate-50">
 								{feature.title}
 							</h3>

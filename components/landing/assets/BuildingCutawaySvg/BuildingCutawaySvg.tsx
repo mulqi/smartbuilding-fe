@@ -1,9 +1,9 @@
 const floors = [
-	{ name: "ROOFTOP", note: "MECHANICAL / FUTURE", active: false },
-	{ name: "FLOOR 2", note: "LIGHTING / RELAY", active: true },
-	{ name: "FLOOR 1", note: "LIGHTING / POWER", active: true },
-	{ name: "LOBBY", note: "LIGHTING / ZONE", active: true },
-	{ name: "BASEMENT", note: "HVAC / SECURITY · PHASE 2", active: false },
+	{ name: "ATAP", note: "MEKANIK / RENCANA", active: false },
+	{ name: "LANTAI 2", note: "PENCAHAYAAN / RELAY", active: true },
+	{ name: "LANTAI 1", note: "PENCAHAYAAN / DAYA", active: true },
+	{ name: "LOBI", note: "PENCAHAYAAN / AREA", active: true },
+	{ name: "BAWAH TANAH", note: "HVAC / KEAMANAN · TAHAP LANJUTAN", active: false },
 ];
 
 export function BuildingCutawaySvg() {
@@ -15,10 +15,9 @@ export function BuildingCutawaySvg() {
 				role="img"
 				aria-labelledby="building-svg-title building-svg-description"
 			>
-				<title id="building-svg-title">Custom floor building elevation</title>
+				<title id="building-svg-title">Ilustrasi susunan lantai gedung</title>
 				<desc id="building-svg-description">
-					Five configurable building levels with active lighting and power
-					zones, and roadmap HVAC and security modules.
+					Lima lantai gedung dengan contoh zona pencahayaan dan daya, serta contoh modul lanjutan.
 				</desc>
 
 				{/* Outer Architectural Frame */}
@@ -156,7 +155,7 @@ export function BuildingCutawaySvg() {
 					fontSize="8.5"
 					letterSpacing="1"
 				>
-					ILLUSTRATIVE ZONING · FLOOR NAMES ARE CONFIGURABLE
+					ZONA ILUSTRATIF · NAMA LANTAI DAPAT DISESUAIKAN
 				</text>
 			</svg>
 		</div>

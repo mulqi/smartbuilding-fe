@@ -18,25 +18,25 @@ export function TechnicalFaq() {
 			<div className="mx-auto grid w-[min(1180px,calc(100%-32px))] grid-cols-1 gap-7 md:w-[min(1180px,calc(100%-48px))] lg:grid-cols-[minmax(0,0.9fr)_minmax(380px,1.1fr)] lg:gap-16">
 				<Reveal>
 					<span className="mb-3 block font-mono text-[9px] font-extrabold tracking-[0.11em] text-sky-400 uppercase">
-						System overview
+						Gambaran sistem
 					</span>
 					<h2 id="technical-title" className="mt-3 mb-3.5 text-[clamp(34px,4vw,48px)] font-semibold leading-[1.06] tracking-[-0.035em] text-slate-50">
-						Clear roles across the system
+						Pembagian peran yang jelas
 					</h2>
 					<p className="max-w-135 text-[13px] leading-[1.75] text-slate-400">
-						The web dashboard presents controls and device status. Backend services handle API operations and device connectivity, while ESP32 nodes interface with relay hardware. Protocol and field behavior depend on deployment.
+						Dashboard web menampilkan kendali dan status perangkat. Layanan backend menangani operasi API dan konektivitas perangkat, sedangkan node ESP32 terhubung ke perangkat relay. Protokol dan perilaku di lokasi mengikuti penerapan masing-masing.
 					</p>
 					<ul className="mt-6 space-y-3 text-xs leading-[1.75] text-slate-300">
-						<li><strong className="text-white">Dashboard:</strong> browser-based operator interface</li>
-						<li><strong className="text-white">Backend/API:</strong> service and device integration layer</li>
-						<li><strong className="text-white">ESP32 nodes:</strong> edge hardware connected to relay panels</li>
+						<li><strong className="text-white">Dashboard:</strong> antarmuka operator melalui peramban</li>
+						<li><strong className="text-white">Backend/API:</strong> lapisan layanan dan integrasi perangkat</li>
+						<li><strong className="text-white">Node ESP32:</strong> perangkat tepi yang terhubung ke panel relay</li>
 					</ul>
-					<p className="mt-4 text-[10px] text-[#73849A]">Illustrative overview; verify wiring, firmware behavior, and electrical safety at each site.</p>
+					<p className="mt-4 text-[10px] text-[#73849A]">Gambaran ilustratif; periksa pengawatan, perilaku firmware, dan keselamatan listrik di setiap lokasi.</p>
 				</Reveal>
 
 				<Reveal>
 					<span className="mb-3 block font-mono text-[9px] font-extrabold tracking-[0.11em] text-sky-400 uppercase">
-						Technical FAQ
+						Tanya jawab teknis
 					</span>
 					<div className="border-t border-white/8">
 						{marketingFaqs.map((faq, index) => {

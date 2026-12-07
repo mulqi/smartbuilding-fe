@@ -11,7 +11,7 @@ export function HeroSection() {
 			className="relative min-h-[860px] overflow-hidden border-b border-white/8 bg-[#05080D] pt-32 pb-24 md:pt-40"
 			aria-labelledby="landing-hero-title"
 		>
-			{/* Architectural Night Skyscraper Backdrop + Deep Vignette */}
+			{/* Latar gedung malam dan gradasi */}
 			<Image
 				src="/images/hero-building.jpg"
 				alt=""
@@ -22,7 +22,7 @@ export function HeroSection() {
 				className="pointer-events-none object-cover object-center opacity-30 mix-blend-luminosity"
 				aria-hidden="true"
 			/>
-			{/* Radial & Linear Vignette Fade to Obsidian */}
+			{/* Gradasi radial dan linier */}
 			<div
 				className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_75%_55%_at_50%_28%,rgba(14,165,233,0.16)_0%,rgba(5,8,13,0.82)_65%,#05080D_100%)]"
 				aria-hidden="true"
@@ -33,15 +33,15 @@ export function HeroSection() {
 			/>
 
 			<div className="relative z-10 mx-auto w-[min(1180px,calc(100%-32px))] text-center md:w-[min(1180px,calc(100%-48px))]">
-				{/* Editorial Headline (2 clean lines + curved accent underline) */}
+				{/* Judul utama dengan aksen garis lengkung */}
 				<Reveal delay={0.08}>
 					<h1
 						id="landing-hero-title"
 						className="mx-auto max-w-[820px] text-[clamp(38px,5.6vw,68px)] font-semibold leading-[1.12] tracking-[-0.03em] text-white"
 					>
-						GardaVolt: Building Control{" "}
+						Kendali Gedung dengan GardaVolt{" "}
 						<span className="relative inline-block whitespace-nowrap text-cyan-300">
-							from the Web
+							melalui Web
 							{/* Hand-crafted curved arc accent */}
 							<svg
 								className="pointer-events-none absolute -bottom-2.5 left-0 h-3.5 w-full text-cyan-400"
@@ -61,23 +61,23 @@ export function HeroSection() {
 					</h1>
 				</Reveal>
 
-				{/* Concise Subtitle */}
+				{/* Ringkasan sistem */}
 				<Reveal delay={0.16}>
 					<p className="mx-auto mt-7 max-w-[580px] text-sm leading-[1.75] text-slate-300/90 md:text-[15px]">
-						Centralize multi-floor lighting and power-outlet relays with ESP32
-						controller nodes, automated weekday schedules, and real-time hourly
-						energy telemetry.
+						GardaVolt (Garda Volt) adalah Sistem Manajemen Gedung IoT (BMS)
+						dengan node perangkat keras ESP32 dan dashboard web untuk kendali
+						pencahayaan serta pemantauan fasilitas secara langsung.
 					</p>
 				</Reveal>
 
-				{/* Dual CTA Buttons matching Dribbble Reference */}
+				{/* Dua tombol ajakan */}
 				<Reveal delay={0.24}>
 					<div className="mt-9 flex flex-wrap items-center justify-center gap-5">
 						<Link
 							className="inline-flex h-12 items-center justify-center rounded-full bg-gradient-to-r from-cyan-400 to-teal-400 px-8 text-xs font-bold tracking-wide text-[#041017] shadow-[0_8px_28px_rgba(34,211,238,0.28)] no-underline transition-all duration-200 hover:-translate-y-0.5 hover:brightness-110"
 							href={consoleHref}
 						>
-							Launch Console
+							Buka Konsol
 						</Link>
 
 						<a
@@ -93,19 +93,19 @@ export function HeroSection() {
 									<path d="M4 2.8v10.4L13 8 4 2.8Z" />
 								</svg>
 							</span>
-							<span>Explore Architecture</span>
+							<span>Jelajahi Arsitektur</span>
 						</a>
 					</div>
 				</Reveal>
 
-				{/* Interactive Hardware Preview */}
+				{/* Pratinjau interaktif perangkat */}
 				<Reveal
 					className="mx-auto mt-16 w-[min(860px,100%)] text-left"
 					delay={0.32}
 				>
 					<DeferredTelemetryPreview />
 				</Reveal>
-				<p className="mt-3 text-center text-[10px] text-slate-500">Illustrative interface preview; live status depends on backend and device connectivity.</p>
+				<p className="mt-3 text-center text-[10px] text-slate-500">Pratinjau ilustratif; status langsung bergantung pada koneksi backend dan perangkat.</p>
 			</div>
 		</section>
 	);

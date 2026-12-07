@@ -2,13 +2,13 @@
 
 import { useState } from "react";
 
-const channels = ["Lobby", "Meeting room", "Corridor", "Exterior"];
+const channels = ["Lobi", "Ruang rapat", "Koridor", "Area luar"];
 const baseHourlyWh = [18, 30, 25, 43, 36, 58, 46, 68, 51, 74, 62, 82];
 
 const initialActivity = [
-	{ message: "Heartbeat received", time: "09:42:18" },
-	{ message: "Channel 2 state confirmed", time: "09:41:06" },
-	{ message: "Hourly energy record updated", time: "09:00:00" },
+	{ message: "Sinyal koneksi diterima", time: "09:42:18" },
+	{ message: "Status kanal 2 dikonfirmasi", time: "09:41:06" },
+	{ message: "Catatan energi per jam diperbarui", time: "09:00:00" },
 ];
 
 export function HeroTelemetryPreview() {
@@ -28,7 +28,7 @@ export function HeroTelemetryPreview() {
 				currentIndex === index ? !active : active,
 			),
 		);
-		const stamp = new Intl.DateTimeFormat("en-GB", {
+		const stamp = new Intl.DateTimeFormat("id-ID", {
 			hour: "2-digit",
 			minute: "2-digit",
 			second: "2-digit",
@@ -37,7 +37,7 @@ export function HeroTelemetryPreview() {
 		setActivity((current) =>
 			[
 				{
-					message: `Channel ${index + 1} toggled in demo`,
+					message: `Kanal ${index + 1} diubah dalam demo`,
 					time: stamp,
 				},
 				...current,
@@ -48,34 +48,34 @@ export function HeroTelemetryPreview() {
 	return (
 		<div
 			className="overflow-hidden rounded-xl border border-white/9 bg-[#0B111B] shadow-[0_26px_70px_rgba(0,0,0,0.35)]"
-			aria-label="Interactive controller telemetry demo"
+			aria-label="Pratinjau interaktif data pengendali"
 		>
-			{/* Top Bar */}
+			{/* Bilah atas */}
 			<div className="flex min-h-13.5 items-center justify-between border-b border-white/8 px-4.5">
 				<div className="flex items-center gap-2.5 text-[11px] font-bold text-[#DCE6EF]">
 					<span
 						className="h-1.75 w-1.75 animate-pulse rounded-full bg-emerald-500 shadow-[0_0_0_4px_rgba(16,185,129,0.12)]"
 						aria-hidden="true"
 					/>
-					Controller preview
+					Pratinjau pengendali
 					<span className="rounded-full border border-white/10 px-1.5 py-0.5 font-mono text-[8px] text-[#7F91A6]">
-						DEMO DATA
+						DATA CONTOH
 					</span>
 				</div>
 				<span className="font-mono text-[9px] text-emerald-300">
-					HEARTBEAT · ONLINE
+					KONEKSI · AKTIF
 				</span>
 			</div>
 
-			{/* Main Content Grid */}
+			{/* Kisi konten utama */}
 			<div className="grid grid-cols-1 gap-3 p-3.5 sm:grid-cols-[1.08fr_0.92fr]">
-				{/* Controller Node Info */}
+				{/* Informasi node pengendali */}
 				<section
 					className="rounded-[7px] border border-white/7 bg-[#101822] p-3 sm:col-span-full"
-					aria-label="Controller details"
+					aria-label="Detail pengendali"
 				>
 					<span className="text-[8px] font-bold tracking-widest text-[#7F91A6] uppercase">
-						Technician module
+						Modul teknisi
 					</span>
 					<code className="mt-1.5 block font-mono text-[13px] tabular-nums text-[#EDF7F5]">
 						GV-ESP32-88B6CF0D5020
@@ -83,13 +83,13 @@ export function HeroTelemetryPreview() {
 					<div className="mt-2.5 flex flex-wrap items-center justify-between gap-2 font-mono text-[9px] tabular-nums text-[#91A1B4]">
 						<span>192.168.1.42</span>
 						<span>RSSI −61 dBm</span>
-						<span>{activeCount} / 4 ports active</span>
+						<span>{activeCount} / 4 kanal aktif</span>
 					</div>
 					<div
 						className="mt-2.5 flex flex-wrap gap-1.5"
-						aria-label="Example building floors"
+						aria-label="Contoh lantai gedung"
 					>
-						{["Floor 1", "Lobby", "Basement"].map((floor) => (
+						{["Lantai 1", "Lobi", "Bawah tanah"].map((floor) => (
 							<span
 								className="rounded border border-white/8 px-1.5 py-1 text-[8px] text-[#ABB8C7]"
 								key={floor}
@@ -100,7 +100,7 @@ export function HeroTelemetryPreview() {
 					</div>
 				</section>
 
-				{/* Sample Load & Relay Controls */}
+				{/* Contoh beban dan kendali relay */}
 				<section
 					className="rounded-[7px] border border-white/7 bg-[#101822] p-3"
 					aria-labelledby="preview-load-heading"
@@ -110,7 +110,7 @@ export function HeroTelemetryPreview() {
 							className="text-[8px] font-bold tracking-widest text-[#7F91A6] uppercase"
 							id="preview-load-heading"
 						>
-							Sample load
+							Beban contoh
 						</span>
 						<span className="font-mono text-base tabular-nums text-amber-500">
 							{sampleWatts} W
@@ -120,7 +120,7 @@ export function HeroTelemetryPreview() {
 					<div
 						className="mt-3 flex h-19.5 items-end gap-1.5 border-b border-white/8"
 						role="img"
-						aria-label="Illustrative hourly energy bar chart"
+						aria-label="Grafik energi per jam ilustratif"
 					>
 						{baseHourlyWh.map((value, index) => {
 							const height = Math.round(value * (activeCount / 3));
@@ -143,7 +143,7 @@ export function HeroTelemetryPreview() {
 
 					<div
 						className="mt-2.5 grid gap-1.5"
-						aria-label="Interactive demo relay channels"
+						aria-label="Kanal relay dalam demo interaktif"
 					>
 						{channels.map((channel, index) => (
 							<div
@@ -155,7 +155,7 @@ export function HeroTelemetryPreview() {
 								</span>
 								<button
 									type="button"
-									aria-label={`${channel} demo relay`}
+									aria-label={`Relay demo ${channel}`}
 									aria-pressed={activeChannels[index]}
 									onClick={() => toggleChannel(index)}
 									className={`h-3.75 w-6.75 cursor-pointer rounded-full border p-0.5 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-400 ${
@@ -175,13 +175,13 @@ export function HeroTelemetryPreview() {
 					</div>
 				</section>
 
-				{/* Recent Activity */}
+				{/* Aktivitas terbaru */}
 				<section
 					className="rounded-[7px] border border-white/7 bg-[#101822] p-3"
-					aria-label="Sample activity"
+					aria-label="Contoh aktivitas"
 				>
 					<span className="text-[8px] font-bold tracking-widest text-[#7F91A6] uppercase">
-						Recent activity
+						Aktivitas terbaru
 					</span>
 					<div className="mt-3 grid gap-2.5" aria-live="polite">
 						{activity.map((item, index) => (
@@ -206,8 +206,8 @@ export function HeroTelemetryPreview() {
 			</div>
 
 			<p className="px-3.5 pb-3.5 text-[8px] text-[#687990]">
-				Illustrative values and browser-local switches. Not connected to a live
-				building.
+				Angka dan saklar pada pratinjau ini hanya ilustrasi dan tidak terhubung ke
+				gedung aktif.
 			</p>
 		</div>
 	);

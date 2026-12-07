@@ -11,7 +11,7 @@ export function Navbar() {
 				<Link
 					className="inline-flex items-center gap-3 text-sm font-bold tracking-wider text-white uppercase no-underline"
 					href="/"
-					aria-label="GardaVolt home"
+					aria-label="Beranda GardaVolt"
 				>
 					<Image
 						className="rounded-lg border border-cyan-400/30 bg-[#0B121C] p-0.5"
@@ -26,7 +26,7 @@ export function Navbar() {
 							GARDAVOLT
 						</span>
 						<span className="mt-0.5 font-mono text-[9px] font-medium tracking-[0.2em] text-cyan-400/80">
-							BUILDING OS
+							SISTEM GEDUNG
 						</span>
 					</div>
 				</Link>
@@ -34,11 +34,11 @@ export function Navbar() {
 				{/* Center Links */}
 				<nav
 					className="hidden items-center gap-8 md:flex"
-					aria-label="Marketing pages"
+					aria-label="Navigasi halaman pemasaran"
 				>
-					<Link className="text-xs font-medium text-slate-400 no-underline hover:text-white" href="/">Home</Link>
-					<Link className="text-xs font-medium text-slate-400 no-underline hover:text-white" href="/features">Features</Link>
-					<Link className="text-xs font-medium text-slate-400 no-underline hover:text-white" href="/architecture">Architecture</Link>
+					<Link className="text-xs font-medium text-slate-400 no-underline hover:text-white" href="/">Beranda</Link>
+					<Link className="text-xs font-medium text-slate-400 no-underline hover:text-white" href="/features">Fitur</Link>
+					<Link className="text-xs font-medium text-slate-400 no-underline hover:text-white" href="/architecture">Arsitektur</Link>
 				</nav>
 
 				{/* Right Actions */}
@@ -47,13 +47,13 @@ export function Navbar() {
 						className="hidden text-xs font-medium text-slate-300 no-underline transition-colors hover:text-white sm:inline"
 						href={consoleHref}
 					>
-						Sign In
+						Masuk
 					</Link>
 					<Link
 						className="inline-flex h-10 items-center justify-center rounded-full bg-white px-5 text-xs font-bold text-[#060B12] shadow-[0_0_24px_rgba(255,255,255,0.14)] no-underline transition-all duration-200 hover:-translate-y-0.5 hover:bg-cyan-50"
 						href={consoleHref}
 					>
-						Open Console
+						Buka Konsol
 					</Link>
 				</div>
 			</div>

@@ -7,4 +7,5 @@ export { BentoArchitecture } from "./BentoArchitecture";
 export { TechnicalFaq } from "./TechnicalFaq";
 export { Footer } from "./Footer";
 export { MotionCard, Reveal } from "./MotionPrimitives";
+export { MarketingRouteTransition } from "./MarketingRouteTransition";
 export { ArchitectureDiagram, BuildingCutawaySvg } from "./assets";

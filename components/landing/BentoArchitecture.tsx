@@ -12,29 +12,28 @@ export function BentoArchitecture() {
 			<div className="mx-auto w-[min(1180px,calc(100%-32px))] md:w-[min(1180px,calc(100%-48px))]">
 				<Reveal className="mb-8 max-w-[780px] md:mb-9">
 					<span className="mb-3 block font-mono text-[10px] font-extrabold tracking-[0.11em] text-sky-400 uppercase">
-						Edge to cloud
+						Dari perangkat ke layanan
 					</span>
 					<h2
 						id="architecture-title"
 						className="text-[clamp(32px,4.2vw,52px)] font-semibold leading-[1.06] tracking-[-0.035em] text-slate-50 text-balance"
 					>
-						A bidirectional operations path for each building system
+						Alur kendali dan status untuk setiap sistem gedung
 					</h2>
 				</Reveal>
 
 				<div className="grid grid-cols-1 gap-3 lg:grid-cols-[minmax(0,1.5fr)_minmax(320px,0.5fr)]">
-					{/* Card 01: Wide IoT Pipeline */}
+					{/* Kartu 01: Alur IoT */}
 					<MotionCard className="flex flex-col justify-between overflow-hidden rounded-lg border border-white/8 bg-[#0D131D] transition-colors duration-200 hover:border-sky-400/35">
 						<div className="p-5 md:p-6">
 							<span className="font-mono text-[9px] font-extrabold tracking-widest text-amber-500 uppercase">
-								01 / NETWORK PIPELINE
+								01 / ALUR JARINGAN
 							</span>
 							<h3 className="mt-2 mb-2 text-base font-bold tracking-[-0.025em] text-slate-50 md:text-[17px]">
-								ESP32-to-Cloud Bidirectional IoT Pipeline
+								Alur IoT dua arah antara ESP32 dan layanan
 							</h3>
 							<p className="max-w-[630px] text-xs leading-[1.7] text-slate-400">
-								Node telemetry and device updates flow through REST and
-								Socket.IO integration points to the operator console.
+								Data status node dan pembaruan perangkat diteruskan melalui integrasi REST dan Socket.IO ke konsol operator.
 							</p>
 						</div>
 
@@ -43,16 +42,16 @@ export function BentoArchitecture() {
 						</div>
 					</MotionCard>
 
-					{/* Right Column: Card 02 & Card 03 */}
+					{/* Kolom kanan: kartu 02 dan 03 */}
 					<div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-1 lg:grid-rows-[minmax(0,1.25fr)_auto]">
-						{/* Card 02: Floor Cutaway */}
+						{/* Kartu 02: Susunan lantai */}
 						<MotionCard className="flex flex-col justify-between overflow-hidden rounded-lg border border-white/8 bg-[#0D131D] transition-colors duration-200 hover:border-sky-400/35">
 							<div className="px-5 pt-5 pb-2 md:px-6 md:pt-6">
 								<span className="font-mono text-[9px] font-extrabold tracking-widest text-amber-500 uppercase">
-									02 / SITE TOPOLOGY
+								02 / SUSUNAN LOKASI
 								</span>
 								<h3 className="mt-2 text-base font-bold tracking-[-0.025em] text-slate-50 md:text-[17px]">
-									Custom Floor Cutaway
+								Gambaran lantai gedung
 								</h3>
 							</div>
 
@@ -61,26 +60,26 @@ export function BentoArchitecture() {
 							</div>
 						</MotionCard>
 
-						{/* Card 03: Governance */}
+						{/* Kartu 03: Pengelolaan */}
 						<MotionCard className="flex flex-col justify-between overflow-hidden rounded-lg border border-white/8 bg-[#0D131D] p-5 transition-colors duration-200 hover:border-sky-400/35">
 							<div>
 								<span className="font-mono text-[9px] font-extrabold tracking-widest text-amber-500 uppercase">
-									03 / GOVERNANCE
+								03 / PENGELOLAAN AKSES
 								</span>
 								<h3 className="mt-2 text-base font-bold tracking-[-0.025em] text-slate-50 md:text-[17px]">
-									Audit &amp; Role Governance
+								Audit dan peran pengguna
 								</h3>
 							</div>
 
 							<div
 								className="mt-4 grid grid-cols-3 gap-1.5"
-								aria-label="GardaVolt roles"
+								aria-label="Peran pengguna GardaVolt"
 							>
 								<span className="rounded border border-white/8 bg-white/[0.02] px-1.5 py-2 text-center font-mono text-[8px] font-semibold text-slate-300">
-									SUPER_ADMIN
+									ADMIN UTAMA
 								</span>
 								<span className="rounded border border-white/8 bg-white/[0.02] px-1.5 py-2 text-center font-mono text-[8px] font-semibold text-slate-300">
-									BUILDING_ADMIN
+									ADMIN GEDUNG
 								</span>
 								<span className="rounded border border-white/8 bg-white/[0.02] px-1.5 py-2 text-center font-mono text-[8px] font-semibold text-slate-300">
 									OPERATOR

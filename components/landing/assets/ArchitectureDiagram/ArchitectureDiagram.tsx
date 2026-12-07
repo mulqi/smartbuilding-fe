@@ -8,11 +8,10 @@ export function ArchitectureDiagram() {
 				aria-labelledby="architecture-svg-title architecture-svg-description"
 			>
 				<title id="architecture-svg-title">
-					GardaVolt application data flow
+					Alur data aplikasi GardaVolt
 				</title>
 				<desc id="architecture-svg-description">
-					Controller nodes exchange state through backend services. The browser
-					console uses REST APIs and Socket.IO events.
+					Node pengendali bertukar status melalui layanan backend. Konsol web menggunakan API REST dan peristiwa Socket.IO.
 				</desc>
 				<defs>
 					<marker
@@ -93,7 +92,7 @@ export function ArchitectureDiagram() {
 					letterSpacing="0.8"
 					textAnchor="middle"
 				>
-					DEVICE EVENTS
+					STATUS PERANGKAT
 				</text>
 				<text
 					x="378"
@@ -104,7 +103,7 @@ export function ArchitectureDiagram() {
 					letterSpacing="0.6"
 					textAnchor="middle"
 				>
-					BACKEND-MEDIATED
+					MELALUI BACKEND
 				</text>
 
 				<text
@@ -117,7 +116,7 @@ export function ArchitectureDiagram() {
 					letterSpacing="0.8"
 					textAnchor="middle"
 				>
-					LIVE UPDATES
+					PEMBARUAN LANGSUNG
 				</text>
 				<text
 					x="782"
@@ -178,10 +177,10 @@ export function ArchitectureDiagram() {
 						strokeWidth="1.5"
 					/>
 					<text x="86" y="79" fill="#e2e8f0" fontSize="12.5" fontWeight="650">
-						ESP32 relay node
+						Node relay ESP32
 					</text>
 					<text x="86" y="98" fill="#9aabc0" fontSize="10.5">
-						Hardware UID · port capacity
+						ID perangkat · kapasitas kanal
 					</text>
 
 					<text
@@ -192,14 +191,14 @@ export function ArchitectureDiagram() {
 						fontSize="9.5"
 						letterSpacing="0.5"
 					>
-						HEARTBEAT / IP / Wi-Fi RSSI
+						DENYUT / IP / SINYAL WI-FI
 					</text>
 					<text x="20" y="174" fill="#aab8ca" fontSize="10">
-						Device status and channel records
+						Status perangkat dan catatan kanal
 					</text>
 				</g>
 
-				{/* 02 / BACKEND SERVICES */}
+				{/* 02 / LAYANAN BACKEND */}
 				<g transform="translate(436 68)">
 					<rect
 						width="288"
@@ -218,7 +217,7 @@ export function ArchitectureDiagram() {
 						fontWeight="700"
 						letterSpacing="1.4"
 					>
-						02 / BACKEND SERVICES
+						02 / LAYANAN BACKEND
 					</text>
 
 					<rect
@@ -237,10 +236,10 @@ export function ArchitectureDiagram() {
 						strokeWidth="1.3"
 					/>
 					<text x="76" y="67" fill="#e2e8f0" fontSize="11.5" fontWeight="650">
-						REST API
+						API REST
 					</text>
 					<text x="76" y="84" fill="#9aabc0" fontSize="9.5">
-						Buildings · devices · schedules
+						Gedung · perangkat · jadwal
 					</text>
 
 					<rect
@@ -262,18 +261,18 @@ export function ArchitectureDiagram() {
 					/>
 					<path d="M39 131h20m-10-10v20" stroke="#38bdf8" strokeWidth="1.1" />
 					<text x="76" y="127" fill="#e2e8f0" fontSize="11.5" fontWeight="650">
-						Socket.IO events
+						Peristiwa Socket.IO
 					</text>
 					<text x="76" y="144" fill="#9aabc0" fontSize="9.5">
-						Node · device · telemetry · schedule
+						Node · perangkat · data · jadwal
 					</text>
 
 					<text x="20" y="178" fill="#aab8ca" fontSize="9.5">
-						Firmware transport depends on deployment
+						Koneksi firmware mengikuti penerapan
 					</text>
 				</g>
 
-				{/* 03 / GARDAVOLT BMS */}
+				{/* 03 / BMS GARDAVOLT */}
 				<g transform="translate(840 68)">
 					<rect
 						width="288"
@@ -292,7 +291,7 @@ export function ArchitectureDiagram() {
 						fontWeight="700"
 						letterSpacing="1.4"
 					>
-						03 / GARDAVOLT BMS
+						03 / BMS GARDAVOLT
 					</text>
 
 					<rect
@@ -320,10 +319,10 @@ export function ArchitectureDiagram() {
 						strokeWidth="1.5"
 					/>
 					<text x="88" y="79" fill="#e2e8f0" fontSize="12.5" fontWeight="650">
-						Operator console
+						Konsol operator
 					</text>
 					<text x="88" y="98" fill="#9aabc0" fontSize="10.5">
-						Live status and control views
+						Tampilan status dan kendali langsung
 					</text>
 
 					<text
@@ -334,10 +333,10 @@ export function ArchitectureDiagram() {
 						fontSize="9.5"
 						letterSpacing="0.5"
 					>
-						RBAC / SCHEDULES / ENERGY
+						AKSES / JADWAL / ENERGI
 					</text>
 					<text x="20" y="174" fill="#aab8ca" fontSize="10">
-						Multi-building operations
+						Operasi beberapa gedung
 					</text>
 				</g>
 
@@ -350,8 +349,7 @@ export function ArchitectureDiagram() {
 					fontSize="9"
 					letterSpacing="0.6"
 				>
-					ILLUSTRATIVE APPLICATION FLOW · DEVICE FIRMWARE / BROKER DETAILS ARE
-					NOT IMPLIED
+					ALUR APLIKASI ILUSTRATIF · TIDAK MENETAPKAN FIRMWARE ATAU PERANTARA PESAN
 				</text>
 			</svg>
 		</div>
