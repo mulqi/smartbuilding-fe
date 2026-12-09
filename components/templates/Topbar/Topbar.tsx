@@ -8,6 +8,7 @@ import {
 	LogOut,
 	Menu,
 	Power,
+	UserRound,
 } from "lucide-react";
 import { toast } from "sonner";
 import { ALL_FLOORS, TRANSLATIONS, type FloorFilter } from "@/lib";
@@ -287,7 +288,7 @@ export function Topbar({ className }: TopbarProps) {
 							<div
 								role="menu"
 								aria-label={t.topbar.adminAccount}
-								className="absolute right-0 top-full z-40 mt-2 w-[calc(100vw-24px)] max-w-80 rounded-md border border-border-subtle bg-bg-surface p-2 md:w-64"
+								className="absolute right-0 top-full z-40 mt-2 w-72 max-w-[calc(100vw-24px)] rounded-xl border border-border-subtle bg-bg-surface p-2 shadow-sm"
 							>
 								<div className="space-y-3 border-b border-border-subtle px-2 py-3 md:hidden">
 									<div className="space-y-1.5">
@@ -317,9 +318,12 @@ export function Topbar({ className }: TopbarProps) {
 										<ThemeSwitcher className="h-8 w-8 shrink-0 whitespace-nowrap" />
 									</div>
 								</div>
-								<div className="border-b border-border-subtle px-3 py-2">
-									<div className="flex min-w-0 items-center justify-between gap-2">
-										<p className="min-w-0 truncate text-sm font-medium text-text-primary">
+								<div className="border-b border-border-subtle px-3 py-3">
+									<div className="flex min-w-0 items-start justify-between gap-2">
+										<p
+											title={adminUser?.name}
+											className="min-w-0 truncate text-sm font-medium text-text-primary"
+										>
 											{adminUser?.name}
 										</p>
 										{roleLabel && (
@@ -328,11 +332,11 @@ export function Topbar({ className }: TopbarProps) {
 											</span>
 										)}
 									</div>
-									<p className="mt-1 truncate font-mono text-[11px] text-text-muted">
+									<p className="mt-1 truncate font-mono text-xs text-text-muted">
 										{adminUser?.username ?? adminUser?.email}
 									</p>
 									{buildingSummary && (
-										<p className="mt-2 text-[11px] leading-4 text-text-secondary">
+										<p className="mt-2 line-clamp-2 break-words text-[11px] leading-4 text-text-secondary [overflow-wrap:anywhere]">
 											{buildingSummary}
 										</p>
 									)}
@@ -344,15 +348,16 @@ export function Topbar({ className }: TopbarProps) {
 										setAccountMenuOpen(false);
 										setProfileOpen(true);
 									}}
-									className="mt-1 flex w-full items-center whitespace-nowrap rounded px-3 py-2 text-left text-xs text-text-secondary transition-colors hover:bg-bg-elevated hover:text-text-primary"
+									className="mt-1 flex w-full items-center gap-2.5 rounded-lg px-3 py-2.5 text-left text-xs text-text-secondary transition-colors hover:bg-bg-elevated hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-active"
 								>
+									<UserRound size={14} className="shrink-0" strokeWidth={1.75} />
 									{t.topbar.accountProfile}
 								</button>
 								<button
 									type="button"
 									role="menuitem"
 									onClick={handleSignOut}
-									className="mt-1 flex w-full items-center gap-2 whitespace-nowrap rounded px-3 py-2 text-left text-xs text-text-secondary transition-colors hover:bg-bg-elevated hover:text-text-primary"
+									className="mt-1 flex w-full items-center gap-2.5 rounded-lg px-3 py-2.5 text-left text-xs text-signal-crimson transition-colors hover:bg-signal-crimson/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-active"
 								>
 									<LogOut size={14} className="shrink-0" strokeWidth={1.75} />
 									{t.topbar.signOut}

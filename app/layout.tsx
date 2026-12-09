@@ -1,7 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Plus_Jakarta_Sans, JetBrains_Mono } from "next/font/google";
 import { Toaster } from "sonner";
-import { PwaRegistrar } from "@/components/pwa";
+import { LocalePreferenceSync, PwaRegistrar } from "@/components/pwa";
 import "./globals.css";
 
 const plusJakarta = Plus_Jakarta_Sans({
@@ -39,12 +39,13 @@ export const viewport: Viewport = {
 export default function RootLayout({ children }: LayoutProps<"/">) {
 	return (
 		<html
-			lang="en"
+			lang="id"
 			data-theme="light"
 			className={`${plusJakarta.variable} ${jetBrainsMono.variable} h-full antialiased`}
 		>
 			<body className="min-h-full flex flex-col">
 				<PwaRegistrar />
+				<LocalePreferenceSync />
 				{children}
 				<Toaster
 					position="bottom-right"

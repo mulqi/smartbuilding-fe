@@ -28,8 +28,14 @@ interface UiState {
 }
 
 export const useUiStore = create<UiState>((set, get) => ({
-  locale: "en",
-  setLocale: (locale) => set({ locale }),
+  locale: "id",
+  setLocale: (locale) => {
+    set({ locale });
+    if (typeof window !== "undefined") {
+      window.localStorage.setItem("smartbuilding-locale", locale);
+      document.cookie = `smartbuilding-locale=${locale}; Path=/; Max-Age=31536000; SameSite=Lax`;
+    }
+  },
   theme: "light",
   toggleTheme: () => get().setTheme(get().theme === "dark" ? "light" : "dark"),
   setTheme: (theme) => {
