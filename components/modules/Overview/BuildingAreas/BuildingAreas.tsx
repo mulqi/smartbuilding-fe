@@ -2,7 +2,7 @@
 
 import type { BuildingAreasProps } from "./BuildingAreas.interface";
 import Image from "next/image";
-import { ALL_FLOORS, cn, formatReading, interpolate, TRANSLATIONS } from "@/lib";
+import { ALL_FLOORS, formatReading, interpolate, TRANSLATIONS } from "@/lib";
 import { useBuildingStore } from "@/store";
 import { OverviewSection } from "../OverviewSection";
 
@@ -39,10 +39,8 @@ export function BuildingAreas({ locale, metrics }: BuildingAreasProps) {
 						className="min-w-0 rounded-xl border border-border-subtle bg-bg-surface p-2.5 text-left hover:border-overview-accent aria-pressed:border-overview-accent"
 					>
 						<span
-							className={cn(
-								"mb-2 block rounded-md",
-								image === "building" ? "bg-signal-emerald/10" : "bg-bg-elevated",
-							)}
+							className="mb-2 block rounded-md"
+							style={{ backgroundColor: `var(--overview-${image}, var(--bg-elevated))` }}
 						>
 							<Image
 								src={`/images/overview/${image}.png`}

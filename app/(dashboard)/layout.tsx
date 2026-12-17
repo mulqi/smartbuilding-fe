@@ -1,11 +1,12 @@
 "use client";
 
+import "./dashboard.css";
 import { useEffect } from "react";
 import type { ReactNode } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { CommandPalette, ComingSoonModal, Sidebar, Topbar } from "@/components";
-import { isDashboardPath, TRANSLATIONS } from "@/lib";
+import { cn, isDashboardPath, TRANSLATIONS } from "@/lib";
 import { realtimeService } from "@/services/realtime";
 import { useAuthStore, useBuildingStore, useUiStore } from "@/store";
 
@@ -125,7 +126,12 @@ export default function DashboardLayout({
 	}, [activeBuildingId, dashboardReady, pathname, refreshActiveBuildingStatus]);
 
 	return (
-		<div className="dashboard-shell flex h-screen overflow-hidden bg-bg-primary">
+		<div
+			className={cn(
+				"dashboard-shell flex h-screen overflow-hidden bg-bg-primary",
+				pathname === "/overview" && "overview-shell",
+			)}
+		>
 			<Sidebar className="hidden md:flex" />
 			<div className="flex min-w-0 flex-1 flex-col">
 				<Topbar />

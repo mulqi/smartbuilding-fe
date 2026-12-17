@@ -37,7 +37,6 @@
 
 @theme inline {
   --color-overview-accent: var(--overview-accent);
-  --color-overview-banner: var(--overview-banner);
   --color-background: var(--bg-primary);
   --color-foreground: var(--text-primary);
   --color-bg-primary: var(--bg-primary);
@@ -96,19 +95,4 @@ button:disabled {
 .font-telemetry {
   font-family: var(--font-jetbrains-mono), monospace;
   font-variant-numeric: tabular-nums;
-}
-
-.dashboard-shell {
-  --overview-accent: #5eead4;
-  --overview-banner: #143835;
-}
-
-[data-theme="light"] .dashboard-shell {
-  --bg-primary: #f8fafc;
-  --bg-elevated: #f1f5f9;
-  --text-primary: #141e33;
-  --text-secondary: #465976;
-  --text-muted: #61728b;
-  --border-subtle: #dbe4ee;
-  --overview-accent: #00786d;
 }

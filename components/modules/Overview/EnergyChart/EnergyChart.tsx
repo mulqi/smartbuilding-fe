@@ -1,5 +1,6 @@
 "use client";
 
+import "./EnergyChart.css";
 import type { EnergyChartProps } from "./EnergyChart.interface";
 import { useMemo, useState } from "react";
 import { PanelCard } from "@/components/core";
@@ -21,18 +22,19 @@ export function EnergyChart({ locale, metrics }: EnergyChartProps) {
 	return (
 		<OverviewSection locale={locale} label="history" title={t.usage}>
 			<div className="grid grid-cols-12 gap-4">
-				<PanelCard className="col-span-12 min-w-0 xl:col-span-7">
+				<PanelCard className="col-span-12 flex min-w-0 flex-col rounded-xl xl:col-span-7">
 					<div className="flex flex-wrap items-center justify-between gap-2">
 						<h3 className="text-[15px] font-semibold">{t.trend}</h3>
 						<span className="rounded bg-bg-elevated px-2 py-1 text-xs">{t.period}</span>
 					</div>
 					<p className="mt-1 text-xs text-text-secondary">
-						{t.average} · {building?.code}
+						{t.average}
+						{building?.code && ` · ${building.code}`}
 					</p>
 					{current ? (
-						<figure className="mt-3 font-telemetry text-[11px]">
+						<figure className="mt-3 font-telemetry text-xs">
 							<figcaption className="flex justify-end">
-								<span className="rounded-md bg-overview-banner px-3 py-1 text-white">
+								<span className="power-reading rounded-md px-3 py-1">
 									{clock(current.time)} · {formatReading(current.watts, locale)} W
 								</span>
 							</figcaption>
@@ -43,7 +45,7 @@ export function EnergyChart({ locale, metrics }: EnergyChartProps) {
 									))}
 								</div>
 								<div
-									className="relative my-2 h-36 min-w-0 flex-1 text-overview-accent"
+									className="power-plot relative my-2 h-36 min-w-0 flex-1"
 									onPointerLeave={() => setHover(null)}
 								>
 									<svg
@@ -118,26 +120,30 @@ export function EnergyChart({ locale, metrics }: EnergyChartProps) {
 										</span>
 									))}
 							</div>
-							<p className="mt-1 text-center text-text-muted">
-								{t.hour} · {building?.timezone}
+							<p className="mt-1 text-center text-text-secondary">
+								{t.hour}
+								{building?.timezone && ` · ${building.timezone}`}
 							</p>
 						</figure>
 					) : (
-						<p className="mt-10 text-sm text-text-secondary">{overview.noEnergy}</p>
+						<p className="power-empty">{overview.noEnergy}</p>
 					)}
 				</PanelCard>
-				<PanelCard className="col-span-12 xl:col-span-5">
+				<PanelCard className="col-span-12 flex min-w-0 flex-col rounded-xl xl:col-span-5">
 					<h3 className="text-[15px] font-semibold">{t.floorPower}</h3>
 					<p className="mt-1 text-xs text-text-secondary">{t.estimate} (W)</p>
+					{!floors.length && <p className="power-empty">{t.noFloors}</p>}
 					{floors.map(({ name, watts, zones }) => (
-						<div key={name} className="mt-4 text-xs">
+						<div key={name} className="power-floor mt-4 text-xs">
 							<div className="flex justify-between gap-2 font-semibold">
 								{name}
-								<span className="font-telemetry">{formatReading(watts, locale)} W</span>
+								<span className="shrink-0 font-telemetry">
+									{formatReading(watts, locale)} W
+								</span>
 							</div>
-							<div className="my-1.5 h-2 rounded-full bg-bg-elevated">
+							<div className="power-track my-1.5 h-2 rounded-full">
 								<div
-									className="h-full rounded-full bg-overview-accent"
+									className="h-full rounded-full"
 									style={{ width: (watts / maximum) * 100 + "%" }}
 								/>
 							</div>
@@ -147,7 +153,7 @@ export function EnergyChart({ locale, metrics }: EnergyChartProps) {
 					<div className="mt-4 flex justify-between border-t border-border-subtle pt-3 text-xs font-semibold">
 						{t.total}
 						<span className="font-telemetry text-overview-accent">
-							{formatReading(total.watts, locale)} W
+							{floors.length ? formatReading(total.watts, locale) : "–"} W
 						</span>
 					</div>
 				</PanelCard>

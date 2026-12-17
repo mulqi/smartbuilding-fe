@@ -22,12 +22,12 @@ export function OverviewMetrics({ locale, metrics }: OverviewMetricsProps) {
 					{overview.title}
 				</h1>
 				<p className="mt-1 text-sm text-text-secondary">{overview.subtitle}</p>
-				<div className="mt-3 flex flex-wrap items-center justify-between gap-4 rounded-xl bg-overview-banner p-4 text-white">
+				<div className="mt-3 flex flex-wrap items-center justify-between gap-4 rounded-xl overview-banner p-4">
 					<div className="flex items-center gap-3">
 						<Building2 size={18} strokeWidth={1.75} />
 						<div>
 							<h2 className="text-xl font-semibold">{name}</h2>
-							<p className="text-xs opacity-85">
+							<p className="text-xs">
 								{interpolate(t.floors, { count: floors.length })} · {total.count}{" "}
 								{t.lightPoints}
 							</p>
@@ -36,7 +36,7 @@ export function OverviewMetrics({ locale, metrics }: OverviewMetricsProps) {
 					<div className="flex flex-wrap items-center gap-2 text-xs">
 						<StatusBadge
 							status={connected ? "online" : "offline"}
-							className="bg-white/10 text-white"
+							className="overview-connection"
 							label={connected ? topbar.brokerCompactOnline : topbar.brokerCompactOffline}
 						/>
 						{updatedAt && (
@@ -66,6 +66,7 @@ export function OverviewMetrics({ locale, metrics }: OverviewMetricsProps) {
 					<MetricCounter
 						label={overview.totalPower}
 						icon={Zap}
+						tone="positive"
 						value={formatReading(measured ?? total.watts, locale)}
 						suffix="W"
 						detail={measured == null ? t.estimate : t.power}
@@ -73,6 +74,7 @@ export function OverviewMetrics({ locale, metrics }: OverviewMetricsProps) {
 					<MetricCounter
 						label={overview.activeDevices}
 						icon={Lightbulb}
+						tone="info"
 						value={total.on}
 						suffix={`/ ${total.count}`}
 						detail={t.points}
@@ -86,6 +88,7 @@ export function OverviewMetrics({ locale, metrics }: OverviewMetricsProps) {
 					<MetricCounter
 						label={t.energy}
 						icon={Wallet}
+						tone="energy"
 						value={energy === null ? "–" : formatReading(energy, locale, 3)}
 						suffix="kWh"
 						detail={energy === null ? t.missing : t.period}

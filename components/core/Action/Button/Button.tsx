@@ -12,7 +12,7 @@ export function Button({
 		secondary:
 			"border border-border-subtle bg-bg-surface text-text-primary hover:bg-bg-elevated",
 		danger:
-			"border border-signal-crimson/40 bg-signal-crimson/10 text-signal-crimson hover:bg-signal-crimson/15",
+			"danger-action border border-signal-crimson/40 bg-signal-crimson/10 text-signal-crimson hover:bg-signal-crimson/15",
 		ghost: "text-text-secondary hover:bg-bg-elevated hover:text-text-primary",
 	};
 	return (

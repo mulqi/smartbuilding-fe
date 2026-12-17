@@ -31,13 +31,13 @@ export function OverviewControls({ locale, metrics }: OverviewControlsProps) {
 			action={
 				<div className="flex flex-wrap items-center gap-3 text-xs">
 					{role !== "OPERATOR" && (
-						<button type="button" onClick={() => setAdding(true)}>
+						<Button variant="secondary" size="sm" onClick={() => setAdding(true)}>
 							{addDevice.addButton}
-						</button>
+						</Button>
 					)}
 					<Link
 						href="/lighting"
-						className="inline-flex items-center gap-2 rounded-lg border border-border-subtle bg-bg-surface px-3 py-2"
+						className="inline-flex h-8 items-center gap-2 rounded-md border border-border-subtle bg-bg-surface px-3 font-medium hover:bg-bg-elevated"
 					>
 						<ArrowRight size={16} strokeWidth={1.75} />
 						{t.showAll}
@@ -54,7 +54,7 @@ export function OverviewControls({ locale, metrics }: OverviewControlsProps) {
 							<p>
 								{area.name} · {interpolate(t.lightCount, { on: area.on, count: area.count })}
 							</p>
-							<p>{t.warning}</p>
+							<p className="overview-warning">{t.warning}</p>
 						</div>
 					</div>
 					<div className="flex flex-wrap items-center gap-2">

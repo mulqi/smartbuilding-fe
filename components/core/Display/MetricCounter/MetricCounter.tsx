@@ -3,6 +3,7 @@ import { PanelCard } from "../PanelCard";
 import type { MetricCounterProps } from "./MetricCounter.interface";
 
 export function MetricCounter({
+  tone = "accent",
   label,
   value,
   icon,
@@ -10,12 +11,16 @@ export function MetricCounter({
   detail,
 }: MetricCounterProps) {
   return (
-    <PanelCard className="min-w-0">
+    <PanelCard className="min-w-0 rounded-xl">
       <div className="flex items-center gap-2">
         <p className="text-xs font-semibold text-text-secondary">{label}</p>
         {createElement(icon, {
           "aria-hidden": true,
-          className: "order-first h-7 w-7 shrink-0 rounded-lg bg-overview-accent/10 p-1.5 text-overview-accent",
+          className: "order-first h-7 w-7 shrink-0 rounded-lg p-1.5",
+          style: {
+            color: `var(--overview-${tone}, var(--text-secondary))`,
+            backgroundColor: "color-mix(in srgb, currentColor 8%, transparent)",
+          },
           strokeWidth: 1.75,
         })}
       </div>
@@ -23,7 +28,7 @@ export function MetricCounter({
         <span className="font-telemetry text-2xl font-semibold tracking-tight text-text-primary">{value}</span>
         {suffix && <span className="text-xs text-text-secondary">{suffix}</span>}
       </div>
-      {detail && <p className="mt-2 text-xs text-text-muted">{detail}</p>}
+      {detail && <p className="mt-2 text-xs text-text-secondary">{detail}</p>}
     </PanelCard>
   );
 }

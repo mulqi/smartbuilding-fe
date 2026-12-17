@@ -1,0 +1,44 @@
+.power-reading {
+  background: var(--text-primary);
+  color: var(--bg-surface);
+}
+
+.power-plot {
+  color: var(--overview-line);
+}
+
+.power-plot svg {
+  /* Keep the stroke visible along the baseline when every reading is zero. */
+  overflow: visible;
+}
+
+.power-track {
+  background-color: var(--overview-track);
+}
+
+.power-track > div {
+  background-color: var(--overview-line);
+}
+
+.power-floor:nth-of-type(3n + 2) .power-track > div {
+  background-color: color-mix(in srgb, var(--overview-accent) 88%, var(--bg-surface));
+}
+
+.power-floor:nth-of-type(3n) .power-track > div {
+  background-color: color-mix(in srgb, var(--text-secondary) 75%, var(--overview-track));
+}
+
+.power-empty {
+  display: grid;
+  flex: 1;
+  min-height: 12rem;
+  margin-top: 1rem;
+  padding: 1rem;
+  place-items: center;
+  border: 1px dashed var(--border-active);
+  border-radius: 0.5rem;
+  background-color: var(--bg-primary);
+  color: var(--text-secondary);
+  text-align: center;
+  font-size: 0.875rem;
+}

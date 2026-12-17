@@ -262,7 +262,7 @@ export function Sidebar({ className }: SidebarProps) {
 											className={`min-w-0 flex-1 items-center gap-1 ${mobile ? "flex" : "hidden md:flex"}`}
 										>
 											<span className="min-w-0 flex-1 text-left">{t.systems[id]}</span>
-											<span className="shrink-0 font-mono text-[9px] uppercase text-text-secondary">
+											<span className="overview-phase" data-soon={id === "hvac"}>
 												{id === "hvac" ? t.sidebar.soon : t.overview.systemPhaseTwo}
 											</span>
 										</span>

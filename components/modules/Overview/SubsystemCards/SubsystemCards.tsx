@@ -25,8 +25,12 @@ export function SubsystemCards({ locale }: SubsystemCardsProps) {
 							onClick={() => open({ title, category, note: t.comingSoon.notes[category] })}
 						>
 							<span className="flex items-center justify-between text-text-secondary">
-								<Icon size={18} strokeWidth={1.75} />
-								<span className="rounded bg-bg-elevated px-2 py-1 font-mono text-[10px] uppercase">
+								<Icon
+									className="rounded-lg bg-bg-elevated p-1.5 size-8"
+									size={18}
+									strokeWidth={1.75}
+								/>
+								<span className="overview-phase" data-soon={category === "hvac"}>
 									{category === "hvac" ? t.sidebar.soon : t.overview.systemPhaseTwo}
 								</span>
 							</span>
