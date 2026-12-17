@@ -30,8 +30,8 @@ function PhotoContent({
 		<Image
 			src={source}
 			alt={alt}
-			width={320}
-			height={146}
+			fill
+			sizes="(max-width: 512px) 100vw, 480px"
 			className="absolute inset-0 h-full w-full object-cover object-center"
 			onError={() => setSource(source === fallback ? null : fallback)}
 		/>

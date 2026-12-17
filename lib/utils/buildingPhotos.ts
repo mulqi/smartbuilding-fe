@@ -2,15 +2,15 @@ export type BuildingPhotos = Record<string, string>;
 
 export function defaultBuildingPhoto(floor = "") {
 	const name = floor.trim().toLowerCase();
-	if (!name) return "/images/overview/building.png";
+	if (!name) return "/images/overview/building.webp";
 	if (/\b(basement|b\s*-?\s*\d+|bawah tanah)\b/.test(name))
-		return "/images/overview/basement.png";
+		return "/images/overview/basement.webp";
 	if (
 		/\b(lobi|lobby|dasar|ground|gf)\b/.test(name) ||
 		/^(?:(?:lantai|floor|lt\.?|l)\s*)?0?[01]\b/.test(name)
 	)
-		return "/images/overview/lobby.png";
-	return "/images/overview/office.png";
+		return "/images/overview/lobby.webp";
+	return "/images/overview/office.webp";
 }
 
 export async function convertBuildingPhoto(
