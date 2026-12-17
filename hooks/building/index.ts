@@ -4,3 +4,4 @@ export { useReconciliationTimestamp } from "./useReconciliation";
 export type { BuildingMetrics } from "./useBuildingMetrics";
 export { usePowerTrend } from "./usePowerTrend";
 export { useLightingControls, type LightingControls } from "./useLightingControls";
+export { useLightCommand } from "./useLightCommand";

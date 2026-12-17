@@ -1,25 +1,17 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import {
-	Building2,
-	ChevronDown,
-	Command,
-	LogOut,
-	Menu,
-	Power,
-	UserRound,
-} from "lucide-react";
+import { Building2, ChevronDown, Command, LogOut, Menu, Power, UserRound } from "lucide-react";
 import { toast } from "sonner";
 import { buildingOption, ALL_FLOORS, TRANSLATIONS, type FloorFilter } from "@/lib";
 import { useAuthStore, useBuildingStore, useUiStore } from "@/store";
 import {
 	AccountProfileModal,
-	Button,
 	LanguageSwitcher,
 	Select,
 	ThemeSwitcher,
 } from "@/components/core";
+import { LightActionButton } from "@/components/modules/Devices";
 import type { TopbarProps } from "./Topbar.interface";
 
 function getUniqueFloorNames(floors: string[]): string[] {
@@ -53,16 +45,10 @@ export function Topbar({ className }: TopbarProps) {
 	const buildings = useBuildingStore((state) => state.buildings);
 	const buildingsLoading = useBuildingStore((state) => state.buildingsLoading);
 	const activeBuildingId = useBuildingStore((state) => state.buildingId);
-	const setActiveBuilding = useBuildingStore(
-		(state) => state.setActiveBuilding,
-	);
+	const setActiveBuilding = useBuildingStore((state) => state.setActiveBuilding);
 	const setSelectedFloor = useBuildingStore((state) => state.setSelectedFloor);
-	const emergencyMasterOff = useBuildingStore(
-		(state) => state.emergencyMasterOff,
-	);
-	const toggleCommandPalette = useUiStore(
-		(state) => state.toggleCommandPalette,
-	);
+
+	const toggleCommandPalette = useUiStore((state) => state.toggleCommandPalette);
 	const toggleMobileSidebar = useUiStore((state) => state.toggleMobileSidebar);
 	const adminUser = useAuthStore((state) => state.adminUser);
 	const authHasHydrated = useAuthStore((state) => state.hasHydrated);
@@ -70,11 +56,8 @@ export function Topbar({ className }: TopbarProps) {
 	const locale = useUiStore((state) => state.locale);
 	const t = TRANSLATIONS[locale];
 	const accountBuilding =
-		adminUser?.building ??
-		buildings.find((building) => building.id === adminUser?.buildingId);
-	const activeBuilding = buildings.find(
-		(building) => building.id === activeBuildingId,
-	);
+		adminUser?.building ?? buildings.find((building) => building.id === adminUser?.buildingId);
+	const activeBuilding = buildings.find((building) => building.id === activeBuildingId);
 	const buildingSummary =
 		adminUser?.role === "SUPER_ADMIN"
 			? t.topbar.allBuildings
@@ -120,10 +103,7 @@ export function Topbar({ className }: TopbarProps) {
 	useEffect(() => {
 		if (!accountMenuOpen) return;
 		const closeOnOutsideClick = (event: PointerEvent) => {
-			if (
-				event.target instanceof Node &&
-				!accountMenuRef.current?.contains(event.target)
-			) {
+			if (event.target instanceof Node && !accountMenuRef.current?.contains(event.target)) {
 				setAccountMenuOpen(false);
 			}
 		};
@@ -163,8 +143,7 @@ export function Topbar({ className }: TopbarProps) {
 					>
 						<Menu size={17} strokeWidth={1.75} />
 					</button>
-					{!authHasHydrated ||
-					(adminUser?.role === "SUPER_ADMIN" && buildingsLoading) ? (
+					{!authHasHydrated || (adminUser?.role === "SUPER_ADMIN" && buildingsLoading) ? (
 						<div
 							aria-label={t.topbar.building}
 							className="h-9 w-28 shrink-0 animate-pulse rounded-lg border border-border-subtle bg-bg-elevated"
@@ -197,10 +176,7 @@ export function Topbar({ className }: TopbarProps) {
 						>
 							<Building2 size={14} className="shrink-0" strokeWidth={1.75} />
 							<span className="truncate">
-								{accountBuilding?.code ??
-									activeBuilding?.code ??
-									adminUser?.buildingId ??
-									""}
+								{accountBuilding?.code ?? activeBuilding?.code ?? adminUser?.buildingId ?? ""}
 							</span>
 						</div>
 					)}
@@ -223,12 +199,8 @@ export function Topbar({ className }: TopbarProps) {
 				<div className="flex shrink-0 items-center gap-1.5 whitespace-nowrap">
 					<div
 						role="status"
-						aria-label={
-							brokerOnline ? t.topbar.brokerOnline : t.topbar.brokerOffline
-						}
-						title={
-							brokerOnline ? t.topbar.brokerOnline : t.topbar.brokerOffline
-						}
+						aria-label={brokerOnline ? t.topbar.brokerOnline : t.topbar.brokerOffline}
+						title={brokerOnline ? t.topbar.brokerOnline : t.topbar.brokerOffline}
 						className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-md lg:rounded-md lg:border lg:border-border-subtle lg:bg-bg-surface lg:px-2 lg:py-1.5"
 					>
 						<span
@@ -238,28 +210,26 @@ export function Topbar({ className }: TopbarProps) {
 							}`}
 						/>
 						<span className="hidden whitespace-nowrap font-mono text-[10px] text-text-secondary lg:inline">
-							{brokerOnline
-								? t.topbar.brokerCompactOnline
-								: t.topbar.brokerCompactOffline}
+							{brokerOnline ? t.topbar.brokerCompactOnline : t.topbar.brokerCompactOffline}
 						</span>
 					</div>
 					<div className="hidden shrink-0 items-center gap-1.5 md:flex">
 						<LanguageSwitcher className="h-8 shrink-0 whitespace-nowrap" />
 						<ThemeSwitcher className="h-8 w-8 shrink-0 whitespace-nowrap" />
 					</div>
-					<Button
-						size="sm"
-						variant="danger"
+					<LightActionButton
+						action="emergency"
+						devices={devices}
+						scope={[activeBuilding?.code ?? accountBuilding?.code, t.floors.all]
+							.filter(Boolean)
+							.join(" · ")}
 						aria-label={t.topbar.emergencyMasterOff}
 						title={t.topbar.emergencyMasterOff}
-						onClick={() => {
-							if (window.confirm(t.topbar.confirmBuildingOff)) void emergencyMasterOff();
-						}}
 						className="h-9 w-9 shrink-0 gap-1.5 whitespace-nowrap p-0 text-[11px] sm:w-auto sm:px-2 lg:px-2"
 					>
 						<Power size={15} className="shrink-0" strokeWidth={1.75} />
 						<span className="hidden sm:inline">{t.topbar.emergencyShort}</span>
-					</Button>
+					</LightActionButton>
 					<div ref={accountMenuRef} className="relative shrink-0">
 						<button
 							type="button"
@@ -366,10 +336,7 @@ export function Topbar({ className }: TopbarProps) {
 					</div>
 				</div>
 			</header>
-			<AccountProfileModal
-				open={profileOpen}
-				onClose={() => setProfileOpen(false)}
-			/>
+			<AccountProfileModal open={profileOpen} onClose={() => setProfileOpen(false)} />
 		</>
 	);
 }

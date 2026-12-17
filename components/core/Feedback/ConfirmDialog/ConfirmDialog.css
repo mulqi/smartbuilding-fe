@@ -1,0 +1,36 @@
+.confirm-dialog {
+	--action: var(--overview-accent);
+	--action-text: var(--bg-surface);
+	margin: auto;
+	width: min(27rem, calc(100vw - 2rem));
+	max-height: calc(100dvh - 2rem);
+	padding: 0;
+	border: 1px solid var(--border-active);
+	border-radius: 1rem;
+	background: var(--bg-surface);
+	color: var(--text-primary);
+	text-align: left;
+	white-space: normal;
+	overflow-wrap: anywhere;
+}
+.confirm-dialog[data-danger="true"] {
+	--action: var(--overview-danger);
+}
+.confirm-dialog::backdrop {
+	background: rgb(15 23 42 / 52%);
+}
+.confirm-icon {
+	background: color-mix(in srgb, var(--action) 10%, var(--bg-surface));
+	color: var(--action);
+	padding: 0.65rem;
+	border-radius: 0.75rem;
+}
+.confirm-dialog .confirm-submit {
+	color: var(--action-text);
+	background: var(--action);
+	border-color: var(--action);
+}
+.confirm-dialog button:focus-visible {
+	outline: 2px solid var(--overview-accent);
+	outline-offset: 3px;
+}

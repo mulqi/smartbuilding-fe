@@ -7,7 +7,7 @@ import { ArrowRight, Layers, Power } from "lucide-react";
 import { Button, PanelCard, Select } from "@/components/core";
 import { ALL_FLOORS, interpolate, TRANSLATIONS } from "@/lib";
 import { useAuthStore, useBuildingStore } from "@/store";
-import { AddDeviceModal, DeviceGrid } from "../../Devices";
+import { AddDeviceModal, DeviceGrid, LightActionButton } from "../../Devices";
 import { OverviewSection } from "../OverviewSection";
 
 export function OverviewControls({ locale, metrics }: OverviewControlsProps) {
@@ -15,7 +15,6 @@ export function OverviewControls({ locale, metrics }: OverviewControlsProps) {
 	const role = useAuthStore((state) => state.adminUser?.role);
 	const selected = useBuildingStore((state) => state.selectedFloor);
 	const select = useBuildingStore((state) => state.setSelectedFloor);
-	const turnOff = useBuildingStore((state) => state.masterFloorOff);
 	const { ringkasan: t, topbar, addDevice } = TRANSLATIONS[locale];
 	const { floors } = metrics;
 	const area =
@@ -64,18 +63,14 @@ export function OverviewControls({ locale, metrics }: OverviewControlsProps) {
 							onChange={select}
 							options={floors.map(({ name }) => ({ value: name, label: name }))}
 						/>
-						<Button
-							variant="danger"
-							size="sm"
-							disabled={!area.devices.some((light) => light.isOnline && light.actualState)}
-							onClick={() => {
-								if (window.confirm(interpolate(t.confirm, { floor: area.name })))
-									void turnOff(area.name);
-							}}
+						<LightActionButton
+							action="off"
+							devices={area.devices}
+							scope={[metrics.building?.code, area.name].filter(Boolean).join(" · ")}
 						>
 							<Power size={16} strokeWidth={1.75} />
 							{t.off}
-						</Button>
+						</LightActionButton>
 					</div>
 				</PanelCard>
 			)}

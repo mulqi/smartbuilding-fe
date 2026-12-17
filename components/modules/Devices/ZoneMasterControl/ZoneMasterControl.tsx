@@ -1,6 +1,7 @@
 import { Layers, Power } from "lucide-react";
-import { Button, PanelCard, Select } from "@/components/core";
+import { PanelCard, Select } from "@/components/core";
 import { ALL_ZONES, getZoneName, interpolate } from "@/lib";
+import { LightActionButton } from "../LightActionButton";
 import type { ZoneMasterControlProps } from "./ZoneMasterControl.interface";
 
 export function ZoneMasterControl({ controls: c }: ZoneMasterControlProps) {
@@ -29,18 +30,13 @@ export function ZoneMasterControl({ controls: c }: ZoneMasterControlProps) {
 						...c.zones.map((value) => ({ value, label: getZoneName(value, t) })),
 					]}
 				/>
-				<Button size="sm" disabled={c.busy || !c.off} onClick={() => void c.switchArea(true)}>
+				<LightActionButton action="on" devices={c.results} scope={c.scope}>
 					{t.zones.turnAllOn}
-				</Button>
-				<Button
-					variant="danger"
-					size="sm"
-					disabled={c.busy || !c.on}
-					onClick={() => void c.switchArea(false)}
-				>
+				</LightActionButton>
+				<LightActionButton action="off" devices={c.results} scope={c.scope}>
 					<Power size={16} strokeWidth={1.75} />
 					{t.zones.turnAllOff}
-				</Button>
+				</LightActionButton>
 			</div>
 		</PanelCard>
 	);
