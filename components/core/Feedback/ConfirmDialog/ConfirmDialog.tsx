@@ -1,6 +1,7 @@
 "use client";
 
-import { useLayoutEffect, useId, useRef, useState } from "react";
+import {useModalDialog} from "@/hooks";
+import { useId, useRef, useState } from "react";
 import { LoaderCircle } from "lucide-react";
 import { Button } from "../../Action/Button";
 import type { ConfirmDialogProps } from "./ConfirmDialog.interface";
@@ -18,15 +19,10 @@ export function ConfirmDialog({
 	onClose,
 	onConfirm,
 }: ConfirmDialogProps) {
-	const dialog = useRef<HTMLDialogElement>(null);
+	const dialog = useModalDialog();
 	const locked = useRef(false);
 	const [pending, setPending] = useState(false);
 	const id = useId();
-	useLayoutEffect(() => {
-		const element = dialog.current!;
-		element.showModal();
-		return () => element.close();
-	}, []);
 	function cancel() {
 		if (!locked.current) onClose();
 	}

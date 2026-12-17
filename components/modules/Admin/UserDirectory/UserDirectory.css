@@ -1,0 +1,91 @@
+.user-primary,
+.user-primary:hover {
+	background: var(--overview-accent);
+	color: var(--bg-surface);
+	border-color: var(--overview-accent);
+}
+.user-icon,
+.user-role {
+	display: inline-flex;
+	align-items: center;
+	flex-shrink: 0;
+	padding: 0.45rem;
+	border-radius: 0.5rem;
+	color: var(--overview-positive);
+	background: color-mix(in srgb, currentColor 8%, var(--bg-surface));
+}
+.user-icon[data-tone="BUILDING_ADMIN"],
+.user-role:not([data-role="OPERATOR"]) {
+	color: var(--overview-info);
+}
+.user-icon[data-tone="OPERATOR"] {
+	color: var(--overview-energy);
+}
+.user-role {
+	color: var(--text-secondary);
+	font-weight: 600;
+	font-size: 0.75rem;
+	padding: 0.25rem 0.5rem;
+	white-space: nowrap;
+}
+.user-table {
+	width: 100%;
+	text-align: left;
+	font-size: 0.8125rem;
+	color: var(--text-secondary);
+	overflow-wrap: anywhere;
+}
+.user-table thead {
+	background: var(--bg-elevated);
+	text-transform: uppercase;
+	letter-spacing: 0.07em;
+	font-size: 0.6875rem;
+}
+.user-table :is(th, td) {
+	padding: 0.85rem 0.75rem;
+	text-align: left;
+}
+.user-table tbody th {
+	color: var(--text-primary);
+	font-weight: 600;
+}
+.user-table tbody tr {
+	border-top: 1px solid var(--border-subtle);
+}
+.user-table tbody tr:hover {
+	background: var(--bg-primary);
+}
+@media (min-width: 1200px) {
+	.user-table td:last-child {
+		width: 15rem;
+	}
+}
+@media (max-width: 1199px) {
+	.user-table,
+	.user-table tbody,
+	.user-table tr {
+		display: block;
+	}
+	.user-table thead {
+		position: absolute;
+		width: 1px;
+		height: 1px;
+		overflow: hidden;
+		clip-path: inset(50%);
+	}
+	.user-table tr {
+		padding: 0.6rem;
+	}
+	.user-table :is(th, td) {
+		display: flex;
+		justify-content: space-between;
+		align-items: center;
+		gap: 0.75rem;
+		padding: 0.4rem;
+	}
+	.user-table td[data-label]::before {
+		content: attr(data-label);
+		font-size: 0.75rem;
+		color: var(--text-muted);
+	}
+}
