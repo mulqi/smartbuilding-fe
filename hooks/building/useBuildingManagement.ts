@@ -1,0 +1,96 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
+import { toast } from "sonner";
+import { ALL_FLOORS, TRANSLATIONS } from "@/lib";
+import { createBuilding, deleteBuilding, updateBuilding } from "@/services/api/buildings";
+import { useAuthStore, useBuildingStore, useUiStore } from "@/store";
+import type { BuildingInput, BuildingRecord } from "@/types";
+
+type BuildingAction =
+	| { type: "edit"; building: BuildingRecord | null }
+	| { type: "delete"; building: BuildingRecord };
+
+export function useBuildingManagement() {
+	const router = useRouter();
+	const hydrated = useAuthStore((s) => s.hasHydrated);
+	const allowed = useAuthStore((s) => s.adminUser?.role === "SUPER_ADMIN");
+	const ready = useBuildingStore((s) => s.dashboardReady);
+	const buildings = useBuildingStore((s) => s.buildings);
+	const activeId = useBuildingStore((s) => s.buildingId);
+	const locale = useUiStore((s) => s.locale);
+	const t = TRANSLATIONS[locale].buildingsPage;
+	const [action, setAction] = useState<BuildingAction | null>(null);
+	const [opening, setOpening] = useState<string | null>(null);
+	useEffect(() => {
+		if (hydrated && !allowed) router.replace("/overview");
+	}, [hydrated, allowed, router]);
+
+	async function openBuilding(id: string) {
+		if (opening || !allowed) return;
+		setOpening(id);
+		const store = useBuildingStore.getState();
+		try {
+			if (id !== store.buildingId) await store.setActiveBuilding(id);
+			const current = useBuildingStore.getState();
+			if (current.buildingId !== id) return;
+			current.setSelectedFloor(ALL_FLOORS);
+			router.push("/overview");
+		} finally {
+			setOpening(null);
+		}
+	}
+
+	async function save(input: BuildingInput) {
+		if (!allowed || action?.type !== "edit") return;
+		const existing = action.building;
+		const saved = existing
+			? await updateBuilding(existing.id, input)
+			: await createBuilding(input);
+		const store = useBuildingStore.getState();
+		store.setAvailableBuildings(
+			existing
+				? store.buildings.map((item) =>
+						item.id === existing.id ? { ...item, ...saved } : item,
+					)
+				: [...store.buildings, saved],
+		);
+		if (
+			existing?.id === store.buildingId &&
+			store.selectedFloor !== ALL_FLOORS &&
+			!saved.floors.includes(store.selectedFloor)
+		)
+			store.setSelectedFloor(ALL_FLOORS);
+		toast.success(t.saved);
+	}
+
+	async function remove() {
+		if (!allowed || action?.type !== "delete") return;
+		const { id } = action.building;
+		try {
+			await deleteBuilding(id);
+			const store = useBuildingStore.getState();
+			store.setAvailableBuildings(store.buildings.filter((item) => item.id !== id));
+			toast.success(t.deleted);
+		} catch (error) {
+			toast.error(error instanceof Error ? error.message : t.error);
+		}
+	}
+
+	return {
+		ready: hydrated && ready && allowed,
+		buildings,
+		activeId,
+		t,
+		action,
+		opening,
+		openBuilding,
+		save,
+		remove,
+		edit: (building: BuildingRecord | null) => setAction({ type: "edit", building }),
+		requestDelete: (building: BuildingRecord) => setAction({ type: "delete", building }),
+		close: () => setAction(null),
+	};
+}
+export type BuildingManagement = ReturnType<typeof useBuildingManagement>;

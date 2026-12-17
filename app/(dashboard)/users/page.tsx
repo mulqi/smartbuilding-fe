@@ -18,7 +18,7 @@ export default function UsersPage() {
 				subtitle={t.subtitle}
 				action={
 					<Button
-						className="user-primary shrink-0"
+						className="admin-primary shrink-0"
 						disabled={model.failed}
 						onClick={() => model.edit(null)}
 					>

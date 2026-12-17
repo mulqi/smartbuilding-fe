@@ -129,7 +129,7 @@ export default function DashboardLayout({
 		<div
 			className={cn(
 				"dashboard-shell flex h-screen overflow-hidden bg-bg-primary",
-				(["/overview", "/lighting", "/users"].includes(pathname)) && "overview-shell",
+				["/overview", "/lighting", "/users", "/buildings"].includes(pathname) && "overview-shell",
 			)}
 		>
 			<Sidebar className="hidden md:flex" />

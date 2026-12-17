@@ -52,7 +52,7 @@ export function UserDirectory({ model: m }: UserDirectoryProps) {
 				/>
 			</div>
 			<div className="overflow-hidden rounded-xl border border-border-subtle bg-bg-surface">
-				<table className="user-table" aria-label={t.list}>
+				<table className="admin-table" aria-label={t.list}>
 					<thead>
 						<tr>
 							{columns.map((label) => (

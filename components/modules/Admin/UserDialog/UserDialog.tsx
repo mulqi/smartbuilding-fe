@@ -215,7 +215,7 @@ export function UserDialog({
             <Button
               type="submit"
               variant="primary"
-              className="user-primary"
+              className="admin-primary"
               disabled={
                 saving ||
                 (role !== "SUPER_ADMIN" && !buildingId) ||
