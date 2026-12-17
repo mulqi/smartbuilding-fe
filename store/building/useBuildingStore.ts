@@ -50,6 +50,7 @@ import {
   interpolate,
   TRANSLATIONS,
   type FloorFilter,
+  isDeviceOnline,
 } from "@/lib";
 import { useUiStore } from "../ui/useUIStore";
 import { useAuthStore } from "../auth/useAuthStore";
@@ -158,22 +159,6 @@ const initialSchedules: ScheduleRule[] = [
 let buildingFetchSequence = 0;
 let telemetryFetchSequence = 0;
 let nodeStatusFetchSequence = 0;
-
-function isDeviceOnline(
-  device: BuildingDevice,
-  controllerNodes: ControllerNode[],
-): boolean {
-  if (!device.isOnline) return false;
-  const controllerId = device.controllerId ?? device.nodeCode;
-  const parentNode = controllerNodes.find(
-    (node) =>
-      node.id === controllerId ||
-      node.hardwareUid === controllerId ||
-      node.id === device.nodeCode ||
-      node.hardwareUid === device.nodeCode,
-  );
-  return parentNode?.isOnline !== false;
-}
 
 export const useBuildingStore = create<BuildingState>((set, get) => ({
   dashboardReady: false,

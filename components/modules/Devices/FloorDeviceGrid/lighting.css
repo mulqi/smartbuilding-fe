@@ -1,0 +1,80 @@
+.lighting-grid {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr));
+	gap: 1rem;
+}
+.lighting-card {
+	--state-color: var(--text-secondary);
+	--state-fill: var(--bg-elevated);
+	height: 100%;
+	display: flex;
+	flex-direction: column;
+	border-radius: 0.75rem;
+	padding: 0.875rem;
+}
+.lighting-card[data-status="on"] {
+	--state-color: var(--overview-positive);
+	border-color: var(--border-subtle);
+}
+.lighting-card[data-status="syncing"] {
+	--state-color: var(--overview-warning);
+	border-color: var(--signal-amber);
+}
+.lighting-card[data-status="offline"] {
+	--state-color: var(--overview-danger);
+}
+.lighting-card:not([data-status="off"]) {
+	--state-fill: color-mix(in srgb, var(--state-color) 9%, var(--bg-surface));
+}
+.light-symbol,
+.light-status {
+	display: inline-flex;
+	align-items: center;
+	align-self: flex-start;
+	gap: 0.3rem;
+	padding: 0.35rem 0.5rem;
+	border-radius: 0.45rem;
+	color: var(--state-color);
+	background: var(--state-fill);
+}
+.light-symbol {
+	padding: 0.45rem;
+}
+.light-status {
+	margin: 0.65rem 0;
+	font-size: 0.7rem;
+	font-weight: 600;
+}
+.light-telemetry {
+	margin-top: auto;
+	border-top: 1px solid var(--border-subtle);
+	padding-top: 0.5rem;
+}
+.light-telemetry p:first-child {
+	font-size: 0.75rem;
+	color: var(--text-secondary);
+}
+.lighting-card [role="switch"] {
+	background: var(--text-muted);
+	border-color: transparent;
+}
+.lighting-card [role="switch"][aria-checked="true"] {
+	background: var(--overview-positive);
+}
+.lighting-card[data-status="syncing"] [role="switch"] {
+	background: var(--signal-amber);
+	opacity: 1;
+}
+.lighting-card [role="switch"] > span:first-child {
+	background: var(--bg-surface);
+}
+
+.lighting-card[data-status="offline"] [role="switch"] {
+	background: var(--text-muted);
+}
+.light-telemetry > div {
+	gap: .375rem;
+}
+.light-telemetry button {
+	margin-left: auto;
+}

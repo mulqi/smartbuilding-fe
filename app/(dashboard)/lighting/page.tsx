@@ -1,48 +1,39 @@
 "use client";
 
+import { Info } from "lucide-react";
 import {
 	DashboardSkeleton,
 	FloorDeviceGrid,
+	LightingFilters,
 	PageHeader,
 	ZoneMasterControl,
 } from "@/components";
-import { useFilteredDevices, useReconciliationTimestamp } from "@/hooks";
-import { TRANSLATIONS } from "@/lib";
-import { useBuildingStore, useUiStore } from "@/store";
+import { useLightingControls, useReconciliationTimestamp } from "@/hooks";
+import { useBuildingStore } from "@/store";
 
 export default function LightingPage() {
-	const dashboardReady = useBuildingStore((state) => state.dashboardReady);
-	const devices = useFilteredDevices("lighting");
-	const locale = useUiStore((state) => state.locale);
-	const t = TRANSLATIONS[locale];
-	const reconciliationTimestamp = useReconciliationTimestamp();
-
-	if (!dashboardReady) return <DashboardSkeleton />;
-
+	const ready = useBuildingStore((s) => s.dashboardReady);
+	const controls = useLightingControls();
+	const timestamp = useReconciliationTimestamp();
+	const { t, building } = controls;
+	if (!ready) return <DashboardSkeleton />;
 	return (
 		<>
 			<PageHeader
+				eyebrow={[t.ringkasan.operations, building?.code].filter(Boolean).join(" / ")}
 				title={t.lightingPage.title}
 				subtitle={t.lightingPage.subtitle}
 			/>
-			<ZoneMasterControl scope="lights" />
-			<section className="space-y-4">
-				<div className="flex flex-wrap items-end justify-between gap-x-4 gap-y-1">
-					<div className="flex flex-wrap items-baseline gap-x-4 gap-y-1">
-						<h2 className="text-sm font-medium uppercase tracking-wider text-text-secondary">
-							{t.lightingPage.nodes}
-						</h2>
-						<p className="font-mono text-xs text-text-muted">
-							{reconciliationTimestamp}
-						</p>
-					</div>
-					<span className="font-telemetry text-[10px] text-text-muted">
-						{devices.length.toString().padStart(2, "0")}{" "}
-						{t.lightingPage.devices}
-					</span>
-				</div>
-				<FloorDeviceGrid devices={devices} countLabel={t.floorSections.nodeCount} />
+			<section aria-label={t.zones.title} className="space-y-3">
+				<ZoneMasterControl controls={controls} />
+				<LightingFilters controls={controls} />
 			</section>
+			<FloorDeviceGrid devices={controls.results} />
+			<aside className="flex items-center gap-2 rounded-lg border border-overview-accent/30 bg-overview-accent/5 p-3 text-xs text-overview-accent">
+				<Info size={16} strokeWidth={1.75} className="shrink-0" />
+				<span>{t.lightingPage.guide}</span>
+				<span className="ml-auto font-telemetry">{timestamp}</span>
+			</aside>
 		</>
 	);
 }

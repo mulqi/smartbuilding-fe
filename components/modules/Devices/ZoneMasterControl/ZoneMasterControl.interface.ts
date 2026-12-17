@@ -1,4 +1,5 @@
+import type { LightingControls } from "@/hooks";
+
 export interface ZoneMasterControlProps {
-  floor?: string;
-  scope?: "devices" | "lights";
+	controls: LightingControls;
 }

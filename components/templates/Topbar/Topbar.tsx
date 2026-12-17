@@ -252,7 +252,9 @@ export function Topbar({ className }: TopbarProps) {
 						variant="danger"
 						aria-label={t.topbar.emergencyMasterOff}
 						title={t.topbar.emergencyMasterOff}
-						onClick={() => void emergencyMasterOff()}
+						onClick={() => {
+							if (window.confirm(t.topbar.confirmBuildingOff)) void emergencyMasterOff();
+						}}
 						className="h-9 w-9 shrink-0 gap-1.5 whitespace-nowrap p-0 text-[11px] sm:w-auto sm:px-2 lg:px-2"
 					>
 						<Power size={15} className="shrink-0" strokeWidth={1.75} />
