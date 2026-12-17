@@ -581,7 +581,7 @@ export const useBuildingStore = create<BuildingState>((set, get) => ({
           ...createdDevice,
           isOnline: node.isOnline,
           lastHeartbeat:
-            node.lastSeenAt ?? (node.isOnline ? new Date().toISOString() : "Not connected"),
+            node.lastSeenAt ?? createdDevice.lastHeartbeat,
         };
       }
       set((state) => ({

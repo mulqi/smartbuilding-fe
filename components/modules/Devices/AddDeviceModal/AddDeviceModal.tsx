@@ -1,7 +1,7 @@
 "use client";
 
-import { useEffect, useState, type FormEvent } from "react";
-import { AnimatePresence, motion } from "framer-motion";
+import { useState, type FormEvent } from "react";
+import { useModalDialog } from "@/hooks";
 import { Building2, LockKeyhole } from "lucide-react";
 import { Button, Select } from "@/components/core";
 import {
@@ -72,17 +72,7 @@ export function AddDeviceModal({
   onClose,
   device,
 }: AddDeviceModalProps) {
-  return (
-    <AnimatePresence>
-      {open && (
-        <AddDeviceForm
-          key={device?.id ?? "add-device"}
-          device={device}
-          onClose={onClose}
-        />
-      )}
-    </AnimatePresence>
-  );
+  return open ? <AddDeviceForm key={device?.id ?? "add-device"} device={device} onClose={onClose} /> : null;
 }
 
 function AddDeviceForm({
@@ -137,11 +127,6 @@ function AddDeviceForm({
   const [extraFloors, setExtraFloors] = useState<string[]>([]);
   const [floorDraft, setFloorDraft] = useState("");
   const [area, setArea] = useState(device?.zone ?? "");
-  const [ratedWattage, setRatedWattage] = useState(() =>
-    device?.category === "lighting"
-      ? String(device.ratedWattage ?? device.wattage)
-      : "0",
-  );
   const [moduleOption, setModuleOption] = useState<string>(
     isInstalledModule ? initialControllerId : NEW_MODULE,
   );
@@ -186,13 +171,8 @@ function AddDeviceForm({
     ? selectedChannel
     : availableChannels[0] ?? 0;
 
-  useEffect(() => {
-    const closeOnEscape = (event: KeyboardEvent) => {
-      if (event.key === "Escape") onClose();
-    };
-    window.addEventListener("keydown", closeOnEscape);
-    return () => window.removeEventListener("keydown", closeOnEscape);
-  }, [onClose]);
+  const dialog = useModalDialog();
+  const [saving, setSaving] = useState(false);
 
   const handleModuleChange = (nextOption: string) => {
     setModuleOption(nextOption);
@@ -231,6 +211,7 @@ function AddDeviceForm({
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
+    if (saving) return;
     const trimmedName = name.trim();
     const trimmedArea = area.trim();
     if (!trimmedName) {
@@ -250,6 +231,7 @@ function AddDeviceForm({
       return;
     }
 
+    setSaving(true);
     const wasAdded = await (device
       ? updateDevice(device.id, {
           name: trimmedName,
@@ -258,10 +240,6 @@ function AddDeviceForm({
           controllerId,
           channel,
           relayChannel: channel,
-          ...(category === "lighting" && {
-            wattage: Number(ratedWattage) || 0,
-            ratedWattage: Number(ratedWattage) || 0,
-          }),
         } satisfies Partial<Device>)
       : addDevice({
           name: trimmedName,
@@ -270,43 +248,26 @@ function AddDeviceForm({
           zone: trimmedArea,
           controllerId,
           channel,
-          ...(category === "lighting" && {
-            ratedWattage: Number(ratedWattage),
-          }),
         }));
     if (wasAdded) onClose();
+    else setSaving(false);
   };
 
   return (
-    <motion.div
-      className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-bg-primary/80 p-4"
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
-      exit={{ opacity: 0 }}
-      onMouseDown={(event) => {
-        if (event.target === event.currentTarget) onClose();
-      }}
-    >
-      <motion.section
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="add-device-title"
-        initial={{ opacity: 0, scale: 0.96 }}
-        animate={{ opacity: 1, scale: 1 }}
-        exit={{ opacity: 0, scale: 0.98 }}
-        transition={{ duration: 0.15, ease: "easeOut" }}
-        className="my-auto w-full max-w-xl rounded-lg border border-border-subtle bg-bg-surface p-5 sm:p-6"
-      >
+    <dialog ref={dialog} className="confirm-dialog" style={{width:"min(36rem, calc(100vw - 2rem))"}} aria-labelledby="add-device-title"
+      onCancel={event=>{event.preventDefault();if(!saving)onClose()}}
+      onClick={event=>{if(event.target===event.currentTarget&&!saving)onClose()}}>
+      <div className="p-5">
         <h2
           id="add-device-title"
           className="text-lg font-semibold tracking-tight text-text-primary"
         >
           {device ? t.addDevice.editTitle : t.addDevice.title}
         </h2>
-        <form className="mt-5 space-y-4" onSubmit={handleSubmit}>
+        <form onSubmit={handleSubmit}><fieldset disabled={saving} className="mt-5 min-w-0 space-y-4">
           <label className="block space-y-1.5 text-xs font-medium text-text-secondary">
             {t.topbar.building}
-            {adminUser?.role === "SUPER_ADMIN" ? (
+            {adminUser?.role === "SUPER_ADMIN" && !device ? (
               <Select
                 options={buildings.map((item) => ({
                   value: item.id,
@@ -389,6 +350,7 @@ function AddDeviceForm({
                   onKeyDown={(event) => {
                     if (event.key === "Enter") {
                       event.preventDefault();
+    if (saving) return;
                       addFloor();
                     }
                   }}
@@ -423,17 +385,7 @@ function AddDeviceForm({
           </div>
 
           {category === "lighting" && (
-            <label className="block space-y-1.5 text-xs font-medium text-text-secondary">
-              {t.addDevice.ratedWattage}
-              <input
-                type="number"
-                min={0}
-                step={1}
-                value={ratedWattage}
-                onChange={(event) => setRatedWattage(event.target.value)}
-                className="h-10 w-full rounded-md border border-border-subtle bg-bg-primary px-3 font-mono text-sm tabular-nums text-text-primary outline-none focus:border-border-active"
-              />
-            </label>
+            <p className="status-online rounded-lg border border-border-subtle p-3 text-sm">{t.addDevice.sensorHelp}</p>
           )}
 
           {category !== "lighting" && (
@@ -547,7 +499,7 @@ function AddDeviceForm({
             </Button>
             <Button
               type="submit"
-              variant="primary"
+              className="admin-primary"
               disabled={
                 !name.trim() ||
                 !area.trim() ||
@@ -559,8 +511,8 @@ function AddDeviceForm({
               {device ? t.addDevice.update : t.addDevice.save}
             </Button>
           </div>
-        </form>
-      </motion.section>
-    </motion.div>
+        </fieldset></form>
+      </div>
+    </dialog>
   );
 }

@@ -7,3 +7,4 @@ export { useLightingControls, type LightingControls } from "./useLightingControl
 export { useLightCommand } from "./useLightCommand";
 export {useBuildingManagement,type BuildingManagement} from "./useBuildingManagement";
 export {useSchedules,type SchedulesModel} from "./useSchedules";
+export { useDeviceDirectory } from "./useDeviceDirectory";

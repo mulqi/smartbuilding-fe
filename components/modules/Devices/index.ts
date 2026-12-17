@@ -6,3 +6,4 @@ export * from "./ZoneMasterControl";
 export * from "./FloorDeviceGrid";
 export * from "./LightingFilters";
 export * from "./LightActionButton";
+export * from "./DeviceDirectory";

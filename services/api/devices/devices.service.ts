@@ -46,9 +46,7 @@ export function mapBackendDevice(device: BackendDevice): BuildingDevice {
     zone: device.roomZone,
     isOnline: device.node?.isOnline ?? false,
     currentWatt: device.currentWatt,
-    lastHeartbeat: device.node?.isOnline
-      ? device.lastToggledAt ?? new Date().toISOString()
-      : "Not connected",
+    lastHeartbeat: device.lastToggledAt ?? "Not connected",
     ratedWattage: device.ratedWatt,
     targetState: device.state === "ON",
     actualState: device.state === "ON",
