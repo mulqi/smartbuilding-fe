@@ -6,20 +6,20 @@ export function HeroSection() {
 	return (
 		<section className="gv-wrap gv-hero">
 			<div>
-				<p className="gv-label">GardaVolt BMS</p>
+				<p className="gv-label">GardaVolt · Building Management System</p>
 				<h1>
-					Kelola lampu dan <em>pantau listrik</em> gedung.
+					Kelola gedung <em>sesuai cara kerja</em> tim Anda.
 				</h1>
 				<p className="gv-intro">
-					GardaVolt adalah sistem manajemen gedung berbasis web. Periksa lampu yang masih
-					menyala di tiap lantai, atur jam nyalanya, dan lihat pemakaian listrik selama 24 jam.
+					Dari satu lantai hingga beberapa cabang, pantau energi, atur jadwal, dan bagi akses tim
+					lewat satu dasbor. Ajukan modul khusus sesuai kebutuhan tiap lokasi.
 				</p>
 				<div className="mt-8 flex flex-wrap items-center gap-6">
 					<Link className="gv-button" href="/features">
 						Jelajahi fitur <ArrowRight size={16} />
 					</Link>
 					<Link className="gv-link" href="/architecture">
-						Cara kerja sistem
+						Pilihan penyesuaian
 					</Link>
 				</div>
 			</div>

@@ -14,12 +14,14 @@ export function FeaturesGrid({ expanded = false }: FeaturesGridProps) {
 				<div>
 					<p className="gv-label">Fitur dasbor</p>
 					<Heading>
-						{expanded ? "Apa yang bisa dikelola di GardaVolt?" : "Saat jam kerja berakhir"}
+						{expanded
+							? "Satu dasbor untuk operasional gedung"
+							: "Lantai mana yang masih memakai banyak listrik?"}
 					</Heading>
 					<p className="gv-intro">
 						{expanded
-							? "Operator memantau dan mengendalikan lampu di gedungnya. Admin juga mengatur perangkat dan akses pengguna sesuai peran."
-							: "Ruang kerja sudah kosong, tetapi lobi masih dipakai. Periksa pemakaian tiap lantai, matikan lampu di ruang kerja, lalu atur jadwal untuk hari berikutnya."}
+							? "Dari pemakaian energi hingga pembagian akses, GardaVolt membantu pengelola memantau beberapa lokasi dan memberi tim setempat kendali atas kegiatan harian."
+							: "Saat kantor mulai sepi, periksa lantai yang dayanya masih tinggi. Tim bisa meninjau area tersebut dan menyesuaikan jadwal pencahayaan untuk esok hari."}
 					</p>
 					<Image
 						src="/images/overview/office.webp"
@@ -38,7 +40,8 @@ export function FeaturesGrid({ expanded = false }: FeaturesGridProps) {
 						</article>
 					))}
 					<Link className="gv-link mt-6" href={expanded ? "/architecture" : "/features"}>
-						{expanded ? "Cara kerja sistem" : "Lihat semua fitur"} <ArrowRight size={16} />
+						{expanded ? "Sesuaikan dengan gedung Anda" : "Lihat semua fitur"}{" "}
+						<ArrowRight size={16} />
 					</Link>
 				</div>
 			</div>

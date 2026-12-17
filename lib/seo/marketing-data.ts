@@ -1,84 +1,88 @@
 export const siteUrl = "https://gardavolt.tech";
+
 export const publicPages = {
 	"/": {
 		label: "Beranda",
-		title: "GardaVolt BMS | Kontrol Lampu dan Pemantauan Listrik Gedung",
+		title: "GardaVolt BMS | Sistem Manajemen Gedung Sesuai Kebutuhan",
 		description:
-			"GardaVolt BMS adalah sistem manajemen gedung berbasis web untuk mengontrol lampu per area, memantau pemakaian listrik, dan mengatur jadwal otomatis.",
+			"GardaVolt adalah Building Management System (BMS) untuk memantau energi dan mengelola operasional gedung. Pilih modul dan cakupan kontrol sesuai kebutuhan Anda.",
 	},
 	"/features": {
 		label: "Fitur",
-		title: "Fitur GardaVolt BMS | Lampu, Jadwal, Gedung dan Pengguna",
+		title: "Fitur GardaVolt BMS | Energi, Kontrol Area dan Jadwal",
 		description:
-			"Pelajari cara operator memeriksa daya per lantai, mengendalikan lampu per area, dan membuat jadwal serta cara admin mengelola gedung dan pengguna.",
+			"Pantau tren daya dan pemakaian listrik, kendalikan pencahayaan per area, atur jadwal otomatis, serta kelola gedung, lantai, dan akses tim dari satu dasbor.",
 	},
 	"/architecture": {
-		label: "Cara kerja",
-		title: "Cara Kerja GardaVolt BMS | ESP32 dan Sensor PZEM",
+		label: "Penyesuaian",
+		title: "Penyesuaian GardaVolt BMS untuk Gedung Anda",
 		description:
-			"Ikuti alur kendali lampu dari dasbor ke modul ESP32 dan pelajari bagaimana data sensor PZEM digunakan untuk memantau listrik gedung.",
+			"Tentukan lokasi, area kendali, jadwal, dan peran tim. Pelajari cara merumuskan kebutuhan modul tambahan untuk penerapan GardaVolt BMS di gedung Anda.",
 	},
 } as const;
 
 export const marketingFeatures = [
 	{
-		title: "Ringkasan",
-		text: "Bandingkan daya antarlantai, lihat energi selama 24 jam, dan periksa tren daya serta arus saat datanya tersedia. Tanda ≈ menunjukkan nilai perkiraan.",
+		title: "Kenali pola pemakaian listrik",
+		text: "Lihat tren daya dan energi yang terpakai selama 24 jam. Bandingkan daya antarlantai untuk menemukan area yang perlu diperiksa setelah jam kerja.",
 	},
 	{
-		title: "Pencahayaan & Daya",
-		text: "Cari nama lampu atau ruangan. Pilih lantai dan area, lalu periksa jumlah titik yang terdampak sebelum menyalakan atau mematikan lampu sekaligus.",
+		title: "Kendalikan pencahayaan per area",
+		text: "Pilih satu ruangan atau satu lantai. Periksa jumlah lampu yang akan terpengaruh sebelum mengonfirmasi tindakan, lalu lihat status terbarunya.",
 	},
 	{
-		title: "Jadwal Otomatis",
-		text: "Pilih lampu atau area, hari, jam nyala, dan jam mati sesuai zona waktu gedung. Jeda jadwal saat kantor libur dan aktifkan lagi ketika kegiatan dimulai.",
+		title: "Jadwalkan rutinitas harian",
+		text: "Atur hari serta jam nyala dan mati lampu sesuai kegiatan tiap area. Saat jam operasional berubah, tim bisa mengubah atau menjeda jadwal.",
 	},
 	{
-		title: "Daftar Perangkat",
-		text: "Periksa koneksi dan waktu pembaruan terakhir. Detail perangkat menunjukkan modul teknisi dan kanal yang terhubung ke lampu.",
+		title: "Kelola beberapa gedung",
+		text: "Admin Garda dapat mendaftarkan lokasi, menyusun daftar lantai, dan memilih zona waktu tiap gedung. Berpindah lokasi cukup dari dasbor yang sama.",
 	},
 	{
-		title: "Gedung",
-		text: "Admin Garda dapat mendaftarkan gedung, menentukan zona waktu, menyusun daftar lantai, dan berpindah gedung dari dasbor.",
+		title: "Bagi tanggung jawab tim",
+		text: "Admin mengatur akun dan peran pengguna. Setiap operator dapat memantau dan mengendalikan area di gedung yang menjadi tanggung jawabnya.",
 	},
 	{
-		title: "Pengguna",
-		text: "Admin mengatur akun dan peran pengguna sesuai kewenangannya. Operator mengelola kegiatan harian di gedung yang ditugaskan.",
+		title: "Temukan titik yang perlu diperiksa",
+		text: "Cari perangkat berdasarkan nama atau area. Status koneksi dan waktu pembaruan terakhir membantu tim menentukan lokasi yang perlu ditinjau.",
 	},
 ] as const;
-export const electricityUnits = [
-	["W", "Daya aktif", "Besar daya yang sedang dipakai."],
-	["kWh", "Energi", "Akumulasi pemakaian listrik selama periode tertentu."],
-	["V", "Tegangan", "Beda potensial listrik pada rangkaian."],
-	["A", "Arus", "Besarnya arus listrik yang mengalir."],
-	["Hz", "Frekuensi", "Jumlah siklus listrik bolak-balik per detik."],
-	["PF", "Faktor daya", "Perbandingan daya aktif dengan daya semu."],
+
+export const customizationExamples = [
+	{
+		title: "Perkantoran",
+		text: "Atur pencahayaan ruang kerja mengikuti jam kantor, sementara lobi tetap menyala hingga petugas terakhir pulang.",
+	},
+	{
+		title: "Gedung dengan beberapa penyewa",
+		text: "Petakan lantai dan ruang bersama. Ajukan pembagian akses per penyewa jika setiap tim perlu mengelola area tersendiri.",
+	},
+	{
+		title: "Jaringan cabang",
+		text: "Kelola lokasi dengan zona waktu berbeda. Jika kantor pusat perlu membandingkan pemakaian antarcabang, ajukan modul laporan gabungan.",
+	},
 ] as const;
+
 export const marketingFaqs = [
 	{ question: "Apa itu GardaVolt BMS?", answer: publicPages["/"].description },
 	{
-		question: "Bisakah saya mematikan lampu di satu area saja?",
+		question: "Bisakah saya meminta modul khusus?",
 		answer:
-			"Bisa. Buka Pencahayaan & Daya, pilih lantai dan area, lalu periksa cakupan dan jumlah lampu yang terhubung sebelum mengonfirmasi.",
+			"Bisa. Jelaskan kegiatan yang ingin dipantau, area yang perlu dikendalikan, dan siapa yang akan menggunakannya. Kelayakan dan cakupan modul tambahan ditinjau bersama sebelum penerapan.",
 	},
 	{
-		question: "Mengapa ada tanda ≈ pada nilai daya?",
+		question: "Apakah satu dasbor bisa mengelola beberapa gedung?",
 		answer:
-			"Saat pembacaan daya lampu yang menyala belum tersedia, dasbor dapat memakai daya nominal yang tercatat untuk memperkirakan pemakaian.",
+			"Bisa. Admin Garda dapat berpindah gedung, mengatur lantai, dan menentukan zona waktu tiap lokasi. Operator bekerja di gedung yang ditugaskan kepadanya.",
 	},
 	{
-		question: "Apakah pembacaan listrik diperbarui secara langsung?",
+		question: "Bagaimana cara memantau penggunaan listrik?",
 		answer:
-			"Dasbor menerima pembaruan langsung dari perangkat yang terhubung melalui layanan GardaVolt. Ketersediaan setiap parameter bergantung pada sensor, firmware, dan data yang dikirim oleh layanan.",
+			"Buka Ringkasan untuk melihat daya saat ini dalam watt (W), pemakaian energi dalam kilowatt-jam (kWh), dan tren daya. Tanda ≈ menunjukkan nilai perkiraan.",
 	},
 	{
-		question: "Apa yang terjadi saat jadwal dijeda?",
+		question: "Apakah setiap area bisa punya jadwal berbeda?",
 		answer:
-			"Jadwal yang dijeda berhenti mengirim perintah. Aktifkan kembali jadwal untuk menjalankan aturan pada waktu yang ditentukan.",
-	},
-	{
-		question: "Siapa yang dapat membuka dasbor?",
-		answer:
-			"Pengguna dengan akun GardaVolt dapat masuk melalui peramban. Peran dan penugasan gedung menentukan menu serta tindakan yang tersedia.",
+			"Bisa. Tentukan lampu atau area, hari, dan jam operasionalnya. Misalnya, lampu ruang kerja bisa mati lebih awal daripada lampu koridor.",
 	},
 ] as const;

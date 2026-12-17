@@ -164,33 +164,25 @@ header .gv-button {
 	margin-top: 0.55rem;
 	line-height: 1.75;
 }
-.gv-meter {
+.gv-custom {
+	--line: #ffffff38;
+	--muted: #d0e6e4;
 	background: #103c3b;
-	color: #fff;
+	color: white;
 }
-.gv-meter :is(.gv-label, .gv-link, dt span) {
+.gv-custom :is(.gv-label, .gv-link) {
 	color: #99f6e4;
 }
-.gv-meter :is(p:not(.gv-label), dd) {
-	color: #d0e6e4;
+.gv-custom .gv-feature:last-child {
+	padding-bottom: 0;
+	border: 0;
 }
-.gv-meter dl > div {
-	padding-block: 1rem;
-	border-bottom: 1px solid #ffffff38;
+.gv-hero .gv-label {
+	letter-spacing: 0.09em;
+	font-size: 0.72rem;
 }
-.gv-meter dl > div:first-child {
-	padding-top: 0;
-}
-.gv-meter dt {
-	font-weight: 700;
-}
-.gv-meter dt span {
-	display: inline-block;
-	width: 4rem;
-}
-.gv-meter dd {
-	padding-left: 4rem;
-	font-size: 0.9rem;
+.gv-hero h1 {
+	font-size: clamp(2.25rem, 4.1vw, 3.8rem);
 }
 .gv-faq details {
 	border-bottom: 1px solid var(--line);
@@ -239,6 +231,20 @@ header .gv-button {
 	.gv-faq summary svg {
 		transition: transform 0.22s ease-out;
 	}
+	.gv-demo {
+		animation: gv-enter 0.45s 0.12s ease-out both;
+	}
+	.gv-button {
+		transition:
+			transform 0.18s ease-out,
+			background-color 0.18s ease-out;
+	}
+	.gv-button:hover {
+		transform: translateY(-2px);
+	}
+	.gv-button:active {
+		transform: translateY(0);
+	}
 	.gv-link:hover svg {
 		transform: translateX(4px);
 	}
@@ -263,7 +269,7 @@ header .gv-button {
 }
 @keyframes gv-rise {
 	from {
-		opacity: 0.72;
+		opacity: 0.88;
 		transform: translateY(16px);
 	}
 }
