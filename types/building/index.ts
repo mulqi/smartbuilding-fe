@@ -16,6 +16,8 @@ export type {
   SwitchableDevice,
   SystemCategory,
   TelemetryLog,
+  FloorPowerReading,
+  PowerReading,
   TrendRange,
   TelemetryPoint,
   TelemetrySummaryEntry,

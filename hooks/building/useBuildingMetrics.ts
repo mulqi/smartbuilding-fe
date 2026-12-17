@@ -1,11 +1,12 @@
 "use client";
 
 import { useMemo } from "react";
-import { groupDevicesByFloor, summarizeLights } from "@/lib";
-import { useBuildingStore } from "@/store";
+import { getZoneName, groupDevicesByFloor, summarizeLights, TRANSLATIONS } from "@/lib";
+import { useBuildingStore, useUiStore } from "@/store";
 import type { SwitchableDevice } from "@/types";
 
 export function useBuildingMetrics() {
+	const locale = useUiStore((state) => state.locale);
 	const devices = useBuildingStore((state) => state.devices);
 	const building = useBuildingStore((state) => state.building);
 	const entries = useBuildingStore((state) => state.telemetrySummary);
@@ -20,7 +21,11 @@ export function useBuildingMetrics() {
 		const names = new Set([...(building?.floors ?? []), ...grouped.keys()]);
 		const floors = Array.from(names, (name) => {
 			const devices = grouped.get(name) ?? [];
-			const zones = [...new Set(devices.map((light) => light.zone))];
+			const areas = devices
+				.map((light) => light.zone?.trim())
+				.filter((zone) => zone && !/^test$/i.test(zone))
+				.map((zone) => getZoneName(zone, TRANSLATIONS[locale]));
+			const zones = [...new Set(areas)];
 			return { name, devices, zones, ...summarizeLights(devices) };
 		});
 		const total = summarizeLights(lights);
@@ -33,7 +38,7 @@ export function useBuildingMetrics() {
 			measured: updatedAt !== null ? measured : undefined,
 			energy: energy.length ? energy.reduce((sum, item) => sum + item.kWh, 0) : null,
 		};
-	}, [building, devices, entries, measured, updatedAt]);
+	}, [building, devices, entries, measured, updatedAt, locale]);
 }
 
 export type BuildingMetrics = ReturnType<typeof useBuildingMetrics>;

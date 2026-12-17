@@ -158,6 +158,16 @@ export interface BackendSchedule {
   >;
 }
 
+export interface PowerReading {
+  watts: number;
+  estimated: boolean;
+}
+
+export interface FloorPowerReading extends PowerReading {
+  name: string;
+  zones: readonly string[];
+}
+
 export type TrendRange = "15m" | "1h" | "24h" | "7h";
 
 export interface TelemetryPoint {

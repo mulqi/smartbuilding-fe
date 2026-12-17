@@ -35,6 +35,8 @@ export function summarizeLights(lights: SwitchableDevice[]) {
 	return { on: active.length, count: lights.length, watts, estimated };
 }
 
+export const scaleTicks = [0, 25, 50, 75, 100] as const;
+
 const hour = 3_600_000;
 export const trendWindows: Record<TrendRange, number> = {
 	"15m": hour / 4,
@@ -73,9 +75,19 @@ export function powerSeries(
 		.map((point) => ({ ...point, x: (100 * (point.timestamp - start)) / duration }));
 	function metric(key: "powerW" | "currentA") {
 		const values = points.map((p) => p[key]).filter((v) => v !== null);
-		const maximum = Math.max(0, ...values) || 1;
-		const magnitude = 10 ** Math.floor(Math.log10(maximum / 4));
-		const peak = Math.ceil(maximum / (4 * magnitude)) * 4 * magnitude;
+		const maximum = Math.max(0, ...values);
+		const intervals = scaleTicks.length - 1;
+		const magnitude = 10 ** Math.floor(Math.log10((maximum || 1) / intervals));
+		const step = maximum ? Math.ceil(maximum / (intervals * magnitude)) * magnitude : 0;
+		const peak = step * intervals || 1;
+		const labels = !values.length
+			? []
+			: scaleTicks
+					.map((y, i) => ({
+						y,
+						value: (intervals - i) * step,
+					}))
+					.filter((tick) => step > 0 || tick.y === 100);
 		const segments: [number, number][][] = [];
 		let segment: [number, number][] = [];
 		for (const point of points) {
@@ -98,11 +110,11 @@ export function powerSeries(
 						})
 						.join(" ")
 				: "";
-		return { key, path, area, peak, available: values.length > 0 };
+		return { key, path, area, peak, labels, available: values.length > 0 };
 	}
 	return {
 		points,
 		series: [metric("powerW"), metric("currentA")],
-		times: Array.from({ length: 5 }, (_, i) => start + (i * duration) / 4),
+		times: scaleTicks.map((x) => ({ x, timestamp: start + (duration * x) / 100 })),
 	};
 }

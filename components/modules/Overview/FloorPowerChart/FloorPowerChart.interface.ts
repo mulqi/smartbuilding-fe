@@ -1,19 +1,9 @@
 import type { Locale } from "@/lib";
 
-interface PowerReading {
-	watts: number;
-	estimated: boolean;
-}
-
-interface FloorReading extends PowerReading {
-	name: string;
-	zones: readonly string[];
-	on: number;
-	count: number;
-}
+import type { FloorPowerReading, PowerReading } from "@/types";
 
 export interface FloorPowerChartProps {
 	locale: Locale;
-	floors: readonly FloorReading[];
+	floors: readonly FloorPowerReading[];
 	total: PowerReading;
 }

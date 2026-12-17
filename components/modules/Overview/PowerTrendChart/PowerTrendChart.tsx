@@ -6,6 +6,7 @@ import {
 	formatClock,
 	formatReading,
 	powerSeries,
+	scaleTicks,
 	scheduleTimezone,
 	TRANSLATIONS,
 	trendWindows,
@@ -13,7 +14,6 @@ import {
 import type { TrendRange } from "@/types";
 import type { PowerTrendChartProps } from "./PowerTrendChart.interface";
 
-const ticks = [0, 25, 50, 75, 100];
 export function PowerTrendChart({
 	locale,
 	timezone,
@@ -46,11 +46,20 @@ export function PowerTrendChart({
 		}
 	}, [locale, timezone]);
 	const clock = (time: number) => formatClock(time, locale, timezone);
-	const reading = (value: number | null, digits: number) =>
-		value === null ? "–" : formatReading(value, locale, digits);
+	const scaleFormat = useMemo(
+		() =>
+			new Intl.NumberFormat(locale, {
+				maximumSignificantDigits: 4,
+			}),
+		[locale],
+	);
+	const reading = (value: number | null, digits: number) => {
+		if (value === null) return "–";
+		return value < 10 ** -digits ? scaleFormat.format(value) : formatReading(value, locale, digits);
+	};
 	const describe = (point: (typeof points)[number]) =>
 		[
-			weekly && date.format(point.timestamp),
+			(weekly || range === "24h") && date.format(point.timestamp),
 			clock(point.timestamp),
 			reading(point.powerW, 1) + " W",
 			reading(point.currentA, 3) + " A",
@@ -64,22 +73,15 @@ export function PowerTrendChart({
 			points.reduce((a, b) => (Math.abs(a.x - x) < Math.abs(b.x - x) ? a : b)).timestamp,
 		);
 	};
-	const axis = (side: number) => {
-		const metric = series[side];
-		return (
-			<div className="flex flex-col justify-between text-right">
-				{ticks.map((y) => (
-					<span key={y}>
-						{metric.available
-							? formatReading(metric.peak * (1 - y / 100), locale, 3)
-							: y === 100
-								? "0"
-								: "–"}
-					</span>
-				))}
-			</div>
-		);
-	};
+	const axis = (side: number) => (
+		<div className="power-axis">
+			{series[side].labels.map(({ y, value }) => (
+				<span key={y} style={{ top: y + "%" }}>
+					{scaleFormat.format(value)}
+				</span>
+			))}
+		</div>
+	);
 	return (
 		<PanelCard className="col-span-12 min-w-0 rounded-xl xl:col-span-7">
 			<div className="flex flex-wrap items-start justify-between gap-2">
@@ -129,7 +131,7 @@ export function PowerTrendChart({
 					<div className="power-plot">
 						<svg aria-hidden="true" viewBox="0 0 100 100" preserveAspectRatio="none">
 							{series[0].area && <path d={series[0].area} fill="var(--powerW)" opacity=".1" />}
-							{ticks.map((y) => (
+							{scaleTicks.map((y) => (
 								<line
 									key={y}
 									x1="0"
@@ -238,10 +240,13 @@ export function PowerTrendChart({
 						)}
 					</div>
 					{axis(1)}
-					<div className="col-start-2 flex justify-between">
-						{times.map((time, i) => (
-							<span key={time} className={i % 2 ? "hidden sm:inline" : ""}>
-								{weekly ? date.format(time) : clock(time)}
+					<div className="power-times" data-dates={range === "24h"}>
+						{times.map(({ timestamp, x }) => (
+							<span key={x} style={{ left: x + "%", transform: "translateX(-" + x + "%)" }}>
+								{weekly ? date.format(timestamp) : clock(timestamp)}
+								{range === "24h" && (x === 0 || x === 100) && (
+									<span className="block">{date.format(timestamp)}</span>
+								)}
 							</span>
 						))}
 					</div>
