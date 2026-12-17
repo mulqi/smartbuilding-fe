@@ -6,3 +6,4 @@ export { usePowerTrend } from "./usePowerTrend";
 export { useLightingControls, type LightingControls } from "./useLightingControls";
 export { useLightCommand } from "./useLightCommand";
 export {useBuildingManagement,type BuildingManagement} from "./useBuildingManagement";
+export {useSchedules,type SchedulesModel} from "./useSchedules";

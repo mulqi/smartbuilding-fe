@@ -102,9 +102,9 @@ interface BuildingState {
   setActiveBuilding: (buildingId: string) => Promise<void>;
   addDevice: (device: DeviceRegistrationInput) => Promise<boolean>;
   updateDevice: (deviceId: string, updates: Partial<Device>) => Promise<boolean>;
-  addSchedule: (schedule: Omit<ScheduleRule, "id">) => Promise<void>;
+  addSchedule: (schedule: Omit<ScheduleRule, "id">) => Promise<boolean>;
   toggleSchedule: (scheduleId: string, enabled?: boolean) => Promise<void>;
-  updateSchedule: (schedule: ScheduleRule) => Promise<void>;
+  updateSchedule: (schedule: ScheduleRule) => Promise<boolean>;
   deleteSchedule: (scheduleId: string) => Promise<void>;
   setSelectedFloor: (floor: FloorFilter) => void;
   setSelectedZone: (zone: string) => void;
@@ -766,8 +766,9 @@ export const useBuildingStore = create<BuildingState>((set, get) => ({
         : await createBackendSchedule(draft, get().devices);
       set((state) => ({ schedules: [...state.schedules, saved] }));
       toast.success(t.created);
-    } catch (error) {
-      toast.error(error instanceof Error ? error.message : t.created);
+      return true;
+    } catch {
+      return false;
     }
   },
   toggleSchedule: async (scheduleId, requestedEnabled) => {
@@ -789,7 +790,7 @@ export const useBuildingStore = create<BuildingState>((set, get) => ({
           item.id === scheduleId ? schedule : item,
         ),
       }));
-      toast.error(error instanceof Error ? error.message : t.updated);
+      toast.error(error instanceof Error ? error.message : t.failed);
       return;
     }
     toast.success(
@@ -800,7 +801,7 @@ export const useBuildingStore = create<BuildingState>((set, get) => ({
   },
   updateSchedule: async (schedule) => {
     const previous = get().schedules.find((item) => item.id === schedule.id);
-    if (!previous) return;
+    if (!previous) return false;
     const t = TRANSLATIONS[useUiStore.getState().locale].schedules;
     try {
       const saved = USE_MOCK
@@ -812,8 +813,9 @@ export const useBuildingStore = create<BuildingState>((set, get) => ({
         ),
       }));
       toast.success(t.updated);
-    } catch (error) {
-      toast.error(error instanceof Error ? error.message : t.updated);
+      return true;
+    } catch {
+      return false;
     }
   },
   deleteSchedule: async (scheduleId) => {
@@ -823,7 +825,7 @@ export const useBuildingStore = create<BuildingState>((set, get) => ({
     try {
       if (!USE_MOCK) await deleteBackendSchedule(schedule);
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : t.deleted);
+      toast.error(error instanceof Error ? error.message : t.failed);
       return;
     }
     set((state) => ({

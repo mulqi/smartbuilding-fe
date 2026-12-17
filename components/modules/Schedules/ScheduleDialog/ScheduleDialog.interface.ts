@@ -1,10 +1,8 @@
 import type { BuildingDevice, ScheduleRule } from "@/types";
 
 export interface ScheduleDialogProps {
-  open: boolean;
-  schedule: ScheduleRule | null;
-  devices: BuildingDevice[];
-  onClose: () => void;
-  onOpenPhase2: (category: "hvac" | "access") => void;
-  onSave: (schedule: Omit<ScheduleRule, "id">) => void;
+	schedule: ScheduleRule | null;
+	devices: BuildingDevice[];
+	onClose: () => void;
+	onSave: (schedule: Omit<ScheduleRule, "id">) => Promise<boolean>;
 }
