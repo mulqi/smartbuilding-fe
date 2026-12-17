@@ -1,6 +1,8 @@
 "use client";
 
 import type { BuildingAreasProps } from "./BuildingAreas.interface";
+import { useBuildingPhotos } from "@/hooks";
+import { defaultBuildingPhoto } from "@/lib";
 import Image from "next/image";
 import { ALL_FLOORS, formatReading, interpolate, TRANSLATIONS } from "@/lib";
 import { useBuildingStore } from "@/store";
@@ -8,6 +10,7 @@ import { OverviewSection } from "../OverviewSection";
 
 export function BuildingAreas({ locale, metrics }: BuildingAreasProps) {
 	const { building, floors, total } = metrics;
+	const photos = useBuildingPhotos(building?.id);
 	const selected = useBuildingStore((state) => state.selectedFloor);
 	const select = useBuildingStore((state) => state.setSelectedFloor);
 	const { ringkasan: t, floors: labels } = TRANSLATIONS[locale];
@@ -17,14 +20,14 @@ export function BuildingAreas({ locale, metrics }: BuildingAreasProps) {
 			name: ALL_FLOORS,
 			title: building?.code ?? labels.all,
 			detail: building?.name,
-			image: "building",
+			image: "",
 		},
-		...floors.map(({ name, zones, ...counts }, index) => ({
+		...floors.map(({ name, zones, ...counts }) => ({
 			...counts,
 			name,
 			title: name,
 			detail: zones.join(", "),
-			image: /basement|^B\d/i.test(name) ? "basement" : index === 0 ? "lobby" : "office",
+			image: name,
 		})),
 	];
 	return (
@@ -38,16 +41,17 @@ export function BuildingAreas({ locale, metrics }: BuildingAreasProps) {
 						onClick={() => select(name)}
 						className="min-w-0 rounded-xl border border-border-subtle bg-bg-surface p-2.5 text-left hover:border-overview-accent aria-pressed:border-overview-accent"
 					>
-						<span
-							className="mb-2 block rounded-md"
-							style={{ backgroundColor: `var(--overview-${image}, var(--bg-elevated))` }}
-						>
+						<span className="mb-2 block overflow-hidden rounded-md bg-bg-elevated">
 							<Image
-								src={`/images/overview/${image}.png`}
+								src={
+									Object.hasOwn(photos, image)
+										? photos[image]
+										: defaultBuildingPhoto(building?.id ?? "", image)
+								}
+								width={320}
+								height={144}
 								alt=""
-								width={160}
-								height={73}
-								className="mx-auto"
+								className="h-24 w-full object-contain"
 							/>
 						</span>
 						<span className="block truncate text-sm font-semibold">{title}</span>

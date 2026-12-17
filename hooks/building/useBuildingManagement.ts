@@ -1,5 +1,7 @@
 "use client";
 
+import type { BuildingPhotos } from "@/lib";
+import { saveBuildingPhotos } from "./useBuildingPhotos";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
@@ -42,7 +44,7 @@ export function useBuildingManagement() {
 		}
 	}
 
-	async function save(input: BuildingInput) {
+	async function save(input: BuildingInput, photos: BuildingPhotos) {
 		if (!allowed || action?.type !== "edit") return;
 		const existing = action.building;
 		const saved = existing
@@ -62,6 +64,17 @@ export function useBuildingManagement() {
 			!saved.floors.includes(store.selectedFloor)
 		)
 			store.setSelectedFloor(ALL_FLOORS);
+		try {
+			saveBuildingPhotos(
+				saved.id,
+				Object.fromEntries(
+					Object.entries(photos).filter(([floor]) => !floor || saved.floors.includes(floor)),
+				),
+			);
+		} catch {
+			toast.error(TRANSLATIONS[locale].buildingPhotos.storageError);
+			return;
+		}
 		toast.success(t.saved);
 	}
 
@@ -72,6 +85,11 @@ export function useBuildingManagement() {
 			await deleteBuilding(id);
 			const store = useBuildingStore.getState();
 			store.setAvailableBuildings(store.buildings.filter((item) => item.id !== id));
+			try {
+				saveBuildingPhotos(id, {});
+			} catch {
+				/* Browser storage can be disabled. */
+			}
 			toast.success(t.deleted);
 		} catch (error) {
 			toast.error(error instanceof Error ? error.message : t.error);

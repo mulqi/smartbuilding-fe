@@ -491,6 +491,19 @@ export const EN = {
 		accountLoadFailed: "Unable to load account details.",
 		passwordUpdateFailed: "Unable to update password.",
 	},
+	buildingPhotos: {
+  "title": "Building and floor photos",
+  "target": "Photo location",
+  "building": "Building",
+  "preview": "Photo preview",
+  "choose": "Choose photo",
+  "help": "Photos up to 20 MB are optimized to WebP and saved in this browser. A default image is used until you choose a photo.",
+  "reset": "Use default image",
+  "busy": "Optimizing photo…",
+  "invalid": "Choose a readable image up to 20 MB.",
+  "unsupported": "This browser cannot create WebP images.",
+  "storageError": "Building saved. The photos could not be saved in this browser."
+},
 	buildingsPage: {
 		title: "Buildings",
 		subtitle: "Register buildings and manage their addresses and time zones.",
@@ -1121,6 +1134,19 @@ export const ID: TranslationDictionary = {
 		accountLoadFailed: "Detail akun tidak dapat dimuat.",
 		passwordUpdateFailed: "Kata sandi tidak dapat diperbarui.",
 	},
+	buildingPhotos: {
+  "title": "Foto gedung dan lantai",
+  "target": "Lokasi foto",
+  "building": "Gedung",
+  "preview": "Pratinjau foto",
+  "choose": "Pilih foto",
+  "help": "Foto hingga 20 MB dioptimalkan ke WebP dan disimpan di browser ini. Jika belum memilih foto, ilustrasi bawaan akan digunakan.",
+  "reset": "Gunakan gambar bawaan",
+  "busy": "Mengoptimalkan foto…",
+  "invalid": "Pilih gambar yang dapat dibuka dengan ukuran maksimal 20 MB.",
+  "unsupported": "Browser ini belum mendukung konversi ke WebP.",
+  "storageError": "Gedung tersimpan. Foto gagal disimpan di browser ini."
+},
 	buildingsPage: {
 		title: "Gedung",
 		subtitle: "Daftarkan gedung dan kelola alamat serta zona waktunya.",

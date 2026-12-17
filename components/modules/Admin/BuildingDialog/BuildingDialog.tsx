@@ -1,7 +1,8 @@
 "use client";
 
 import { useState, type FormEvent, type KeyboardEvent } from "react";
-import { useModalDialog } from "@/hooks";
+import { BuildingPhotoField } from "../BuildingPhotoField";
+import { useBuildingPhotos, useModalDialog } from "@/hooks";
 import { X } from "lucide-react";
 import { Button } from "@/components/core";
 import { TRANSLATIONS } from "@/lib";
@@ -21,25 +22,34 @@ export function BuildingDialog({ open, building, onClose, onSave }: BuildingDial
     timezone: building?.timezone ?? "Asia/Jakarta",
     floors: building?.floors ?? [t.firstFloor],
   }));
+  const storedPhotos = useBuildingPhotos(building?.id);
+  const [draftPhotos, setDraftPhotos] = useState<typeof storedPhotos | null>(null);
+  const photos = draftPhotos ?? storedPhotos;
+  const [processing, setProcessing] = useState(false);
   const [floorDraft, setFloorDraft] = useState("");
   const [saving, setSaving] = useState(false);
 
   const submit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    if (saving) return;
+    if (saving || processing) return;
     setError("");
     setSaving(true);
     try {
-      await onSave({
-        ...form,
-        name: form.name.trim(),
-        code: form.code.trim(),
-        timezone: form.timezone.trim(),
-        address: form.address?.trim() || null,
-        floors: [
-          ...new Set([...form.floors, floorDraft].map((floor) => floor.trim()).filter(Boolean)),
-        ],
-      });
+      await onSave(
+        {
+          ...form,
+          name: form.name.trim(),
+          code: form.code.trim(),
+          timezone: form.timezone.trim(),
+          address: form.address?.trim() || null,
+          floors: [
+            ...new Set(
+              [...form.floors, floorDraft].map((floor) => floor.trim()).filter(Boolean),
+            ),
+          ],
+        },
+        photos,
+      );
       onClose();
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : t.error);
@@ -159,6 +169,16 @@ export function BuildingDialog({ open, building, onClose, onSave }: BuildingDial
               ))}
             </div>
           </div>
+          <fieldset disabled={saving}>
+            <BuildingPhotoField
+              id={building?.id ?? form.code}
+              floors={form.floors}
+              photos={photos}
+              onChange={setDraftPhotos}
+              busy={processing}
+              setBusy={setProcessing}
+            />
+          </fieldset>
           {error && (
             <p role="alert" className="text-sm text-signal-crimson">
               {error}
@@ -173,6 +193,7 @@ export function BuildingDialog({ open, building, onClose, onSave }: BuildingDial
               className="admin-primary"
               disabled={
                 saving ||
+                processing ||
                 !form.name.trim() ||
                 !form.code.trim() ||
                 !form.timezone.trim() ||

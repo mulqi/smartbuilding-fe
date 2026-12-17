@@ -1,7 +1,25 @@
+"use client";
+
+import Image from "next/image";
+import { useBuildingPhotos } from "@/hooks";
+import { defaultBuildingPhoto } from "@/lib";
 import { Trash2 } from "lucide-react";
 import { Button, ConfirmDialog } from "@/components/core";
 import { BuildingDialog } from "../BuildingDialog";
 import type { BuildingDirectoryProps } from "./BuildingDirectory.interface";
+
+function BuildingThumbnail({ id }: { id: string }) {
+	const photos = useBuildingPhotos(id);
+	return (
+		<Image
+			src={photos[""] ?? defaultBuildingPhoto(id)}
+			alt=""
+			width={96}
+			height={52}
+			className="mb-1 h-12 w-24 rounded bg-bg-elevated object-contain"
+		/>
+	);
+}
 
 export function BuildingDirectory({ model }: BuildingDirectoryProps) {
 	const { buildings, action, t, opening, activeId } = model;
@@ -31,6 +49,7 @@ export function BuildingDirectory({ model }: BuildingDirectoryProps) {
 								className={activeId === building.id ? "bg-bg-primary" : undefined}
 							>
 								<th scope="row">
+									<BuildingThumbnail id={building.id} />
 									<span className="font-telemetry">{building.code}</span>
 								</th>
 								<td data-label={t.name}>
