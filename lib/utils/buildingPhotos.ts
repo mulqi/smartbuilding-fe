@@ -2,13 +2,12 @@ export type BuildingPhotos = Record<string, string>;
 
 // An empty key identifies the building. Floor names in the form are non-empty.
 export function defaultBuildingPhoto(id: string, floor = "") {
-	const choices = floor
-		? [
-				"/images/overview/lobby.png",
-				"/images/overview/office.png",
-				"/images/overview/basement.png",
-			]
-		: ["/images/overview/building.png", "/images/hero-building.jpg"];
+	if (!floor) return "/images/overview/building.png";
+	const choices = [
+		"/images/overview/lobby.png",
+		"/images/overview/office.png",
+		"/images/overview/basement.png",
+	];
 	let hash = 0;
 	for (const character of JSON.stringify([id, floor]))
 		hash = (Math.imul(hash, 31) + character.charCodeAt(0)) >>> 0;

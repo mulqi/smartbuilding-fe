@@ -1,0 +1,1 @@
+export { BuildingPhoto } from "./BuildingPhoto";

@@ -1,9 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import Image from "next/image";
-import { Button, Select } from "@/components/core";
-import { convertBuildingPhoto, defaultBuildingPhoto, TRANSLATIONS } from "@/lib";
+import { BuildingPhoto, Button, Select } from "@/components/core";
+import { convertBuildingPhoto, TRANSLATIONS } from "@/lib";
 import { useUiStore } from "@/store";
 import type { BuildingPhotoFieldProps } from "./BuildingPhotoField.interface";
 
@@ -46,13 +45,7 @@ export function BuildingPhotoField({
 					setError("");
 				}}
 			/>
-			<Image
-				src={custom ?? defaultBuildingPhoto(id, floor)}
-				alt={t.preview}
-				width={320}
-				height={110}
-				className="h-24 w-full rounded-md bg-bg-elevated object-contain"
-			/>
+			<BuildingPhoto buildingId={id} floor={floor} photo={custom} alt={t.preview} />
 			<p className="text-xs text-text-secondary">{t.help}</p>
 			<label className="block text-xs font-medium">
 				{t.choose}

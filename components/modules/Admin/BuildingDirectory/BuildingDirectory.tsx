@@ -1,23 +1,15 @@
 "use client";
 
-import Image from "next/image";
 import { useBuildingPhotos } from "@/hooks";
-import { defaultBuildingPhoto } from "@/lib";
 import { Trash2 } from "lucide-react";
-import { Button, ConfirmDialog } from "@/components/core";
+import { BuildingPhoto, Button, ConfirmDialog } from "@/components/core";
 import { BuildingDialog } from "../BuildingDialog";
 import type { BuildingDirectoryProps } from "./BuildingDirectory.interface";
 
 function BuildingThumbnail({ id }: { id: string }) {
 	const photos = useBuildingPhotos(id);
 	return (
-		<Image
-			src={photos[""] ?? defaultBuildingPhoto(id)}
-			alt=""
-			width={96}
-			height={52}
-			className="mb-1 h-12 w-24 rounded bg-bg-elevated object-contain"
-		/>
+		<BuildingPhoto buildingId={id} photo={photos[""]} className="mb-1 w-24" />
 	);
 }
 
