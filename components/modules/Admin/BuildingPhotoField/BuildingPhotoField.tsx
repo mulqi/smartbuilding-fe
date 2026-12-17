@@ -7,7 +7,6 @@ import { useUiStore } from "@/store";
 import type { BuildingPhotoFieldProps } from "./BuildingPhotoField.interface";
 
 export function BuildingPhotoField({
-	id,
 	floors,
 	photos,
 	onChange,
@@ -45,7 +44,7 @@ export function BuildingPhotoField({
 					setError("");
 				}}
 			/>
-			<BuildingPhoto buildingId={id} floor={floor} photo={custom} alt={t.preview} />
+			<BuildingPhoto floor={floor} photo={custom} alt={t.preview} />
 			<p className="text-xs text-text-secondary">{t.help}</p>
 			<label className="block text-xs font-medium">
 				{t.choose}

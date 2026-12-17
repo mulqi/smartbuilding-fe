@@ -9,7 +9,7 @@ import type { BuildingDirectoryProps } from "./BuildingDirectory.interface";
 function BuildingThumbnail({ id }: { id: string }) {
 	const photos = useBuildingPhotos(id);
 	return (
-		<BuildingPhoto buildingId={id} photo={photos[""]} className="mb-1 w-24" />
+		<BuildingPhoto photo={photos[""]} className="mb-1 w-24" />
 	);
 }
 

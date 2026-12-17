@@ -171,7 +171,6 @@ export function BuildingDialog({ open, building, onClose, onSave }: BuildingDial
           </div>
           <fieldset disabled={saving}>
             <BuildingPhotoField
-              id={building?.id ?? form.code}
               floors={form.floors}
               photos={photos}
               onChange={setDraftPhotos}

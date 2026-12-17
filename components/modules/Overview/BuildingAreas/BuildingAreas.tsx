@@ -31,28 +31,27 @@ export function BuildingAreas({ locale, metrics }: BuildingAreasProps) {
 	];
 	return (
 		<OverviewSection locale={locale} label="location" title={t.areas}>
-			<div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+			<div className="grid auto-rows-fr grid-cols-[repeat(auto-fill,minmax(min(100%,14rem),1fr))] items-stretch gap-4">
 				{areas.map(({ name, title, detail, image, watts, estimated, on, count }) => (
 					<button
 						key={name}
 						type="button"
 						aria-pressed={selected === name}
 						onClick={() => select(name)}
-						className="min-w-0 rounded-xl border border-border-subtle bg-bg-surface p-2.5 text-left hover:border-overview-accent aria-pressed:border-overview-accent"
+						className="flex min-w-0 flex-col items-stretch rounded-xl border border-border-subtle bg-bg-surface p-2.5 text-left hover:border-overview-accent aria-pressed:border-overview-accent"
 					>
 						<BuildingPhoto
-							buildingId={building?.id ?? ""}
 							floor={image}
 							photo={Object.hasOwn(photos, image) ? photos[image] : undefined}
 							className="mb-2"
 						/>
-						<span className="block truncate text-sm font-semibold">{title}</span>
-						<span className="block h-5 truncate text-xs text-text-secondary">{detail}</span>
-						<span className="mt-1 flex flex-wrap justify-between gap-1 font-telemetry text-xs">
+						<span className="block break-words text-sm font-semibold">{title}</span>
+						<span className="block break-words text-xs text-text-secondary">{detail}</span>
+						<span className="mt-auto flex flex-wrap items-baseline justify-between gap-x-2 gap-y-1 pt-2 font-telemetry text-xs">
 							<span className="text-overview-accent">
 								{interpolate(t.lightCount, { on, count })}
 							</span>
-							<span title={estimated ? t.estimate : undefined}>
+							<span className="whitespace-nowrap" title={estimated ? t.estimate : undefined}>
 								{estimated && "≈ "}
 								{formatReading(watts, locale)} W
 							</span>

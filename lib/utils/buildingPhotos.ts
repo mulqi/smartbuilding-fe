@@ -1,17 +1,16 @@
 export type BuildingPhotos = Record<string, string>;
 
-// An empty key identifies the building. Floor names in the form are non-empty.
-export function defaultBuildingPhoto(id: string, floor = "") {
-	if (!floor) return "/images/overview/building.png";
-	const choices = [
-		"/images/overview/lobby.png",
-		"/images/overview/office.png",
-		"/images/overview/basement.png",
-	];
-	let hash = 0;
-	for (const character of JSON.stringify([id, floor]))
-		hash = (Math.imul(hash, 31) + character.charCodeAt(0)) >>> 0;
-	return choices[hash % choices.length];
+export function defaultBuildingPhoto(floor = "") {
+	const name = floor.trim().toLowerCase();
+	if (!name) return "/images/overview/building.png";
+	if (/\b(basement|b\s*-?\s*\d+|bawah tanah)\b/.test(name))
+		return "/images/overview/basement.png";
+	if (
+		/\b(lobi|lobby|dasar|ground|gf)\b/.test(name) ||
+		/^(?:(?:lantai|floor|lt\.?|l)\s*)?0?[01]\b/.test(name)
+	)
+		return "/images/overview/lobby.png";
+	return "/images/overview/office.png";
 }
 
 export async function convertBuildingPhoto(

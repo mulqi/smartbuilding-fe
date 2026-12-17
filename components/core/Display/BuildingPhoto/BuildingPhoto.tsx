@@ -38,18 +38,12 @@ function PhotoContent({
 	);
 }
 
-export function BuildingPhoto({
-	buildingId,
-	floor,
-	photo,
-	alt = "",
-	className,
-}: BuildingPhotoProps) {
-	const fallback = defaultBuildingPhoto(buildingId, floor);
+export function BuildingPhoto({ floor, photo, alt = "", className }: BuildingPhotoProps) {
+	const fallback = defaultBuildingPhoto(floor);
 	return (
 		<span
 			className={cn(
-				"relative grid aspect-[160/73] w-full place-items-center overflow-hidden rounded-md bg-bg-elevated",
+				"relative grid aspect-video shrink-0 w-full place-items-center overflow-hidden rounded-md bg-bg-elevated",
 				className,
 			)}
 		>
