@@ -30,7 +30,7 @@ export function BuildingAreas({ locale, metrics }: BuildingAreasProps) {
 	return (
 		<OverviewSection locale={locale} label="location" title={t.areas}>
 			<div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-				{areas.map(({ name, title, detail, image, watts, on, count }) => (
+				{areas.map(({ name, title, detail, image, watts, estimated, on, count }) => (
 					<button
 						key={name}
 						type="button"
@@ -56,7 +56,10 @@ export function BuildingAreas({ locale, metrics }: BuildingAreasProps) {
 							<span className="text-overview-accent">
 								{interpolate(t.lightCount, { on, count })}
 							</span>
-							<span title={t.estimate}>≈ {formatReading(watts, locale)} W</span>
+							<span title={estimated ? t.estimate : undefined}>
+								{estimated && "≈ "}
+								{formatReading(watts, locale)} W
+							</span>
 						</span>
 					</button>
 				))}

@@ -83,6 +83,7 @@ interface BuildingState {
   controllerNodes: ControllerNode[];
   overviewSummary: BuildingOverview["summary"] | null;
   telemetrySummary: TelemetrySummaryEntry[];
+  telemetrySummaryFailed: boolean;
   telemetryUpdatedAt: number | null;
   telemetryLogs: TelemetryLog[];
   connectionStatus: "connected" | "disconnected";
@@ -185,6 +186,7 @@ export const useBuildingStore = create<BuildingState>((set, get) => ({
   controllerNodes: [],
   overviewSummary: null,
   telemetrySummary: [],
+  telemetrySummaryFailed: false,
   telemetryUpdatedAt: null,
   telemetryLogs: [],
   connectionStatus: USE_MOCK ? "connected" : "disconnected",
@@ -207,6 +209,7 @@ export const useBuildingStore = create<BuildingState>((set, get) => ({
       controllerNodes: [],
       overviewSummary: null,
       telemetrySummary: [],
+      telemetrySummaryFailed: false,
       telemetryUpdatedAt: null,
       telemetryLogs: [],
       connectionStatus: USE_MOCK ? "connected" : "disconnected",
@@ -233,6 +236,7 @@ export const useBuildingStore = create<BuildingState>((set, get) => ({
         schedules: [],
         overviewSummary: null,
         telemetrySummary: [],
+        telemetrySummaryFailed: false,
         telemetryUpdatedAt: null,
         telemetryLogs: [],
         lastReconciledAt: null,
@@ -307,6 +311,7 @@ export const useBuildingStore = create<BuildingState>((set, get) => ({
           schedules: [],
           overviewSummary: null,
           telemetrySummary: [],
+          telemetrySummaryFailed: false,
           telemetryUpdatedAt: null,
           telemetryLogs: [],
         });
@@ -361,6 +366,7 @@ export const useBuildingStore = create<BuildingState>((set, get) => ({
         schedules: [],
         overviewSummary: null,
         telemetrySummary: [],
+        telemetrySummaryFailed: false,
         telemetryUpdatedAt: null,
         telemetryLogs: [],
       });
@@ -371,8 +377,8 @@ export const useBuildingStore = create<BuildingState>((set, get) => ({
         getBuildingOverview(building.id),
         getControllerNodes(building.id),
         getBackendSchedules(building.id),
-        getTelemetrySummary(building.id),
-        getTelemetryLogs(building.id),
+        getTelemetrySummary(building.id).catch(() => null),
+        getTelemetryLogs(building.id).catch(() => []),
       ]);
     if (
       requestSequence !== buildingFetchSequence ||
@@ -385,7 +391,8 @@ export const useBuildingStore = create<BuildingState>((set, get) => ({
       controllerNodes,
       schedules,
       overviewSummary: overview.summary,
-      telemetrySummary,
+      telemetrySummary: telemetrySummary ?? [],
+      telemetrySummaryFailed: telemetrySummary === null,
       telemetryUpdatedAt: Date.now(),
       telemetryLogs,
       lastReconciledAt: Date.now(),
@@ -417,35 +424,20 @@ export const useBuildingStore = create<BuildingState>((set, get) => ({
   },
   refreshTelemetrySummary: async () => {
     const buildingId = get().buildingId;
-    if (!buildingId) return;
+    if (!buildingId || USE_MOCK) return;
 
+    // Keep the previous series visible until the new hourly buckets arrive.
     const requestSequence = ++telemetryFetchSequence;
-    set({
-      telemetryUpdatedAt: null,
-      ...(USE_MOCK ? {} : { telemetrySummary: [] }),
-    });
-    if (USE_MOCK) return;
+    const summary = await getTelemetrySummary(buildingId).catch(() => null);
+    if (
+      requestSequence !== telemetryFetchSequence ||
+      get().buildingId !== buildingId
+    ) return;
 
-    try {
-      const telemetrySummary = await getTelemetrySummary(buildingId);
-      if (
-        requestSequence !== telemetryFetchSequence ||
-        get().buildingId !== buildingId
-      ) {
-        return;
-      }
-      set({ telemetrySummary });
-    } catch (error) {
-      if (
-        requestSequence === telemetryFetchSequence &&
-        get().buildingId === buildingId
-      ) {
-        toast.error(
-          error instanceof Error
-            ? error.message
-            : TRANSLATIONS[useUiStore.getState().locale].notifications.loadFailed,
-        );
-      }
+    if (summary === null) {
+      set({ telemetrySummaryFailed: true });
+    } else {
+      set({ telemetrySummary: summary, telemetrySummaryFailed: false });
     }
   },
   setAvailableBuildings: (buildings) => {
@@ -478,6 +470,7 @@ export const useBuildingStore = create<BuildingState>((set, get) => ({
         schedules: [],
         overviewSummary: null,
         telemetrySummary: [],
+        telemetrySummaryFailed: false,
         telemetryUpdatedAt: null,
         telemetryLogs: [],
         lastReconciledAt: null,
@@ -520,6 +513,7 @@ export const useBuildingStore = create<BuildingState>((set, get) => ({
         schedules: [],
         overviewSummary: null,
         telemetrySummary: [],
+        telemetrySummaryFailed: false,
         telemetryUpdatedAt: null,
         telemetryLogs: [],
         lastReconciledAt: null,

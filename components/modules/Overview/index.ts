@@ -5,3 +5,5 @@ export * from "./EnergyChart";
 export * from "./OverviewSection";
 export * from "./BuildingAreas";
 export * from "./MonitoringGuide";
+export * from "./FloorPowerChart";
+export * from "./PowerTrendChart";

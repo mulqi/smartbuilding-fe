@@ -16,11 +16,18 @@ export function formatClock(time: number, locale: Locale, timeZone?: string) {
 
 export function summarizeLights(lights: SwitchableDevice[]) {
 	const active = lights.filter((light) => light.actualState);
-	return {
-		on: active.length,
-		count: lights.length,
-		watts: active.reduce((sum, light) => sum + (light.ratedWattage ?? light.wattage), 0),
-	};
+	let watts = 0;
+	let estimated = false;
+	for (const light of active) {
+		const reading = light.currentWatt;
+		if (reading !== undefined && Number.isFinite(reading) && reading >= 0) {
+			watts += reading;
+		} else {
+			watts += light.ratedWattage ?? light.wattage;
+			estimated = true;
+		}
+	}
+	return { on: active.length, count: lights.length, watts, estimated };
 }
 
 export function powerSeries(entries: TelemetrySummaryEntry[]) {
@@ -28,11 +35,12 @@ export function powerSeries(entries: TelemetrySummaryEntry[]) {
 		.map(({ recordedHour, avgWatt }) => ({ time: Date.parse(recordedHour), watts: avgWatt }))
 		.filter(({ time, watts }) => Number.isFinite(time) && Number.isFinite(watts) && watts >= 0)
 		.sort((a, b) => a.time - b.time);
-	const peak = Math.max(1, ...points.map((point) => point.watts));
+	const peak = Math.max(0, ...points.map((point) => point.watts)) || 1;
 	const start = points[0]?.time ?? 0;
 	const span = (points.at(-1)?.time ?? start) - start;
+	const ticks = [0, 25, 50, 75, 100].map((y) => ({ y, watts: peak * (1 - y / 100) }));
 	return {
-		peak,
+		ticks,
 		points: points.map(({ time, watts }) => ({
 			time,
 			watts,

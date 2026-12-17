@@ -50,7 +50,7 @@ export function OverviewMetrics({ locale, metrics }: OverviewMetricsProps) {
 					</div>
 					<div className="text-right">
 						<p className="text-[10px] font-semibold uppercase tracking-widest">{t.lights}</p>
-						<span className="font-telemetry text-sm">{interpolate(t.lightCount, total)}</span>
+						<span className="font-telemetry text-sm">{interpolate(t.lightCount, { on: total.on, count: total.count })}</span>
 					</div>
 				</div>
 			</header>
@@ -69,7 +69,7 @@ export function OverviewMetrics({ locale, metrics }: OverviewMetricsProps) {
 						tone="positive"
 						value={formatReading(measured ?? total.watts, locale)}
 						suffix="W"
-						detail={measured == null ? t.estimate : t.power}
+						detail={measured == null && total.estimated ? t.estimate : t.power}
 					/>
 					<MetricCounter
 						label={overview.activeDevices}
