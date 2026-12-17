@@ -68,6 +68,8 @@ export const EN = {
 	overview: {
 		title: "Building overview",
 		subtitle: "Live status and control for GardaVolt operations.",
+		hourlyEnergy: "Hourly building energy use",
+		noEnergy: "No energy readings available yet.",
 		activeDevices: "Active Devices",
 		activeDevicesDetail: "Currently active across systems",
 		totalPower: "Total Power",
@@ -563,7 +565,9 @@ export const ID: TranslationDictionary = {
 	},
 	overview: {
 		title: "Ringkasan gedung",
-		subtitle: "Status langsung dan kontrol operasional GardaVolt.",
+		subtitle: "Pantau pemakaian listrik dan kelola perangkat gedung.",
+		hourlyEnergy: "Pemakaian listrik gedung per jam",
+		noEnergy: "Belum ada data pemakaian listrik.",
 		activeDevices: "Perangkat Aktif",
 		activeDevicesDetail: "Aktif di seluruh fasilitas",
 		totalPower: "Total Daya",
