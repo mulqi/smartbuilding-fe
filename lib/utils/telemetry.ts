@@ -1,4 +1,9 @@
-import type { SwitchableDevice, TelemetrySummaryEntry } from "@/types";
+import type {
+	SwitchableDevice,
+	TelemetryPoint,
+	TelemetrySummaryEntry,
+	TrendRange,
+} from "@/types";
 import type { Locale } from "../i18n";
 
 export function formatReading(value: number, locale: Locale, digits = 1) {
@@ -30,22 +35,74 @@ export function summarizeLights(lights: SwitchableDevice[]) {
 	return { on: active.length, count: lights.length, watts, estimated };
 }
 
-export function powerSeries(entries: TelemetrySummaryEntry[]) {
-	const points = entries
-		.map(({ recordedHour, avgWatt }) => ({ time: Date.parse(recordedHour), watts: avgWatt }))
-		.filter(({ time, watts }) => Number.isFinite(time) && Number.isFinite(watts) && watts >= 0)
-		.sort((a, b) => a.time - b.time);
-	const peak = Math.max(0, ...points.map((point) => point.watts)) || 1;
-	const start = points[0]?.time ?? 0;
-	const span = (points.at(-1)?.time ?? start) - start;
-	const ticks = [0, 25, 50, 75, 100].map((y) => ({ y, watts: peak * (1 - y / 100) }));
+const hour = 3_600_000;
+export const trendWindows: Record<TrendRange, number> = {
+	"15m": hour / 4,
+	"1h": hour,
+	"24h": 24 * hour,
+	"7h": 168 * hour,
+};
+
+export function hourlyPoints(entries: TelemetrySummaryEntry[]): TelemetryPoint[] {
+	return entries.map((entry) => ({
+		timestamp: Date.parse(entry.recordedHour),
+		powerW: entry.avgWatt,
+		currentA: entry.avgCurrentA ?? null,
+	}));
+}
+
+function reading(value: number | null) {
+	return typeof value === "number" && Number.isFinite(value) && value >= 0 ? value : null;
+}
+
+export function powerSeries(
+	samples: readonly TelemetryPoint[],
+	range: TrendRange,
+	end: number,
+) {
+	const duration = trendWindows[range];
+	const start = end - duration;
+	const unique = new Map<number, TelemetryPoint>();
+	for (const { timestamp, powerW, currentA } of samples) {
+		if (!Number.isFinite(timestamp) || timestamp < start || timestamp > end) continue;
+		const point = { timestamp, powerW: reading(powerW), currentA: reading(currentA) };
+		if (point.powerW !== null || point.currentA !== null) unique.set(timestamp, point);
+	}
+	const points = [...unique.values()]
+		.sort((a, b) => a.timestamp - b.timestamp)
+		.map((point) => ({ ...point, x: (100 * (point.timestamp - start)) / duration }));
+	function metric(key: "powerW" | "currentA") {
+		const values = points.map((p) => p[key]).filter((v) => v !== null);
+		const maximum = Math.max(0, ...values) || 1;
+		const magnitude = 10 ** Math.floor(Math.log10(maximum / 4));
+		const peak = Math.ceil(maximum / (4 * magnitude)) * 4 * magnitude;
+		const segments: [number, number][][] = [];
+		let segment: [number, number][] = [];
+		for (const point of points) {
+			const value = point[key];
+			if (value === null) {
+				segment = [];
+				continue;
+			}
+			if (!segment.length) segments.push(segment);
+			segment.push([point.x, 100 * (1 - value / peak)]);
+		}
+		const path = segments.map((line) => "M" + line.join(" L")).join(" ");
+		const area =
+			key === "powerW"
+				? segments
+						.map((line) => {
+							const first = line[0][0];
+							const last = line[line.length - 1][0];
+							return "M" + first + ",100 L" + line.join(" L") + " L" + last + ",100 Z";
+						})
+						.join(" ")
+				: "";
+		return { key, path, area, peak, available: values.length > 0 };
+	}
 	return {
-		ticks,
-		points: points.map(({ time, watts }) => ({
-			time,
-			watts,
-			x: span ? ((time - start) / span) * 100 : 50,
-			y: 100 - (watts / peak) * 100,
-		})),
+		points,
+		series: [metric("powerW"), metric("currentA")],
+		times: Array.from({ length: 5 }, (_, i) => start + (i * duration) / 4),
 	};
 }

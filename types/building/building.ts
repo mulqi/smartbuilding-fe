@@ -158,7 +158,17 @@ export interface BackendSchedule {
   >;
 }
 
+export type TrendRange = "15m" | "1h" | "24h" | "7h";
+
+export interface TelemetryPoint {
+  /** Unix time in milliseconds. Missing readings are distinct from zero. */
+  timestamp: number;
+  powerW: number | null;
+  currentA: number | null;
+}
+
 export interface TelemetrySummaryEntry {
+  avgCurrentA?: number | null;
   recordedHour: string;
   energyWh: number;
   kWh: number;

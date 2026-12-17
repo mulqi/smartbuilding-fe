@@ -16,6 +16,8 @@ export type {
   SwitchableDevice,
   SystemCategory,
   TelemetryLog,
+  TrendRange,
+  TelemetryPoint,
   TelemetrySummaryEntry,
   UpcomingDevice,
 } from "./building";

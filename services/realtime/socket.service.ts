@@ -33,6 +33,7 @@ export type RealtimeEvent =
         deviceId: string;
         currentWatt: number;
         totalBuildingWatt: number;
+        totalBuildingCurrentA?: number;
       };
     }
   | {

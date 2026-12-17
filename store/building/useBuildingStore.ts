@@ -14,6 +14,7 @@ import type {
   SwitchableDevice,
   TelemetryLog,
   TelemetrySummaryEntry,
+  TelemetryPoint,
 } from "@/types";
 import {
   createBackendDevice,
@@ -83,6 +84,7 @@ interface BuildingState {
   building: BackendBuilding | null;
   controllerNodes: ControllerNode[];
   overviewSummary: BuildingOverview["summary"] | null;
+  liveTrend: TelemetryPoint[];
   telemetrySummary: TelemetrySummaryEntry[];
   telemetrySummaryFailed: boolean;
   telemetryUpdatedAt: number | null;
@@ -172,6 +174,7 @@ export const useBuildingStore = create<BuildingState>((set, get) => ({
   overviewSummary: null,
   telemetrySummary: [],
   telemetrySummaryFailed: false,
+  liveTrend: [],
   telemetryUpdatedAt: null,
   telemetryLogs: [],
   connectionStatus: USE_MOCK ? "connected" : "disconnected",
@@ -195,6 +198,7 @@ export const useBuildingStore = create<BuildingState>((set, get) => ({
       overviewSummary: null,
       telemetrySummary: [],
       telemetrySummaryFailed: false,
+      liveTrend: [],
       telemetryUpdatedAt: null,
       telemetryLogs: [],
       connectionStatus: USE_MOCK ? "connected" : "disconnected",
@@ -222,6 +226,7 @@ export const useBuildingStore = create<BuildingState>((set, get) => ({
         overviewSummary: null,
         telemetrySummary: [],
         telemetrySummaryFailed: false,
+        liveTrend: [],
         telemetryUpdatedAt: null,
         telemetryLogs: [],
         lastReconciledAt: null,
@@ -297,6 +302,7 @@ export const useBuildingStore = create<BuildingState>((set, get) => ({
           overviewSummary: null,
           telemetrySummary: [],
           telemetrySummaryFailed: false,
+          liveTrend: [],
           telemetryUpdatedAt: null,
           telemetryLogs: [],
         });
@@ -352,6 +358,7 @@ export const useBuildingStore = create<BuildingState>((set, get) => ({
         overviewSummary: null,
         telemetrySummary: [],
         telemetrySummaryFailed: false,
+        liveTrend: [],
         telemetryUpdatedAt: null,
         telemetryLogs: [],
       });
@@ -456,6 +463,7 @@ export const useBuildingStore = create<BuildingState>((set, get) => ({
         overviewSummary: null,
         telemetrySummary: [],
         telemetrySummaryFailed: false,
+        liveTrend: [],
         telemetryUpdatedAt: null,
         telemetryLogs: [],
         lastReconciledAt: null,
@@ -499,6 +507,7 @@ export const useBuildingStore = create<BuildingState>((set, get) => ({
         overviewSummary: null,
         telemetrySummary: [],
         telemetrySummaryFailed: false,
+        liveTrend: [],
         telemetryUpdatedAt: null,
         telemetryLogs: [],
         lastReconciledAt: null,
@@ -1093,6 +1102,18 @@ export const useBuildingStore = create<BuildingState>((set, get) => ({
       }
       case "telemetry:updated":
         set((state) => ({
+          // Keep the latest building reading per ten seconds for the short ranges.
+          liveTrend: [
+            ...state.liveTrend.filter(point =>
+              point.timestamp > now - 3_600_000 &&
+              Math.floor(point.timestamp / 10_000) !== Math.floor(now / 10_000)
+            ),
+            {
+              timestamp: now,
+              powerW: event.payload.totalBuildingWatt,
+              currentA: event.payload.totalBuildingCurrentA ?? null,
+            },
+          ],
           devices: state.devices.map((device) =>
             device.id === event.payload.deviceId
               ? { ...device, currentWatt: event.payload.currentWatt }
