@@ -1,5 +1,5 @@
 import type { Locale } from "@/lib";
 
-export interface CameraSummaryProps {
+export interface MonitoringGuideProps {
 	locale: Locale;
 }

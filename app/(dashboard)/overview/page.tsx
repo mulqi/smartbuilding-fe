@@ -1,30 +1,31 @@
 "use client";
 
 import {
-	CameraSummary,
+	BuildingAreas,
 	DashboardSkeleton,
 	EnergyChart,
+	MonitoringGuide,
 	OverviewControls,
 	OverviewMetrics,
-	PageHeader,
+	SubsystemCards,
 } from "@/components";
-import { TRANSLATIONS } from "@/lib";
+import { useBuildingMetrics } from "@/hooks";
 import { useBuildingStore, useUiStore } from "@/store";
 
 export default function OverviewPage() {
-	const dashboardReady = useBuildingStore((state) => state.dashboardReady);
+	const ready = useBuildingStore((state) => state.dashboardReady);
 	const locale = useUiStore((state) => state.locale);
-	const { title, subtitle } = TRANSLATIONS[locale].overview;
-
-	if (!dashboardReady) return <DashboardSkeleton />;
+	const metrics = useBuildingMetrics();
+	if (!ready) return <DashboardSkeleton />;
 
 	return (
 		<>
-			<PageHeader title={title} subtitle={subtitle} />
-			<OverviewMetrics locale={locale} />
-			<EnergyChart locale={locale} />
-			<OverviewControls locale={locale} />
-			<CameraSummary locale={locale} />
+			<OverviewMetrics locale={locale} metrics={metrics} />
+			<EnergyChart locale={locale} metrics={metrics} />
+			<BuildingAreas locale={locale} metrics={metrics} />
+			<OverviewControls locale={locale} metrics={metrics} />
+			<MonitoringGuide locale={locale} />
+			<SubsystemCards locale={locale} />
 		</>
 	);
 }

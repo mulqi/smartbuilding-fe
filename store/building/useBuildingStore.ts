@@ -411,6 +411,7 @@ export const useBuildingStore = create<BuildingState>((set, get) => ({
       devices: mapBackendOverviewDevices(overview, controllerNodes),
       controllerNodes,
       overviewSummary: overview.summary,
+      telemetryUpdatedAt: Date.now(),
       lastReconciledAt: Date.now(),
     });
   },

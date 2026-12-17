@@ -1,54 +1,41 @@
 "use client";
 
 import type { SubsystemCardsProps } from "./SubsystemCards.interface";
-import Link from "next/link";
-import { StatusBadge } from "@/components/core";
-import { SUBSYSTEMS, TRANSLATIONS } from "@/lib";
+import { Camera, DoorClosed, Thermometer } from "lucide-react";
+import { TRANSLATIONS } from "@/lib";
 import { useUiStore } from "@/store";
-import type { SystemCategory } from "@/types";
+import { OverviewSection } from "../OverviewSection";
 
-const categories = Object.keys(SUBSYSTEMS) as SystemCategory[];
-const cardStyle =
-	"flex min-w-0 flex-col items-start justify-between gap-3 rounded-lg border border-border-subtle bg-bg-surface p-4 text-left transition-colors duration-150 hover:border-border-active";
+const upcoming = { hvac: Thermometer, cctv: Camera, access: DoorClosed };
 
 export function SubsystemCards({ locale }: SubsystemCardsProps) {
 	const t = TRANSLATIONS[locale];
-	const openComingSoonModal = useUiStore((state) => state.openComingSoonModal);
-
+	const open = useUiStore((state) => state.openComingSoonModal);
 	return (
-		<div role="group" aria-label={t.overview.systemsOverview}
-			className="grid grid-cols-2 gap-4 xl:grid-cols-4">
-			{categories.map((category) => {
-				const active = category === "lighting";
-				const title = t.systems[category];
-				const content = (
-					<>
-						<span className="text-[15px] font-medium">{title}</span>
-						<StatusBadge
-							status={active ? "online" : "soon"}
-							label={active ? t.overview.systemActive : t.overview.systemPhaseTwo}
-							className="uppercase"
-						/>
-					</>
-				);
-
-				return active ? (
-					<Link key={category} href="/lighting" className={cardStyle}>
-						{content}
-					</Link>
-				) : (
-					<button
-						key={category}
-						type="button"
-						className={cardStyle}
-						onClick={() => openComingSoonModal({
-							title, category, note: t.comingSoon.notes[category],
-						})}
-					>
-						{content}
-					</button>
-				);
-			})}
-		</div>
+		<OverviewSection locale={locale} label="development" title={t.ringkasan.future}>
+			<div className="grid gap-4 lg:grid-cols-3">
+				{(Object.keys(upcoming) as (keyof typeof upcoming)[]).map((category) => {
+					const Icon = upcoming[category];
+					const title = t.systems[category];
+					return (
+						<button
+							key={category}
+							type="button"
+							className="rounded-xl border border-border-subtle bg-bg-surface p-4 text-left hover:border-border-active"
+							onClick={() => open({ title, category, note: t.comingSoon.notes[category] })}
+						>
+							<span className="flex items-center justify-between text-text-secondary">
+								<Icon size={18} strokeWidth={1.75} />
+								<span className="rounded bg-bg-elevated px-2 py-1 font-mono text-[10px] uppercase">
+									{category === "hvac" ? t.sidebar.soon : t.overview.systemPhaseTwo}
+								</span>
+							</span>
+							<span className="mt-2 block text-[15px] font-semibold">{title}</span>
+							<span className="text-xs text-text-secondary">{t.ringkasan[category]}</span>
+						</button>
+					);
+				})}
+			</div>
+		</OverviewSection>
 	);
 }

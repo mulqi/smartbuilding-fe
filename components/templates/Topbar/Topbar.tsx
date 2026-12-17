@@ -11,7 +11,7 @@ import {
 	UserRound,
 } from "lucide-react";
 import { toast } from "sonner";
-import { ALL_FLOORS, TRANSLATIONS, type FloorFilter } from "@/lib";
+import { buildingOption, ALL_FLOORS, TRANSLATIONS, type FloorFilter } from "@/lib";
 import { useAuthStore, useBuildingStore, useUiStore } from "@/store";
 import {
 	AccountProfileModal,
@@ -152,7 +152,7 @@ export function Topbar({ className }: TopbarProps) {
 	return (
 		<>
 			<header
-				className={`flex h-14 shrink-0 items-center justify-between gap-2 overflow-x-clip border-b border-border-subtle bg-bg-primary px-3 md:gap-3 lg:gap-2 lg:px-2 xl:gap-3 xl:px-4 ${className ?? ""}`}
+				className={`flex h-14 shrink-0 items-center justify-between gap-2 overflow-x-clip border-b border-border-subtle bg-bg-surface px-3 md:gap-3 lg:gap-2 lg:px-2 xl:gap-3 xl:px-4 ${className ?? ""}`}
 			>
 				<div className="flex min-w-0 flex-1 items-center gap-2">
 					<button
@@ -171,10 +171,7 @@ export function Topbar({ className }: TopbarProps) {
 						/>
 					) : adminUser?.role === "SUPER_ADMIN" && buildings.length > 0 ? (
 						<Select
-							options={buildings.map((building) => ({
-								value: building.id,
-								label: building.code || building.name,
-							}))}
+							options={buildings.map(buildingOption)}
 							value={activeBuildingId ?? ""}
 							onChange={(value) => void setActiveBuilding(value)}
 							aria-label={t.topbar.building}

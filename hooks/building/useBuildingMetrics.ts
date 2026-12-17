@@ -1,58 +1,39 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useMemo } from "react";
+import { groupDevicesByFloor, summarizeLights } from "@/lib";
 import { useBuildingStore } from "@/store";
+import type { SwitchableDevice } from "@/types";
 
 export function useBuildingMetrics() {
-  const devices = useBuildingStore((state) => state.devices);
-  const overviewSummary = useBuildingStore((state) => state.overviewSummary);
-  const telemetryUpdatedAt = useBuildingStore(
-    (state) => state.telemetryUpdatedAt,
-  );
-  const [now, setNow] = useState<number | null>(null);
+	const devices = useBuildingStore((state) => state.devices);
+	const building = useBuildingStore((state) => state.building);
+	const entries = useBuildingStore((state) => state.telemetrySummary);
+	const measured = useBuildingStore((state) => state.overviewSummary?.totalCurrentWatts);
+	const updatedAt = useBuildingStore((state) => state.telemetryUpdatedAt);
 
-  useEffect(() => {
-    if (telemetryUpdatedAt === null) return;
-    const updateTime = () => setNow(Date.now());
-    updateTime();
-    const intervalId = window.setInterval(updateTime, 5_000);
-    return () => window.clearInterval(intervalId);
-  }, [telemetryUpdatedAt]);
-
-  return useMemo(() => {
-    const activeDevices = devices.filter(
-      (device) =>
-        device.isOnline &&
-        device.isAvailable &&
-        (device.category !== "lighting" || device.actualState),
-    );
-    const connectedDevices = devices.filter((device) => device.isOnline);
-    const activePowerWattage = devices.reduce(
-      (total, device) =>
-        device.actualState
-          ? total +
-            (device.ratedWattage ??
-              (device.category === "lighting" ? device.wattage : 0))
-          : total,
-      0,
-    );
-    const liveSensorWattage = overviewSummary?.totalCurrentWatts ?? 0;
-    const liveSensorIsFresh =
-      telemetryUpdatedAt !== null &&
-      now !== null &&
-      now - telemetryUpdatedAt < 30_000;
-    return {
-      activeDevices: overviewSummary?.activeDevices ?? activeDevices.length,
-      totalWattage:
-        liveSensorIsFresh && liveSensorWattage > 0
-          ? liveSensorWattage
-          : activePowerWattage,
-      connectedDevices: overviewSummary?.onlineNodes ?? connectedDevices.length,
-      activeSubsystems: new Set(
-        connectedDevices
-          .filter((device) => device.isAvailable)
-          .map((device) => device.category),
-      ).size,
-    };
-  }, [devices, now, overviewSummary, telemetryUpdatedAt]);
+	return useMemo(() => {
+		const lights = devices.filter(
+			(device): device is SwitchableDevice => device.category === "lighting",
+		);
+		const grouped = new Map(groupDevicesByFloor(lights, building?.floors));
+		const names = new Set([...(building?.floors ?? []), ...grouped.keys()]);
+		const floors = Array.from(names, (name) => {
+			const devices = grouped.get(name) ?? [];
+			const zones = [...new Set(devices.map((light) => light.zone))];
+			return { name, devices, zones, ...summarizeLights(devices) };
+		});
+		const total = summarizeLights(lights);
+		const energy = entries.filter(({ kWh }) => Number.isFinite(kWh) && kWh >= 0);
+		return {
+			building,
+			total,
+			floors,
+			updatedAt,
+			measured: updatedAt !== null ? measured : undefined,
+			energy: energy.length ? energy.reduce((sum, item) => sum + item.kWh, 0) : null,
+		};
+	}, [building, devices, entries, measured, updatedAt]);
 }
+
+export type BuildingMetrics = ReturnType<typeof useBuildingMetrics>;

@@ -125,12 +125,12 @@ export default function DashboardLayout({
 	}, [activeBuildingId, dashboardReady, pathname, refreshActiveBuildingStatus]);
 
 	return (
-		<div className="flex h-screen overflow-hidden bg-bg-primary">
+		<div className="dashboard-shell flex h-screen overflow-hidden bg-bg-primary">
 			<Sidebar className="hidden md:flex" />
 			<div className="flex min-w-0 flex-1 flex-col">
 				<Topbar />
 				<main className="flex-1 overflow-y-auto">
-					<div className="mx-auto flex w-full max-w-[1600px] flex-col gap-7 p-4 md:gap-8 md:p-7 xl:p-9">
+					<div className="mx-auto flex w-full max-w-[1600px] flex-col gap-6 p-4 md:p-7">
 						{children}
 					</div>
 				</main>

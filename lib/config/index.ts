@@ -1,4 +1,5 @@
 export {
+  buildingOption,
   ALL_FLOORS,
   ALL_ZONES,
   CATEGORY_LABELS,

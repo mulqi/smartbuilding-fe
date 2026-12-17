@@ -20,8 +20,9 @@ import {
 	X,
 	type LucideIcon,
 } from "lucide-react";
-import { TRANSLATIONS } from "@/lib";
-import { useAuthStore, useUiStore } from "@/store";
+import { buildingOption, TRANSLATIONS } from "@/lib";
+import { Select, StatusBadge } from "@/components/core";
+import { useAuthStore, useUiStore, useBuildingStore } from "@/store";
 import type { SystemCategory } from "@/types";
 import type { TranslationDictionary } from "@/lib";
 import type { SidebarProps } from "./Sidebar.interface";
@@ -63,12 +64,15 @@ export function Sidebar({ className }: SidebarProps) {
 	const locale = useUiStore((state) => state.locale);
 	const adminUser = useAuthStore((state) => state.adminUser);
 	const t = TRANSLATIONS[locale];
+	const building = useBuildingStore((state) => state.building);
+	const buildings = useBuildingStore((state) => state.buildings);
+	const setActiveBuilding = useBuildingStore((state) => state.setActiveBuilding);
+	const online = useBuildingStore((state) => state.connectionStatus === "connected");
 	const visibleItems = activeItems.filter(({ id }) =>
 		id === "buildings"
 			? adminUser?.role === "SUPER_ADMIN"
 			: id === "users"
-				? adminUser?.role === "SUPER_ADMIN" ||
-					adminUser?.role === "BUILDING_ADMIN"
+				? adminUser?.role === "SUPER_ADMIN" || adminUser?.role === "BUILDING_ADMIN"
 				: true,
 	);
 	const width = collapsed ? "w-16" : "w-16 md:w-60";
@@ -130,7 +134,8 @@ export function Sidebar({ className }: SidebarProps) {
 						/>
 						{!isCollapsed && (
 							<span className="whitespace-nowrap text-xs font-semibold tracking-[0.08em]">
-								GardaVolt <span className="text-text-muted">BMS</span>
+								<span className="block text-lg tracking-tight">GardaVolt</span>
+								<span className="block text-[9px] text-text-muted">BUILDING MANAGEMENT</span>
 							</span>
 						)}
 					</Link>
@@ -150,11 +155,7 @@ export function Sidebar({ className }: SidebarProps) {
 							onClick={() => setCollapsed(true)}
 							className="hidden rounded p-1 text-text-muted hover:bg-bg-elevated hover:text-text-primary md:block"
 						>
-							<ChevronLeft
-								size={16}
-								className="h-4 w-4 shrink-0"
-								strokeWidth={1.75}
-							/>
+							<ChevronLeft size={16} className="h-4 w-4 shrink-0" strokeWidth={1.75} />
 						</button>
 					) : null}
 				</div>
@@ -165,14 +166,41 @@ export function Sidebar({ className }: SidebarProps) {
 						onClick={() => setCollapsed(false)}
 						className="mx-auto mt-3 rounded p-1 text-text-muted hover:bg-bg-elevated hover:text-text-primary"
 					>
-						<ChevronRight
-							size={16}
-							className="h-4 w-4 shrink-0"
-							strokeWidth={1.75}
-						/>
+						<ChevronRight size={16} className="h-4 w-4 shrink-0" strokeWidth={1.75} />
 					</button>
 				)}
-				<nav className="flex-1 space-y-6 overflow-y-auto px-2 py-5">
+				<nav className="flex-1 space-y-5 overflow-y-auto px-3 py-4">
+					{!isCollapsed && (
+						<div className="space-y-3">
+							{building && (
+								<div className="rounded-lg border border-border-subtle bg-bg-primary p-2">
+									{adminUser?.role === "SUPER_ADMIN" && buildings.length > 1 ? (
+										<Select
+											aria-label={t.topbar.building}
+											options={buildings.map(buildingOption)}
+											value={building.id}
+											onChange={(id) => void setActiveBuilding(id)}
+										/>
+									) : (
+										<div className="flex items-center gap-2 text-sm font-semibold">
+											<Building2
+												size={16}
+												strokeWidth={1.75}
+												className="text-overview-accent"
+											/>
+											{building.code}
+										</div>
+									)}
+									<p className="mt-1 truncate text-xs text-text-secondary">{building.name}</p>
+								</div>
+							)}
+							{adminUser && (
+								<p className="truncate rounded-lg bg-bg-primary px-2 py-1.5 text-xs text-overview-accent">
+									{adminUser.name}
+								</p>
+							)}
+						</div>
+					)}
 					<section>
 						{!isCollapsed && (
 							<p
@@ -192,13 +220,9 @@ export function Sidebar({ className }: SidebarProps) {
 										title={isCollapsed ? title : undefined}
 										aria-current={active ? "page" : undefined}
 										onClick={closeAfterNavigation}
-										className={`flex h-9 items-center gap-3 rounded-md px-2.5 text-sm transition-colors ${active ? "bg-bg-elevated text-text-primary" : "text-text-secondary hover:bg-bg-elevated hover:text-text-primary"} ${isCollapsed ? "justify-center" : mobile ? "" : "justify-center md:justify-start"}`}
+										className={`flex h-9 items-center gap-2 rounded-md px-2 text-xs transition-colors ${active ? "bg-overview-accent/10 font-semibold text-overview-accent" : "text-text-secondary hover:bg-bg-elevated hover:text-text-primary"} ${isCollapsed ? "justify-center" : mobile ? "" : "justify-center md:justify-start"}`}
 									>
-										<Icon
-											size={16}
-											className="h-4 w-4 shrink-0"
-											strokeWidth={1.75}
-										/>
+										<Icon size={16} className="h-4 w-4 shrink-0" strokeWidth={1.75} />
 										{!isCollapsed && (
 											<span
 												className={
@@ -230,22 +254,16 @@ export function Sidebar({ className }: SidebarProps) {
 									key={id}
 									title={isCollapsed ? t.systems[id] : undefined}
 									onClick={() => openModule(id, mobile)}
-									className={`flex h-9 w-full items-center gap-3 rounded-md px-2.5 text-sm text-text-secondary transition-colors hover:bg-bg-elevated hover:text-text-primary ${isCollapsed ? "justify-center" : mobile ? "" : "justify-center md:justify-start"}`}
+									className={`flex h-9 w-full items-center gap-2 rounded-md px-2 text-xs text-text-secondary transition-colors hover:bg-bg-elevated hover:text-text-primary ${isCollapsed ? "justify-center" : mobile ? "" : "justify-center md:justify-start"}`}
 								>
-									<Icon
-										size={16}
-										className="h-4 w-4 shrink-0"
-										strokeWidth={1.75}
-									/>
+									<Icon size={16} className="h-4 w-4 shrink-0" strokeWidth={1.75} />
 									{!isCollapsed && (
 										<span
-											className={`min-w-0 flex-1 items-center gap-2.5 ${mobile ? "flex" : "hidden md:flex"}`}
+											className={`min-w-0 flex-1 items-center gap-1 ${mobile ? "flex" : "hidden md:flex"}`}
 										>
-											<span className="min-w-0 flex-1 truncate text-left">
-												{t.systems[id]}
-											</span>
-											<span className="shrink-0 font-mono text-[10px] uppercase tracking-wider text-text-muted">
-												{t.sidebar.soon}
+											<span className="min-w-0 flex-1 text-left">{t.systems[id]}</span>
+											<span className="shrink-0 font-mono text-[9px] uppercase text-text-secondary">
+												{id === "hvac" ? t.sidebar.soon : t.overview.systemPhaseTwo}
 											</span>
 										</span>
 									)}
@@ -253,6 +271,14 @@ export function Sidebar({ className }: SidebarProps) {
 							))}
 						</div>
 					</section>
+					{!isCollapsed && (
+						<div className="border-t border-border-subtle pt-4">
+							<StatusBadge
+								status={online ? "online" : "offline"}
+								label={online ? t.topbar.brokerCompactOnline : t.topbar.brokerCompactOffline}
+							/>
+						</div>
+					)}
 				</nav>
 			</>
 		);

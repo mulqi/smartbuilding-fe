@@ -1,4 +1,4 @@
-import type { ComingSoonPayload, SystemCategory } from "@/types";
+import type { BackendBuilding, ComingSoonPayload, SystemCategory } from "@/types";
 
 export const ALL_FLOORS = "__all_floors__";
 export type FloorFilter = string;
@@ -40,3 +40,7 @@ export const TECHNICIAN_MODULES = [
 ] as const;
 
 export const CHANNEL_GPIO_PINS = [26, 27, 14, 12, 33, 32, 25, 23] as const;
+
+export function buildingOption({ id, code, name }: BackendBuilding) {
+  return { value: id, label: code || name };
+}
