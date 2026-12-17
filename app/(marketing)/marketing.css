@@ -91,7 +91,7 @@ header .gv-button {
 }
 .gv-scene {
 	position: relative;
-	padding-bottom: 2.4rem;
+	padding-bottom: 4rem;
 }
 .gv-scene > img {
 	width: 100%;
@@ -111,33 +111,41 @@ header .gv-button {
 	border-radius: 1rem;
 	box-shadow: 0 8px 24px #0f373514;
 }
-.gv-bulb {
-	background: #f1f5f9;
-	padding: 0.6rem;
-	border-radius: 0.6rem;
-}
-.gv-bulb.active {
-	background: #ccfbef;
-	color: #115e59;
-}
-.gv-switch {
-	background: #64748b;
-	border-radius: 2rem;
+.gv-options {
+	display: flex;
 	padding: 4px;
-	width: 46px;
+	margin-block: 0.85rem;
+	background: #f1f5f9;
+	border-radius: 0.7rem;
 }
-.gv-switch span {
-	display: block;
-	border-radius: 50%;
-	background: white;
-	width: 20px;
-	height: 20px;
+.gv-options button {
+	flex: 1;
+	min-height: 2.25rem;
+	color: var(--muted);
+	font-weight: 650;
+	font-size: 0.8rem;
+	border-radius: 0.5rem;
 }
-.gv-switch[aria-checked="true"] {
+.gv-options button[aria-pressed="true"] {
+	color: white;
 	background: var(--teal);
 }
-.gv-switch[aria-checked="true"] span {
-	transform: translateX(18px);
+.gv-readings {
+	display: grid;
+	gap: 1.5rem;
+	padding-block: clamp(2rem, 5vw, 4rem);
+	border-top: 1px solid var(--line);
+	color: var(--muted);
+}
+.gv-readings h2 {
+	font-size: 1.55rem;
+	color: var(--ink);
+}
+@media (min-width: 900px) {
+	.gv-readings {
+		grid-template-columns: 0.85fr 1fr 1fr;
+		gap: 3rem;
+	}
 }
 .gv-section {
 	background: #f5f9fa;
@@ -226,7 +234,6 @@ header .gv-button {
 	.gv-faq details[open] p {
 		animation: gv-enter 0.45s ease-out both;
 	}
-	.gv-switch span,
 	.gv-link svg,
 	.gv-faq summary svg {
 		transition: transform 0.22s ease-out;
@@ -248,12 +255,9 @@ header .gv-button {
 	.gv-link:hover svg {
 		transform: translateX(4px);
 	}
-	@supports (animation-timeline: view()) {
-		.gv-block {
-			animation: gv-rise linear both;
-			animation-timeline: view();
-			animation-range: entry 0% entry 32%;
-		}
+	/* AOS triggers the animation only after entry. Content starts visible. */
+	.marketing [data-aos="fade-up"].aos-animate {
+		animation: gv-rise 0.5s cubic-bezier(0.2, 0.7, 0.3, 1);
 	}
 }
 @media (prefers-reduced-motion: reduce) {
@@ -269,7 +273,7 @@ header .gv-button {
 }
 @keyframes gv-rise {
 	from {
-		opacity: 0.88;
-		transform: translateY(16px);
+		opacity: 0.82;
+		transform: translateY(12px);
 	}
 }

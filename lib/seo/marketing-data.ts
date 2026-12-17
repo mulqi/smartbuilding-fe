@@ -3,63 +3,59 @@ export const siteUrl = "https://gardavolt.tech";
 export const publicPages = {
 	"/": {
 		label: "Beranda",
-		title: "GardaVolt BMS | Sistem Manajemen Gedung Sesuai Kebutuhan",
+		title: "GardaVolt BMS | Sistem Manajemen Gedung Terpusat",
 		description:
-			"GardaVolt adalah Building Management System (BMS) untuk memantau energi dan mengelola operasional gedung. Pilih modul dan cakupan kontrol sesuai kebutuhan Anda.",
+			"GardaVolt adalah Building Management System (BMS) untuk memantau energi, mengendalikan area, dan menjadwalkan operasional gedung sesuai kebutuhan tiap lokasi.",
 	},
 	"/features": {
 		label: "Fitur",
 		title: "Fitur GardaVolt BMS | Energi, Kontrol Area dan Jadwal",
 		description:
-			"Pantau tren daya dan pemakaian listrik, kendalikan pencahayaan per area, atur jadwal otomatis, serta kelola gedung, lantai, dan akses tim dari satu dasbor.",
+			"Pantau beban listrik dan tren daya, atur kendali per area, serta kelola jadwal otomatis untuk berbagai lantai dan lokasi dari satu dasbor GardaVolt.",
 	},
 	"/architecture": {
 		label: "Penyesuaian",
-		title: "Penyesuaian GardaVolt BMS untuk Gedung Anda",
+		title: "Modul dan Penjadwalan Sesuai Kebutuhan | GardaVolt BMS",
 		description:
-			"Tentukan lokasi, area kendali, jadwal, dan peran tim. Pelajari cara merumuskan kebutuhan modul tambahan untuk penerapan GardaVolt BMS di gedung Anda.",
+			"Tentukan fasilitas, area, dan jam operasional gedung Anda. Pelajari cara mengajukan modul khusus atau perluasan kontrol untuk setiap lokasi.",
 	},
 } as const;
 
 export const marketingFeatures = [
 	{
-		title: "Kenali pola pemakaian listrik",
-		text: "Lihat tren daya dan energi yang terpakai selama 24 jam. Bandingkan daya antarlantai untuk menemukan area yang perlu diperiksa setelah jam kerja.",
+		title: "Pantau beban listrik",
+		text: "Bandingkan daya antarlantai dan lihat tren pemakaian sepanjang hari. Saat beban tetap tinggi di luar jam kerja, Anda tahu area mana yang perlu diperiksa.",
 	},
 	{
-		title: "Kendalikan pencahayaan per area",
-		text: "Pilih satu ruangan atau satu lantai. Periksa jumlah lampu yang akan terpengaruh sebelum mengonfirmasi tindakan, lalu lihat status terbarunya.",
+		title: "Tentukan area kendali",
+		text: "Pilih gedung, lantai, lalu area yang ingin dikelola. Periksa cakupan sebelum menjalankan perintah dan lihat perubahan status dari dasbor.",
 	},
 	{
-		title: "Jadwalkan rutinitas harian",
-		text: "Atur hari serta jam nyala dan mati lampu sesuai kegiatan tiap area. Saat jam operasional berubah, tim bisa mengubah atau menjeda jadwal.",
+		title: "Atur jadwal otomatis",
+		text: "Tentukan hari serta jam mulai dan selesai untuk tiap area. Ubah atau jeda jadwal saat jam kerja bergeser, termasuk selama masa libur.",
 	},
 	{
-		title: "Kelola beberapa gedung",
-		text: "Admin Garda dapat mendaftarkan lokasi, menyusun daftar lantai, dan memilih zona waktu tiap gedung. Berpindah lokasi cukup dari dasbor yang sama.",
+		title: "Kelola beberapa lokasi",
+		text: "Susun lantai dan area mengikuti tata ruang masing-masing gedung. Berpindah lokasi dari satu dasbor dan gunakan zona waktu setempat untuk setiap jadwal.",
 	},
 	{
-		title: "Bagi tanggung jawab tim",
-		text: "Admin mengatur akun dan peran pengguna. Setiap operator dapat memantau dan mengendalikan area di gedung yang menjadi tanggung jawabnya.",
-	},
-	{
-		title: "Temukan titik yang perlu diperiksa",
-		text: "Cari perangkat berdasarkan nama atau area. Status koneksi dan waktu pembaruan terakhir membantu tim menentukan lokasi yang perlu ditinjau.",
+		title: "Periksa kondisi fasilitas",
+		text: "Temukan perangkat menurut lokasi, periksa status koneksinya, dan lihat kapan informasi terakhir diperbarui sebelum melakukan pengecekan di lapangan.",
 	},
 ] as const;
 
 export const customizationExamples = [
 	{
 		title: "Perkantoran",
-		text: "Atur pencahayaan ruang kerja mengikuti jam kantor, sementara lobi tetap menyala hingga petugas terakhir pulang.",
+		text: "Bedakan jadwal ruang kerja dan area bersama agar lobi tetap beroperasi saat kegiatan di lantai lain selesai.",
 	},
 	{
-		title: "Gedung dengan beberapa penyewa",
-		text: "Petakan lantai dan ruang bersama. Ajukan pembagian akses per penyewa jika setiap tim perlu mengelola area tersendiri.",
+		title: "Gedung serbaguna",
+		text: "Bila waktu penggunaan ruangan mengikuti agenda acara, ajukan penyesuaian jadwal berdasarkan kalender kegiatan.",
 	},
 	{
 		title: "Jaringan cabang",
-		text: "Kelola lokasi dengan zona waktu berbeda. Jika kantor pusat perlu membandingkan pemakaian antarcabang, ajukan modul laporan gabungan.",
+		text: "Atur jam operasional tiap lokasi sesuai zona waktunya. Untuk membandingkan pemakaian energi antarcabang, Anda dapat mengajukan laporan gabungan.",
 	},
 ] as const;
 
@@ -68,21 +64,21 @@ export const marketingFaqs = [
 	{
 		question: "Bisakah saya meminta modul khusus?",
 		answer:
-			"Bisa. Jelaskan kegiatan yang ingin dipantau, area yang perlu dikendalikan, dan siapa yang akan menggunakannya. Kelayakan dan cakupan modul tambahan ditinjau bersama sebelum penerapan.",
+			"Bisa. Sampaikan kegiatan yang ingin diotomatisasi, cakupan area, dan hasil yang diharapkan. Kelayakan, fungsi, dan lingkup penerapan ditinjau bersama sebelum pengembangan.",
 	},
 	{
-		question: "Apakah satu dasbor bisa mengelola beberapa gedung?",
+		question: "Apakah jadwal tiap area bisa berbeda?",
 		answer:
-			"Bisa. Admin Garda dapat berpindah gedung, mengatur lantai, dan menentukan zona waktu tiap lokasi. Operator bekerja di gedung yang ditugaskan kepadanya.",
+			"Bisa. Jadwal dapat diatur per area atau perangkat yang didukung, berdasarkan hari dan jam setempat. Penjadwalan tersedia untuk pencahayaan. Perluasan ke fasilitas lain dapat diajukan sesuai kebutuhan gedung.",
 	},
 	{
-		question: "Bagaimana cara memantau penggunaan listrik?",
+		question: "Bagaimana saya memantau listrik gedung?",
 		answer:
-			"Buka Ringkasan untuk melihat daya saat ini dalam watt (W), pemakaian energi dalam kilowatt-jam (kWh), dan tren daya. Tanda ≈ menunjukkan nilai perkiraan.",
+			"Buka Ringkasan untuk membandingkan daya per lantai, melihat tren daya, dan memeriksa pemakaian energi selama 24 jam. Tanda ≈ menunjukkan nilai perkiraan.",
 	},
 	{
-		question: "Apakah setiap area bisa punya jadwal berbeda?",
+		question: "Apakah satu dasbor bisa digunakan untuk beberapa gedung?",
 		answer:
-			"Bisa. Tentukan lampu atau area, hari, dan jam operasionalnya. Misalnya, lampu ruang kerja bisa mati lebih awal daripada lampu koridor.",
+			"Bisa. Pilih lokasi yang ingin ditinjau, lalu telusuri lantai dan area di dalamnya. Setiap gedung memiliki susunan lantai dan zona waktu sendiri.",
 	},
 ] as const;

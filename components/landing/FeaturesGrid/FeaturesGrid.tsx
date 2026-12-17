@@ -15,13 +15,13 @@ export function FeaturesGrid({ expanded = false }: FeaturesGridProps) {
 					<p className="gv-label">Fitur dasbor</p>
 					<Heading>
 						{expanded
-							? "Satu dasbor untuk operasional gedung"
-							: "Lantai mana yang masih memakai banyak listrik?"}
+							? "Fitur manajemen gedung GardaVolt"
+							: "Jam kerja berubah. Bagaimana dengan gedung Anda?"}
 					</Heading>
 					<p className="gv-intro">
 						{expanded
-							? "Dari pemakaian energi hingga pembagian akses, GardaVolt membantu pengelola memantau beberapa lokasi dan memberi tim setempat kendali atas kegiatan harian."
-							: "Saat kantor mulai sepi, periksa lantai yang dayanya masih tinggi. Tim bisa meninjau area tersebut dan menyesuaikan jadwal pencahayaan untuk esok hari."}
+							? "Telusuri pemakaian listrik dari tingkat gedung hingga lantai, periksa kondisi area, dan atur rutinitas sesuai jam operasional setempat."
+							: "Saat sebagian lantai tutup lebih awal, Anda bisa menyesuaikan jadwal area tersebut sambil menjaga area lain tetap beroperasi."}
 					</p>
 					<Image
 						src="/images/overview/office.webp"
@@ -34,7 +34,7 @@ export function FeaturesGrid({ expanded = false }: FeaturesGridProps) {
 				</div>
 				<div>
 					{items.map((item) => (
-						<article key={item.title} className="gv-feature">
+						<article key={item.title} className="gv-feature" data-aos="fade-up">
 							<Subheading>{item.title}</Subheading>
 							<p>{item.text}</p>
 						</article>
@@ -45,6 +45,19 @@ export function FeaturesGrid({ expanded = false }: FeaturesGridProps) {
 					</Link>
 				</div>
 			</div>
+			{expanded && (
+				<div className="gv-wrap gv-readings" data-aos="fade-up">
+					<h2>Membaca pemakaian listrik</h2>
+					<p>
+						Daya (W) menunjukkan beban saat ini. Energi (kWh) menunjukkan jumlah listrik yang
+						dipakai selama periode tertentu. Tren arus (A) muncul saat datanya tersedia.
+					</p>
+					<p>
+						Jika diperlukan, ajukan pemantauan tambahan untuk tegangan (V), frekuensi (Hz), dan
+						faktor daya (PF) sesuai kondisi gedung.
+					</p>
+				</div>
+			)}
 		</section>
 	);
 }

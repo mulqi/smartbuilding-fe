@@ -1,36 +1,46 @@
 "use client";
+
 import { useState } from "react";
-import { Lightbulb } from "lucide-react";
+import { CalendarClock } from "lucide-react";
+
+const examples = [
+	{ area: "Lobi", floor: "Lantai dasar", days: "Setiap hari", hours: "06.00 – 22.00" },
+	{ area: "Ruang kerja", floor: "Lantai 2", days: "Senin – Jumat", hours: "08.00 – 17.00" },
+];
 
 export function HeroTelemetryPreview() {
-	const [on, setOn] = useState(true);
+	const [selected, setSelected] = useState(examples[0]);
 	return (
 		<div className="gv-demo">
-			<div className="flex items-center justify-between gap-3 border-b border-slate-200 pb-3 text-xs text-slate-600">
-				<strong>Contoh kontrol lampu</strong>
-				<span>Lantai 1</span>
+			<div className="flex items-center gap-2 text-sm font-bold">
+				<CalendarClock size={18} strokeWidth={1.75} aria-hidden className="text-teal-700" />
+				Contoh jadwal area
 			</div>
-			<div className="flex items-center gap-3 pt-3">
-				<span className={on ? "gv-bulb active" : "gv-bulb"}>
-					<Lightbulb size={18} />
+			<div role="group" aria-label="Pilih contoh area" className="gv-options">
+				{examples.map((item) => (
+					<button
+						type="button"
+						key={item.area}
+						aria-pressed={selected === item}
+						onClick={() => setSelected(item)}
+					>
+						{item.area}
+					</button>
+				))}
+			</div>
+			<p
+				aria-live="polite"
+				aria-atomic="true"
+				className="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-600"
+			>
+				<span>
+					{selected.floor}
+					<strong className="block text-slate-900">{selected.days}</strong>
 				</span>
-				<div className="flex-1 text-sm">
-					<strong>Lobi utama</strong>
-					<p aria-live="polite" className="text-xs text-slate-600">
-						{on ? "Menyala" : "Mati"}
-					</p>
-				</div>
-				<button
-					type="button"
-					role="switch"
-					aria-checked={on}
-					aria-label="Simulasi lampu lobi utama"
-					onClick={() => setOn(!on)}
-					className="gv-switch"
-				>
-					<span />
-				</button>
-			</div>
+				<span className="font-telemetry text-sm font-semibold text-teal-800">
+					{selected.hours}
+				</span>
+			</p>
 		</div>
 	);
 }

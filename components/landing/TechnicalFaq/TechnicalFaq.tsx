@@ -2,7 +2,7 @@ import { Plus } from "lucide-react";
 import { marketingFaqs } from "@/lib";
 export function TechnicalFaq() {
 	return (
-		<section id="faq" className="gv-wrap gv-block gv-faq">
+		<section id="faq" data-aos="fade-up" className="gv-wrap gv-block gv-faq">
 			<div>
 				<p className="gv-label">FAQ</p>
 				<h2>Pertanyaan umum</h2>

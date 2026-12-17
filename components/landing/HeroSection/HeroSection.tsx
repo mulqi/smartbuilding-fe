@@ -8,18 +8,19 @@ export function HeroSection() {
 			<div>
 				<p className="gv-label">GardaVolt · Building Management System</p>
 				<h1>
-					Kelola gedung <em>sesuai cara kerja</em> tim Anda.
+					Kelola seluruh gedung dari <em>satu dasbor.</em>
 				</h1>
 				<p className="gv-intro">
-					Dari satu lantai hingga beberapa cabang, pantau energi, atur jadwal, dan bagi akses tim
-					lewat satu dasbor. Ajukan modul khusus sesuai kebutuhan tiap lokasi.
+					GardaVolt menyatukan pemantauan energi, kontrol area, dan penjadwalan otomatis.
+					Sesuaikan modul dengan kegiatan di setiap lokasi, dari satu lantai hingga jaringan
+					cabang.
 				</p>
 				<div className="mt-8 flex flex-wrap items-center gap-6">
 					<Link className="gv-button" href="/features">
 						Jelajahi fitur <ArrowRight size={16} />
 					</Link>
 					<Link className="gv-link" href="/architecture">
-						Pilihan penyesuaian
+						Sesuaikan modul
 					</Link>
 				</div>
 			</div>
