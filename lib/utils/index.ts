@@ -1,5 +1,5 @@
 export { cn, formatElapsedTime, groupDevicesByFloor } from "./utils";
-export { isDashboardPath } from "./dashboardPath";
+export { DASHBOARD_ROUTES, isDashboardPath } from "./dashboardPath";
 export { formatReading, formatClock, summarizeLights, powerSeries, hourlyPoints, scaleTicks, trendWindows } from "./telemetry";
 export { isDeviceOnline, lightStatus, LIGHT_STATUSES, type LightStatus } from "./lighting";
 export * from "./users";

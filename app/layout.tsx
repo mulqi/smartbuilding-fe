@@ -1,3 +1,4 @@
+import { publicPages, siteUrl } from "@/lib/seo";
 import type { Metadata, Viewport } from "next";
 import { Plus_Jakarta_Sans, JetBrains_Mono } from "next/font/google";
 import { Toaster } from "sonner";
@@ -16,7 +17,8 @@ const jetBrainsMono = JetBrains_Mono({
 
 export const metadata: Metadata = {
 	title: "GardaVolt BMS",
-	description: "Smart Building Management & Facility Control System",
+	metadataBase: new URL(siteUrl),
+	description: publicPages["/"].description,
 	appleWebApp: {
 		capable: true,
 		title: "GardaVolt",
@@ -33,7 +35,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-	themeColor: "#F4F5F7",
+	themeColor: "#f8fafc",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

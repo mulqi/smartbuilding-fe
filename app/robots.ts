@@ -1,3 +1,5 @@
+import { siteUrl } from "@/lib/seo";
+import { DASHBOARD_ROUTES } from "@/lib/utils";
 import type { MetadataRoute } from "next";
 
 export default function robots(): MetadataRoute.Robots {
@@ -5,8 +7,8 @@ export default function robots(): MetadataRoute.Robots {
 		rules: {
 			userAgent: "*",
 			allow: "/",
-			disallow: ["/overview", "/lighting", "/nodes", "/login"],
+			disallow: [...DASHBOARD_ROUTES, "/login"],
 		},
-		sitemap: "https://gardavolt.tech/sitemap.xml",
+		sitemap: siteUrl + "/sitemap.xml",
 	};
 }

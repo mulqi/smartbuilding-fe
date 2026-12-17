@@ -1,4 +1,4 @@
-const DASHBOARD_ROUTES = [
+export const DASHBOARD_ROUTES = [
 	"/overview",
 	"/lighting",
 	"/nodes",

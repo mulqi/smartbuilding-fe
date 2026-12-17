@@ -1,0 +1,1 @@
+export { TechnicalFaq } from "./TechnicalFaq";

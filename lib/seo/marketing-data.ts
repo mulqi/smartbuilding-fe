@@ -1,15 +1,84 @@
-export const marketingAdvantages = [
-	{ title: "Kendali langsung melalui dashboard web", description: "Pantau dan atur status perangkat gedung melalui peramban tanpa aplikasi ponsel terpisah. Pembaruan bergantung pada koneksi layanan dan perangkat." },
-	{ title: "Keselarasan saklar fisik dan dashboard", description: "Status dari kendali manual dan dashboard dapat ditampilkan bersama. Perilaku saklar dan kesesuaian status bergantung pada firmware serta pemasangan di lokasi." },
-	{ title: "Arsitektur terstruktur dan modular", description: "Antarmuka web smartbuilding-fe terpisah dari layanan backend/API dan konektivitas perangkat, dengan node ESP32 serta relay di panel." },
-	{ title: "Pengembangan bertahap", description: "Fokus awal pada kendali pencahayaan, dengan struktur yang dapat dikembangkan untuk modul gedung berikutnya sesuai kebutuhan dan kesiapan integrasi." },
-	{ title: "Operasi yang mengutamakan keselamatan", description: "Informasi status perangkat membantu operator memahami kondisi sistem. Pemasangan dan konfigurasi panel harus mengikuti standar keselamatan kelistrikan." },
-] as const;
+export const siteUrl = "https://gardavolt.tech";
+export const publicPages = {
+	"/": {
+		label: "Beranda",
+		title: "GardaVolt BMS | Kontrol Lampu dan Pemantauan Listrik Gedung",
+		description:
+			"GardaVolt BMS adalah sistem manajemen gedung berbasis web untuk mengontrol lampu per area, memantau pemakaian listrik, dan mengatur jadwal otomatis.",
+	},
+	"/features": {
+		label: "Fitur",
+		title: "Fitur GardaVolt BMS | Lampu, Jadwal, Gedung dan Pengguna",
+		description:
+			"Pelajari cara operator memeriksa daya per lantai, mengendalikan lampu per area, dan membuat jadwal serta cara admin mengelola gedung dan pengguna.",
+	},
+	"/architecture": {
+		label: "Cara kerja",
+		title: "Cara Kerja GardaVolt BMS | ESP32 dan Sensor PZEM",
+		description:
+			"Ikuti alur kendali lampu dari dasbor ke modul ESP32 dan pelajari bagaimana data sensor PZEM digunakan untuk memantau listrik gedung.",
+	},
+} as const;
 
+export const marketingFeatures = [
+	{
+		title: "Ringkasan",
+		text: "Bandingkan daya antarlantai, lihat energi selama 24 jam, dan periksa tren daya serta arus saat datanya tersedia. Tanda ≈ menunjukkan nilai perkiraan.",
+	},
+	{
+		title: "Pencahayaan & Daya",
+		text: "Cari nama lampu atau ruangan. Pilih lantai dan area, lalu periksa jumlah titik yang terdampak sebelum menyalakan atau mematikan lampu sekaligus.",
+	},
+	{
+		title: "Jadwal Otomatis",
+		text: "Pilih lampu atau area, hari, jam nyala, dan jam mati sesuai zona waktu gedung. Jeda jadwal saat kantor libur dan aktifkan lagi ketika kegiatan dimulai.",
+	},
+	{
+		title: "Daftar Perangkat",
+		text: "Periksa koneksi dan waktu pembaruan terakhir. Detail perangkat menunjukkan modul teknisi dan kanal yang terhubung ke lampu.",
+	},
+	{
+		title: "Gedung",
+		text: "Admin Garda dapat mendaftarkan gedung, menentukan zona waktu, menyusun daftar lantai, dan berpindah gedung dari dasbor.",
+	},
+	{
+		title: "Pengguna",
+		text: "Admin mengatur akun dan peran pengguna sesuai kewenangannya. Operator mengelola kegiatan harian di gedung yang ditugaskan.",
+	},
+] as const;
+export const electricityUnits = [
+	["W", "Daya aktif", "Besar daya yang sedang dipakai."],
+	["kWh", "Energi", "Akumulasi pemakaian listrik selama periode tertentu."],
+	["V", "Tegangan", "Beda potensial listrik pada rangkaian."],
+	["A", "Arus", "Besarnya arus listrik yang mengalir."],
+	["Hz", "Frekuensi", "Jumlah siklus listrik bolak-balik per detik."],
+	["PF", "Faktor daya", "Perbandingan daya aktif dengan daya semu."],
+] as const;
 export const marketingFaqs = [
-	{ question: "Apa itu GardaVolt (Garda Volt)?", answer: "GardaVolt, yang juga ditulis Garda Volt, adalah Sistem Manajemen Gedung IoT (BMS) dengan node ESP32 dan dashboard web untuk kendali pencahayaan serta pemantauan fasilitas secara langsung." },
-	{ question: "Bagaimana dashboard GardaVolt terhubung ke node ESP32?", answer: "Dashboard web terhubung melalui layanan backend/API. Layanan ini menangani konektivitas perangkat dan pembaruan status. Protokol, perantara pesan, dan susunan koneksi mengikuti konfigurasi penerapan." },
-	{ question: "Apakah saklar fisik tetap dapat digunakan?", answer: "Keselarasan status saklar fisik dan dashboard bergantung pada pengawatan, firmware ESP32, dan integrasi backend yang terpasang. Perilakunya perlu diperiksa di setiap lokasi." },
-	{ question: "Apa fokus awal GardaVolt?", answer: "Fokus awal GardaVolt adalah kendali pencahayaan dan pemantauan status perangkat. Modul gedung lain dapat dikembangkan bertahap setelah kebutuhan dan integrasinya ditetapkan." },
-	{ question: "Apakah dashboard membutuhkan aplikasi khusus?", answer: "Dashboard GardaVolt dapat dibuka melalui peramban web, sehingga operator tidak memerlukan aplikasi ponsel terpisah untuk menggunakannya." },
+	{ question: "Apa itu GardaVolt BMS?", answer: publicPages["/"].description },
+	{
+		question: "Bisakah saya mematikan lampu di satu area saja?",
+		answer:
+			"Bisa. Buka Pencahayaan & Daya, pilih lantai dan area, lalu periksa cakupan dan jumlah lampu yang terhubung sebelum mengonfirmasi.",
+	},
+	{
+		question: "Mengapa ada tanda ≈ pada nilai daya?",
+		answer:
+			"Saat pembacaan daya lampu yang menyala belum tersedia, dasbor dapat memakai daya nominal yang tercatat untuk memperkirakan pemakaian.",
+	},
+	{
+		question: "Apakah pembacaan listrik diperbarui secara langsung?",
+		answer:
+			"Dasbor menerima pembaruan langsung dari perangkat yang terhubung melalui layanan GardaVolt. Ketersediaan setiap parameter bergantung pada sensor, firmware, dan data yang dikirim oleh layanan.",
+	},
+	{
+		question: "Apa yang terjadi saat jadwal dijeda?",
+		answer:
+			"Jadwal yang dijeda berhenti mengirim perintah. Aktifkan kembali jadwal untuk menjalankan aturan pada waktu yang ditentukan.",
+	},
+	{
+		question: "Siapa yang dapat membuka dasbor?",
+		answer:
+			"Pengguna dengan akun GardaVolt dapat masuk melalui peramban. Peran dan penugasan gedung menentukan menu serta tindakan yang tersedia.",
+	},
 ] as const;
