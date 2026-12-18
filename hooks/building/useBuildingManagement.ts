@@ -56,6 +56,13 @@ export function useBuildingManagement() {
 		if (floorsOnly ? !canEditFloors(action.building.id) : !allBuildings) {
 			throw new Error(t.error);
 		}
+		if (existing) {
+			const latest = buildings.find((item) => item.id === existing.id);
+			if (!latest || latest.floors.length !== existing.floors.length ||
+				latest.floors.some((floor, index) => floor !== existing.floors[index])) {
+				throw new Error(t.floorsChanged);
+			}
+		}
 		const saved = existing
 			? await updateBuilding(existing.id, floorsOnly ? { floors: input.floors } : input)
 			: await createBuilding(input);

@@ -1027,6 +1027,21 @@ export const useBuildingStore = create<BuildingState>((set, get) => ({
     else toast.error(notifications.emergencyOffFailed);
   },
   applyRealtimeEvent: (event) => {
+    if (event.type === "building:floors") {
+      const { buildingId, floors } = event.payload;
+      // Garda admins also receive floor changes for inactive buildings.
+      set((state) => ({
+        buildings: state.buildings.map((item) => item.id === buildingId ? { ...item, floors } : item),
+        building: state.building?.id === buildingId ? { ...state.building, floors } : state.building,
+      }));
+      if (buildingId !== get().buildingId) return;
+      const { selectedFloor, setSelectedFloor, refreshActiveBuildingStatus } = get();
+      if (selectedFloor !== ALL_FLOORS && !floors.includes(selectedFloor)) setSelectedFloor(ALL_FLOORS);
+      void refreshActiveBuildingStatus().catch(() => {
+        toast.error(TRANSLATIONS[useUiStore.getState().locale].notifications.loadFailed);
+      });
+      return;
+    }
     const now = Date.now();
     const eventBuildingId =
       "buildingId" in event.payload ? event.payload.buildingId : undefined;

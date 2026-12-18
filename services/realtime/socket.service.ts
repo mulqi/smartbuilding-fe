@@ -7,6 +7,10 @@ const WS_URL = process.env.NEXT_PUBLIC_WS_URL ?? "http://localhost:5000";
 
 export type RealtimeEvent =
   | {
+      type: "building:floors";
+      payload: { buildingId: string; floors: string[] };
+    }
+  | {
       type: "device:updated";
       payload: {
         deviceId: string;
@@ -78,6 +82,9 @@ export const realtimeService = {
         handleUnauthorized();
       }
     });
+    socket.on("building:floors", (payload: Extract<RealtimeEvent, { type: "building:floors" }>["payload"]) =>
+      onEvent({ type: "building:floors", payload }),
+    );
     socket.on("device:updated", (payload: Extract<RealtimeEvent, { type: "device:updated" }>["payload"]) =>
       onEvent({ type: "device:updated", payload }),
     );

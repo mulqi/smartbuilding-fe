@@ -5,6 +5,7 @@ import { BuildingPhotoField } from "../BuildingPhotoField";
 import { useBuildingPhotos, useModalDialog } from "@/hooks";
 import { X } from "lucide-react";
 import { Button } from "@/components/core";
+import { ApiClientError } from "@/services/http";
 import { TRANSLATIONS } from "@/lib";
 import { useUiStore } from "@/store";
 import type { BuildingInput } from "@/types";
@@ -58,7 +59,11 @@ export function BuildingDialog({ open, building, floorsOnly, onClose, onSave }: 
       );
       onClose();
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : t.error);
+      if (cause instanceof ApiClientError && [403, 404].includes(cause.status)) {
+        setError(t.forbidden);
+      } else {
+        setError(floorsOnly || !(cause instanceof Error) ? t.error : cause.message);
+      }
     } finally {
       setSaving(false);
     }
@@ -137,6 +142,7 @@ export function BuildingDialog({ open, building, floorsOnly, onClose, onSave }: 
             <div className="flex gap-2">
               <input
                 id="building-floor-draft"
+                maxLength={100}
                 value={floorDraft}
                 onChange={(event) => setFloorDraft(event.target.value)}
                 onKeyDown={handleFloorKeyDown}
@@ -162,6 +168,7 @@ export function BuildingDialog({ open, building, floorsOnly, onClose, onSave }: 
                     key={index}
                     required
                     disabled={saving}
+                    maxLength={100}
                     aria-label={t.floors + " " + (index + 1)}
                     value={floor}
                     onChange={(event) => {
