@@ -7,7 +7,7 @@ import { BuildingDialog } from "../BuildingDialog";
 import type { BuildingDirectoryProps } from "./BuildingDirectory.interface";
 
 function BuildingThumbnail({ id }: { id: string }) {
-	const photos = useBuildingPhotos(id);
+	const { photos } = useBuildingPhotos(id, true);
 	return (
 		<BuildingPhoto photo={photos[""]} className="mb-1 w-24" />
 	);
@@ -72,26 +72,24 @@ export function BuildingDirectory({ model }: BuildingDirectoryProps) {
 										>
 											{t.manageFloors}
 										</Button>
+										<Button
+											size="sm"
+											disabled={!!opening}
+											aria-label={t.edit + " " + building.code}
+											onClick={() => model.edit(building)}
+										>
+											{t.edit}
+										</Button>
 										{model.allBuildings && (
-											<>
-												<Button
-													size="sm"
-													disabled={!!opening}
-													aria-label={t.edit + " " + building.code}
-													onClick={() => model.edit(building)}
-												>
-													{t.edit}
-												</Button>
-												<Button
-													size="sm"
-													disabled={!!opening}
-													variant="danger"
-													aria-label={t.delete + " " + building.code}
-													onClick={() => model.requestDelete(building)}
-												>
-													{t.delete}
-												</Button>
-											</>
+											<Button
+												size="sm"
+												disabled={!!opening}
+												variant="danger"
+												aria-label={t.delete + " " + building.code}
+												onClick={() => model.requestDelete(building)}
+											>
+												{t.delete}
+											</Button>
 										)}
 									</div>
 								</td>
@@ -107,6 +105,7 @@ export function BuildingDirectory({ model }: BuildingDirectoryProps) {
 				<BuildingDialog
 					key={action.building?.id ?? "new"}
 					open
+					allBuildings={model.allBuildings}
 					floorsOnly={action.type === "floors"}
 					building={action.building}
 					onClose={model.close}

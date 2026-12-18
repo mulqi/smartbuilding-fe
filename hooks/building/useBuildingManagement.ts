@@ -1,7 +1,5 @@
 "use client";
 
-import type { BuildingPhotos } from "@/lib";
-import { saveBuildingPhotos } from "./useBuildingPhotos";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
@@ -23,19 +21,19 @@ export function useBuildingManagement() {
 	const available = useBuildingStore((s) => s.buildings);
 	const active = useBuildingStore((s) => s.building);
 	const activeId = useBuildingStore((s) => s.buildingId);
-	const { allBuildings, manageFloors } = buildingPermissions(account, activeId);
-	const buildings = allBuildings ? available : manageFloors && active?.id === activeId ? [active] : [];
-	const canEditFloors = (id: string) => manageFloors && buildings.some((item) => item.id === id);
+	const { allBuildings, manageBuilding } = buildingPermissions(account, activeId);
+	const buildings = allBuildings ? available : manageBuilding && active?.id === activeId ? [active] : [];
+	const canEdit = (id: string) => manageBuilding && buildings.some((item) => item.id === id);
 	const locale = useUiStore((s) => s.locale);
 	const t = TRANSLATIONS[locale].buildingsPage;
 	const [action, setAction] = useState<BuildingAction | null>(null);
 	const [opening, setOpening] = useState<string | null>(null);
 	useEffect(() => {
-		if (hydrated && ready && !manageFloors) router.replace("/overview");
-	}, [hydrated, ready, manageFloors, router]);
+		if (hydrated && ready && !manageBuilding) router.replace("/overview");
+	}, [hydrated, ready, manageBuilding, router]);
 
 	async function openBuilding(id: string) {
-		if (opening || !canEditFloors(id)) return;
+		if (opening || !canEdit(id)) return;
 		setOpening(id);
 		const store = useBuildingStore.getState();
 		try {
@@ -49,22 +47,17 @@ export function useBuildingManagement() {
 		}
 	}
 
-	async function save(input: BuildingInput, photos: BuildingPhotos) {
+	async function save(input: BuildingInput) {
 		if (!action || action.type === "delete") throw new Error(t.error);
 		const existing = action.building;
 		const floorsOnly = action.type === "floors";
-		if (floorsOnly ? !canEditFloors(action.building.id) : !allBuildings) {
-			throw new Error(t.error);
-		}
-		if (existing) {
-			const latest = buildings.find((item) => item.id === existing.id);
-			if (!latest || latest.floors.length !== existing.floors.length ||
-				latest.floors.some((floor, index) => floor !== existing.floors[index])) {
-				throw new Error(t.floorsChanged);
-			}
-		}
+		if (existing ? !canEdit(existing.id) : !allBuildings) throw new Error(t.forbidden);
+		const { name, code, address, timezone, floors, photos, removedFloors } = input;
+		const changes = floorsOnly
+			? { floors, ...(allBuildings && removedFloors?.length ? { removedFloors } : {}) }
+			: { name, photos, ...(allBuildings ? { code, address, timezone } : {}) };
 		const saved = existing
-			? await updateBuilding(existing.id, floorsOnly ? { floors: input.floors } : input)
+			? await updateBuilding(existing.id, { ...changes, expectedUpdatedAt: existing.updatedAt })
 			: await createBuilding(input);
 		const store = useBuildingStore.getState();
 		store.setAvailableBuildings(
@@ -80,17 +73,6 @@ export function useBuildingManagement() {
 			!saved.floors.includes(store.selectedFloor)
 		)
 			store.setSelectedFloor(ALL_FLOORS);
-		try {
-			saveBuildingPhotos(
-				saved.id,
-				Object.fromEntries(
-					Object.entries(photos).filter(([floor]) => !floor || saved.floors.includes(floor)),
-				),
-			);
-		} catch {
-			toast.error(TRANSLATIONS[locale].buildingPhotos.storageError);
-			return;
-		}
 		toast.success(floorsOnly ? t.floorsSaved : t.saved);
 	}
 
@@ -101,11 +83,6 @@ export function useBuildingManagement() {
 			await deleteBuilding(id);
 			const store = useBuildingStore.getState();
 			store.setAvailableBuildings(store.buildings.filter((item) => item.id !== id));
-			try {
-				saveBuildingPhotos(id, {});
-			} catch {
-				/* Browser storage can be disabled. */
-			}
 			toast.success(t.deleted);
 		} catch (error) {
 			toast.error(error instanceof Error ? error.message : t.error);
@@ -113,13 +90,13 @@ export function useBuildingManagement() {
 	}
 
 	return {
-		ready: hydrated && ready && manageFloors,
+		ready: hydrated && ready && manageBuilding,
 		allBuildings,
 		buildings,
 		activeId,
 		t,
-		action: action?.type === "floors"
-			? (canEditFloors(action.building.id) ? action : null)
+		action: action?.building && action.type !== "delete"
+			? (canEdit(action.building.id) ? action : null)
 			: (allBuildings ? action : null),
 		editFloors: (building: BuildingRecord) => setAction({ type: "floors", building }),
 		opening,

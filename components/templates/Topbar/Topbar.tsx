@@ -38,7 +38,7 @@ export function Topbar({ className }: TopbarProps) {
 	const locale = useUiStore((state) => state.locale);
 	const t = TRANSLATIONS[locale];
 	const accountBuilding =
-		adminUser?.building ?? buildings.find((building) => building.id === adminUser?.buildingId);
+		buildings.find((building) => building.id === adminUser?.buildingId) ?? adminUser?.building;
 	const activeBuilding = buildings.find((building) => building.id === activeBuildingId);
 	const buildingSummary =
 		allBuildings

@@ -107,15 +107,7 @@ export interface ControllerNode {
   lastSeenAt: string | null;
 }
 
-export interface BackendBuilding {
-  id: string;
-  code: string;
-  name: string;
-  address: string | null;
-  timezone: string;
-  floors: string[];
-  _count?: { nodes: number; devices: number };
-}
+export type BackendBuilding = import("../auth").BuildingRecord;
 
 export interface BackendDevice {
   id: string;

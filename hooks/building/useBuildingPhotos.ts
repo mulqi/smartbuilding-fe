@@ -1,43 +1,30 @@
 "use client";
-import { useSyncExternalStore, useMemo } from "react";
+
+import { useEffect, useState } from "react";
 import type { BuildingPhotos } from "@/lib";
-const eventName = "gardavolt-building-photo";
-const key = (id: string) => "gardavolt.photos." + id;
-function subscribe(notify: () => void) {
-	window.addEventListener("storage", notify);
-	window.addEventListener(eventName, notify);
-	return () => {
-		window.removeEventListener("storage", notify);
-		window.removeEventListener(eventName, notify);
-	};
-}
-export function useBuildingPhotos(id?: string) {
-	const raw = useSyncExternalStore(
-		subscribe,
-		() => {
-			try {
-				return id ? localStorage.getItem(key(id)) : null;
-			} catch {
-				return null;
-			}
-		},
-		() => null,
-	);
-	return useMemo((): BuildingPhotos => {
-		try {
-			return Object.fromEntries(
-				Object.entries(JSON.parse(raw ?? "{}")).filter(
-					(entry): entry is [string, string] =>
-						typeof entry[1] === "string" && entry[1].startsWith("data:image/webp;base64,"),
-				),
-			);
-		} catch {
-			return {};
-		}
-	}, [raw]);
-}
-export function saveBuildingPhotos(id: string, photos: BuildingPhotos) {
-	if (Object.keys(photos).length) localStorage.setItem(key(id), JSON.stringify(photos));
-	else localStorage.removeItem(key(id));
-	window.dispatchEvent(new Event(eventName));
+import { getBuildingPhotos } from "@/services/api/buildings";
+import { USE_MOCK } from "@/services/http";
+import { useBuildingStore } from "@/store";
+
+const empty: BuildingPhotos = {};
+
+export function useBuildingPhotos(id?: string, cover = false) {
+	const version = useBuildingStore((s) => s.buildings.find((b) => b.id === id)?.updatedAt);
+	const key = id && !USE_MOCK ? JSON.stringify([id, version, cover]) : "";
+	const [result, setResult] = useState<{ key: string; photos: BuildingPhotos; failed: boolean }>();
+	useEffect(() => {
+		if (!id || !key) return;
+		let active = true;
+		void getBuildingPhotos(id, cover).then(
+			(photos) => {
+				if (active) setResult({ key, photos, failed: false });
+			},
+			() => {
+				if (active) setResult({ key, photos: empty, failed: true });
+			},
+		);
+		return () => { active = false; };
+	}, [id, key, cover]);
+	const current = result?.key === key ? result : undefined;
+	return { photos: current?.photos ?? empty, loading: !!key && !current, failed: !!current?.failed };
 }

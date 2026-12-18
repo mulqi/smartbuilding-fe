@@ -13,7 +13,7 @@ export default function BuildingsPage() {
 			<PageHeader
 				title={t.title}
 				subtitle={model.allBuildings ? t.subtitle : t.floorSubtitle}
-				eyebrow={model.allBuildings ? t.eyebrow : t.manageFloors}
+				eyebrow={model.allBuildings ? t.eyebrow : t.assignedTitle}
 				action={model.allBuildings && (
 					<Button className="admin-primary shrink-0" onClick={() => model.edit(null)}>
 						<Plus size={16} strokeWidth={1.75} />

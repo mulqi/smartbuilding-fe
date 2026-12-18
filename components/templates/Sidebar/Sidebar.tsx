@@ -69,9 +69,9 @@ export function Sidebar({ className }: SidebarProps) {
 	const buildings = useBuildingStore((state) => state.buildings);
 	const setActiveBuilding = useBuildingStore((state) => state.setActiveBuilding);
 	const online = useBuildingStore((state) => state.connectionStatus === "connected");
-	const { allBuildings, manageFloors, manageUsers } = useBuildingPermissions();
+	const { allBuildings, manageBuilding, manageUsers } = useBuildingPermissions();
 	const visibleItems = activeItems.filter(({ id }) => {
-		if (id === "buildings") return manageFloors;
+		if (id === "buildings") return manageBuilding;
 		if (id === "users") return manageUsers;
 		return true;
 	});

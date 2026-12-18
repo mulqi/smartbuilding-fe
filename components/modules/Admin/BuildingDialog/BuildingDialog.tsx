@@ -11,7 +11,14 @@ import { useUiStore } from "@/store";
 import type { BuildingInput } from "@/types";
 import type { BuildingDialogProps } from "./BuildingDialog.interface";
 
-export function BuildingDialog({ open, building, floorsOnly, onClose, onSave }: BuildingDialogProps) {
+export function BuildingDialog({
+  open,
+  building,
+  floorsOnly,
+  allBuildings,
+  onClose,
+  onSave,
+}: BuildingDialogProps) {
   const dialog = useModalDialog(open);
   const [error, setError] = useState("");
   const locale = useUiStore((state) => state.locale);
@@ -23,7 +30,12 @@ export function BuildingDialog({ open, building, floorsOnly, onClose, onSave }: 
     timezone: building?.timezone ?? "Asia/Jakarta",
     floors: building?.floors ?? [t.firstFloor],
   }));
-  const storedPhotos = useBuildingPhotos(building?.id);
+  const {
+    photos: storedPhotos,
+    loading,
+    failed,
+  } = useBuildingPhotos(floorsOnly ? undefined : building?.id);
+  const [origins, setOrigins] = useState<(string | null)[]>(building?.floors ?? []);
   const [draftPhotos, setDraftPhotos] = useState<typeof storedPhotos | null>(null);
   const photos = draftPhotos ?? storedPhotos;
   const [processing, setProcessing] = useState(false);
@@ -33,36 +45,54 @@ export function BuildingDialog({ open, building, floorsOnly, onClose, onSave }: 
   const floors = form.floors.map((floor) => floor.trim());
   if (floorDraft.trim()) floors.push(floorDraft.trim());
   const duplicate = new Set(floors.map((floor) => floor.toLowerCase())).size !== floors.length;
-  const invalidFloors = !floors.length || floors.includes("") || duplicate;
+  const invalidFloors = floorsOnly && (!floors.length || floors.includes("") || duplicate);
+  const disabled =
+    saving ||
+    processing ||
+    loading ||
+    invalidFloors ||
+    (!floorsOnly &&
+      (!form.name.trim() || (allBuildings && (!form.code.trim() || !form.timezone.trim()))));
 
   const submit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    if (saving || processing || invalidFloors) return;
+    if (disabled) return;
     setError("");
     setSaving(true);
     try {
-      await onSave(
-        {
-          ...form,
-          name: form.name.trim(),
-          code: form.code.trim(),
-          timezone: form.timezone.trim(),
-          address: form.address?.trim() || null,
-          floors,
-        },
-        floorsOnly && building
-          ? Object.fromEntries(Object.entries(photos).map(([name, photo]) => {
-              const index = building.floors.indexOf(name);
-              return [index < 0 ? name : floors[index], photo];
-            }))
-          : photos,
-      );
+      const targets = new Set([...Object.keys(storedPhotos), ...Object.keys(photos)]);
+      const changes = [...targets]
+        .filter((key) => storedPhotos[key] !== photos[key])
+        .map((floor) => ({ floor, data: Object.hasOwn(photos, floor) ? photos[floor] : null }));
+      if (JSON.stringify(changes).length > 8_000_000) {
+        setError(t.photoLimit);
+        return;
+      }
+      await onSave({
+        ...form,
+        name: form.name.trim(),
+        code: form.code.trim(),
+        timezone: form.timezone.trim(),
+        address: form.address?.trim() || null,
+        floors,
+        removedFloors: floorsOnly
+          ? building?.floors.filter((name) => !origins.includes(name))
+          : undefined,
+        photos: changes.length ? changes : undefined,
+      });
       onClose();
     } catch (cause) {
       if (cause instanceof ApiClientError && [403, 404].includes(cause.status)) {
         setError(t.forbidden);
       } else {
-        setError(floorsOnly || !(cause instanceof Error) ? t.error : cause.message);
+        const code = cause instanceof ApiClientError ? cause.code : undefined;
+        setError(
+          code === "FLOOR_IN_USE"
+            ? t.floorInUse
+            : code === "BUILDING_CHANGED"
+              ? t.floorsChanged
+              : t.error,
+        );
       }
     } finally {
       setSaving(false);
@@ -74,11 +104,8 @@ export function BuildingDialog({ open, building, floorsOnly, onClose, onSave }: 
   const addFloor = () => {
     const floor = floorDraft.trim();
     if (!floor || duplicate) return;
-    setForm((current) =>
-      current.floors.includes(floor)
-        ? current
-        : { ...current, floors: [...current.floors, floor] },
-    );
+    setForm((current) => ({ ...current, floors: [...current.floors, floor] }));
+    setOrigins((current) => [...current, null]);
     setFloorDraft("");
   };
   const handleFloorKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
@@ -109,109 +136,112 @@ export function BuildingDialog({ open, building, floorsOnly, onClose, onSave }: 
           {floorsOnly ? (
             <p className="text-sm text-text-secondary">{building?.name}</p>
           ) : (
-            [
-              ["code", t.code],
-              ["name", t.name],
-              ["address", t.address],
-              ["timezone", t.timezone],
-            ] as const
-          ).map(([key, label]) => (
-            <label
-              key={key}
-              className="block space-y-1.5 text-xs font-medium text-text-secondary"
-            >
-              {label}
-              <input
-                required={key !== "address"}
-                maxLength={
-                  key === "address" ? 255 : key === "code" ? 32 : key === "name" ? 100 : 50
-                }
-                value={form[key] ?? ""}
-                onChange={(event) => update(key, event.target.value)}
-                className={`h-10 w-full rounded-md border border-border-subtle bg-bg-primary px-3 text-sm text-text-primary outline-none focus:border-border-active ${key === "code" ? "font-telemetry" : ""}`}
-              />
-            </label>
-          ))}
-          <div className="space-y-2">
-            <label
-              htmlFor="building-floor-draft"
-              className="block text-xs font-medium text-text-secondary"
-            >
-              {t.floors}
-            </label>
-            <div className="flex gap-2">
-              <input
-                id="building-floor-draft"
-                maxLength={100}
-                value={floorDraft}
-                onChange={(event) => setFloorDraft(event.target.value)}
-                onKeyDown={handleFloorKeyDown}
-                placeholder={t.floorPlaceholder}
-                className="h-9 min-w-0 flex-1 rounded-md border border-border-subtle bg-bg-primary px-3 text-sm text-text-primary outline-none placeholder:text-text-muted focus:border-border-active"
-              />
-              <Button
-                type="button"
-                variant="secondary"
-                size="sm"
-                disabled={!floorDraft.trim() || duplicate}
-                onClick={addFloor}
+            (
+              [
+                ["code", t.code],
+                ["name", t.name],
+                ["address", t.address],
+                ["timezone", t.timezone],
+              ] as const
+            )
+              .filter(([key]) => allBuildings || key === "name")
+              .map(([key, label]) => (
+                <label
+                  key={key}
+                  className="block space-y-1.5 text-xs font-medium text-text-secondary"
+                >
+                  {label}
+                  <input
+                    required={key !== "address"}
+                    maxLength={
+                      key === "address" ? 255 : key === "code" ? 32 : key === "name" ? 100 : 50
+                    }
+                    value={form[key] ?? ""}
+                    onChange={(event) => update(key, event.target.value)}
+                    className={`h-10 w-full rounded-md border border-border-subtle bg-bg-primary px-3 text-sm text-text-primary outline-none focus:border-border-active ${key === "code" ? "font-telemetry" : ""}`}
+                  />
+                </label>
+              ))
+          )}
+          {floorsOnly && (
+            <fieldset disabled={saving} className="space-y-2">
+              <label
+                htmlFor="building-floor-draft"
+                className="block text-xs font-medium text-text-secondary"
               >
-                {t.addFloor}
-              </Button>
-            </div>
-            {duplicate && <p role="alert" className="text-signal-crimson">{t.duplicateFloor}</p>}
-            {floorsOnly ? (
+                {t.floors}
+              </label>
+              <div className="flex gap-2">
+                <input
+                  id="building-floor-draft"
+                  maxLength={100}
+                  value={floorDraft}
+                  onChange={(event) => setFloorDraft(event.target.value)}
+                  onKeyDown={handleFloorKeyDown}
+                  placeholder={t.floorPlaceholder}
+                  className="h-9 min-w-0 flex-1 rounded-md border border-border-subtle bg-bg-primary px-3 text-sm text-text-primary outline-none placeholder:text-text-muted focus:border-border-active"
+                />
+                <Button
+                  type="button"
+                  variant="secondary"
+                  size="sm"
+                  disabled={!floorDraft.trim() || duplicate}
+                  onClick={addFloor}
+                >
+                  {t.addFloor}
+                </Button>
+              </div>
+              {duplicate && (
+                <p role="alert" className="text-signal-crimson">
+                  {t.duplicateFloor}
+                </p>
+              )}
               <div className="space-y-2">
                 <p className="text-xs text-text-secondary">{t.renameHint}</p>
                 {form.floors.map((floor, index) => (
-                  <input
-                    key={index}
-                    required
-                    disabled={saving}
-                    maxLength={100}
-                    aria-label={t.floors + " " + (index + 1)}
-                    value={floor}
-                    onChange={(event) => {
-                      const value = event.target.value;
-                      setForm((current) => ({
-                        ...current,
-                        floors: current.floors.map((item, i) => i === index ? value : item),
-                      }));
-                    }}
-                    className="h-10 w-full rounded-md border border-border-subtle bg-bg-primary px-3 text-sm text-text-primary"
-                  />
-                ))}
-              </div>
-            ) : (
-              <div className="flex flex-wrap gap-2">
-                {form.floors.map((floor) => (
-                  <span
-                    key={floor}
-                    className="inline-flex h-7 items-center gap-1.5 rounded border border-border-subtle bg-bg-primary px-2 font-telemetry text-[11px] text-text-secondary"
-                  >
-                    {floor}
-                    <button
-                      type="button"
-                      aria-label={`${t.removeFloor}: ${floor}`}
-                      onClick={() =>
+                  <div key={index} className="flex items-center gap-2">
+                    <input
+                      required
+                      disabled={saving}
+                      maxLength={100}
+                      aria-label={t.floors + " " + (index + 1)}
+                      value={floor}
+                      onChange={(event) => {
+                        const value = event.target.value;
                         setForm((current) => ({
                           ...current,
-                          floors: current.floors.filter((item) => item !== floor),
-                        }))
-                      }
-                      className="text-text-muted hover:text-text-primary"
-                    >
-                      <X size={16} strokeWidth={1.75} />
-                    </button>
-                  </span>
+                          floors: current.floors.map((item, i) => (i === index ? value : item)),
+                        }));
+                      }}
+                      className="h-10 w-full rounded-md border border-border-subtle bg-bg-primary px-3 text-sm text-text-primary"
+                    />
+                    {(allBuildings || origins[index] === null) && (
+                      <Button
+                        type="button"
+                        variant="secondary"
+                        size="sm"
+                        aria-label={t.removeFloor + " " + floor}
+                        onClick={() => {
+                          setForm((current) => ({
+                            ...current,
+                            floors: current.floors.filter((_, i) => i !== index),
+                          }));
+                          setOrigins((current) => current.filter((_, i) => i !== index));
+                        }}
+                      >
+                        <X size={16} strokeWidth={1.75} />
+                      </Button>
+                    )}
+                  </div>
                 ))}
               </div>
-            )}
-          </div>
+            </fieldset>
+          )}
           {!floorsOnly && (
-            <fieldset disabled={saving}>
+            <fieldset disabled={saving || loading || failed}>
+              {failed && <p role="alert">{TRANSLATIONS[locale].buildingPhotos.storageError}</p>}
               <BuildingPhotoField
-                floors={form.floors}
+                floors={building?.floors ?? []}
                 photos={photos}
                 onChange={setDraftPhotos}
                 busy={processing}
@@ -228,18 +258,7 @@ export function BuildingDialog({ open, building, floorsOnly, onClose, onSave }: 
             <Button type="button" variant="secondary" disabled={saving} onClick={onClose}>
               {t.cancel}
             </Button>
-            <Button
-              type="submit"
-              className="admin-primary"
-              disabled={
-                saving ||
-                processing ||
-                !form.name.trim() ||
-                !form.code.trim() ||
-                !form.timezone.trim() ||
-                invalidFloors
-              }
-            >
+            <Button type="submit" className="admin-primary" disabled={disabled}>
               {saving ? t.saving : floorsOnly ? t.saveFloors : t.save}
             </Button>
           </div>

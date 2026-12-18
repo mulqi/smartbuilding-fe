@@ -6,6 +6,12 @@ import type {
 } from "@/types";
 import { apiClient } from "../../http/client";
 
+export function getBuildingPhotos(id: string, cover: boolean) {
+  return apiClient.get<Record<string, string>>(
+    `/buildings/${encodeURIComponent(id)}/photos${cover ? "?cover=1" : ""}`,
+  );
+}
+
 export async function getBuildings(): Promise<BackendBuilding[]> {
   return apiClient.get<BackendBuilding[]>("/buildings");
 }

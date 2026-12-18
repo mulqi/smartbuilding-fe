@@ -7,6 +7,7 @@ export interface BuildingRecord {
   address: string | null;
   timezone: string;
   floors: string[];
+  updatedAt?: string;
   _count?: { nodes: number; devices: number };
 }
 
@@ -46,6 +47,9 @@ export interface UserUpdateInput {
 }
 
 export interface BuildingInput {
+  photos?: { floor: string; data: string | null }[];
+  removedFloors?: string[];
+  expectedUpdatedAt?: string;
   code: string;
   name: string;
   address: string | null;

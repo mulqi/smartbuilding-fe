@@ -9,7 +9,7 @@ import { OverviewSection } from "../OverviewSection";
 
 export function BuildingAreas({ locale, metrics }: BuildingAreasProps) {
 	const { building, floors, total } = metrics;
-	const photos = useBuildingPhotos(building?.id);
+	const { photos } = useBuildingPhotos(building?.id);
 	const selected = useBuildingStore((state) => state.selectedFloor);
 	const select = useBuildingStore((state) => state.setSelectedFloor);
 	const { ringkasan: t, floors: labels } = TRANSLATIONS[locale];

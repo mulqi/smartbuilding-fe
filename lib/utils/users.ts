@@ -20,7 +20,7 @@ export function buildingPermissions(account: AdminAccount | null, activeId: stri
 	return {
 		allBuildings,
 		isOperator: account?.role === "OPERATOR",
-		manageFloors: administer,
+		manageBuilding: administer,
 		manageUsers: administer,
 		manageDevices: administer && !!activeId,
 	};

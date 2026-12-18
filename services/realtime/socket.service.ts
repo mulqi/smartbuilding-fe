@@ -1,5 +1,5 @@
 import { io } from "socket.io-client";
-import type { ControllerNode } from "@/types";
+import type { BuildingRecord, ControllerNode } from "@/types";
 import { getAccessToken, handleUnauthorized } from "../http/authToken";
 import { USE_MOCK } from "../http/config";
 
@@ -7,8 +7,8 @@ const WS_URL = process.env.NEXT_PUBLIC_WS_URL ?? "http://localhost:5000";
 
 export type RealtimeEvent =
   | {
-      type: "building:floors";
-      payload: { buildingId: string; floors: string[] };
+      type: "building:updated";
+      payload: { buildingId: string; building: BuildingRecord };
     }
   | {
       type: "device:updated";
@@ -82,8 +82,8 @@ export const realtimeService = {
         handleUnauthorized();
       }
     });
-    socket.on("building:floors", (payload: Extract<RealtimeEvent, { type: "building:floors" }>["payload"]) =>
-      onEvent({ type: "building:floors", payload }),
+    socket.on("building:updated", (payload: Extract<RealtimeEvent, { type: "building:updated" }>["payload"]) =>
+      onEvent({ type: "building:updated", payload }),
     );
     socket.on("device:updated", (payload: Extract<RealtimeEvent, { type: "device:updated" }>["payload"]) =>
       onEvent({ type: "device:updated", payload }),
