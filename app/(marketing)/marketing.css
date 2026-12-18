@@ -2,7 +2,7 @@
 	--ink: #0f172a;
 	--teal: #0f766e;
 	--muted: #475569;
-	--line: #dbe5e9;
+	--line: #e2e8f0;
 	color-scheme: light;
 	color: var(--ink);
 	background: white;
@@ -59,7 +59,7 @@ header .gv-button {
 }
 .marketing h1,
 .marketing h2 {
-	font-weight: 750;
+	font-weight: 700;
 	letter-spacing: -0.045em;
 	line-height: 1.13;
 	text-wrap: balance;
@@ -98,7 +98,7 @@ header .gv-button {
 	height: auto;
 	aspect-ratio: 1.22;
 	object-fit: cover;
-	border-radius: 1.5rem;
+	border-radius: 1rem;
 }
 .gv-demo {
 	position: absolute;
@@ -109,7 +109,7 @@ header .gv-button {
 	background: white;
 	border: 1px solid var(--line);
 	border-radius: 1rem;
-	box-shadow: 0 8px 24px #0f373514;
+	box-shadow: 0 4px 12px #0f172a0d;
 }
 .gv-options {
 	display: flex;
@@ -147,8 +147,22 @@ header .gv-button {
 		gap: 3rem;
 	}
 }
+.gv-benefits {
+	border-top: 1px solid var(--line);
+	padding-block: clamp(2.5rem, 5vw, 5rem);
+}
+.gv-benefits ul {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+	gap: clamp(2rem, 4vw, 4rem);
+	margin-top: 2rem;
+}
+.gv-benefits svg {
+	color: var(--teal);
+	margin-bottom: 0.85rem;
+}
 .gv-section {
-	background: #f5f9fa;
+	background: #f8fafc;
 	border-block: 1px solid var(--line);
 }
 .gv-block {
@@ -161,11 +175,13 @@ header .gv-button {
 .gv-feature:first-child {
 	padding-top: 0;
 }
+.gv-benefits h3,
 .gv-feature :is(h2, h3) {
 	font-size: 1.25rem;
 	font-weight: 700;
 	letter-spacing: -0.025em;
 }
+.gv-benefits p,
 .gv-feature p,
 .gv-faq details p {
 	color: var(--muted);
@@ -175,7 +191,7 @@ header .gv-button {
 .gv-custom {
 	--line: #ffffff38;
 	--muted: #d0e6e4;
-	background: #103c3b;
+	background: #163634;
 	color: white;
 }
 .gv-custom :is(.gv-label, .gv-link) {
@@ -186,6 +202,7 @@ header .gv-button {
 	border: 0;
 }
 .gv-hero .gv-label {
+	text-wrap: balance;
 	letter-spacing: 0.09em;
 	font-size: 0.72rem;
 }
@@ -257,7 +274,7 @@ header .gv-button {
 	}
 	/* AOS triggers the animation only after entry. Content starts visible. */
 	.marketing [data-aos="fade-up"].aos-animate {
-		animation: gv-rise 0.5s cubic-bezier(0.2, 0.7, 0.3, 1);
+		animation: gv-rise 0.4s cubic-bezier(0.2, 0.7, 0.3, 1);
 	}
 }
 @media (prefers-reduced-motion: reduce) {
@@ -274,6 +291,6 @@ header .gv-button {
 @keyframes gv-rise {
 	from {
 		opacity: 0.82;
-		transform: translateY(12px);
+		transform: translateY(8px);
 	}
 }

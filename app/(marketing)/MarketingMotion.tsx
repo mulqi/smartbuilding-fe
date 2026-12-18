@@ -18,7 +18,7 @@ export function MarketingMotion() {
 				aos.refreshHard();
 				return;
 			}
-			aos.init({ once: true, offset: 36, disableMutationObserver: true });
+			aos.init({ once: true, offset: 24, duration: 400, disableMutationObserver: true });
 			initialized = true;
 		}
 		void activate();

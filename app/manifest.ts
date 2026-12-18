@@ -3,7 +3,7 @@ import type { MetadataRoute } from "next";
 
 export default function manifest(): MetadataRoute.Manifest {
 	return {
-		name: "GardaVolt BMS",
+		name: "GardaVolt BMS | Gedung Pintar",
 		short_name: "GardaVolt",
 		description: publicPages["/"].description,
 		lang: "id",

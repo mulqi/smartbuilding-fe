@@ -1,4 +1,4 @@
-import { HeroSection, FeaturesGrid, DomainStrip, TechnicalFaq } from "@/components/landing";
+import { Benefits, HeroSection, FeaturesGrid, DomainStrip, TechnicalFaq } from "@/components/landing";
 import {
 	organizationSchema,
 	softwareApplicationSchema,
@@ -21,6 +21,7 @@ export default function MarketingHomePage() {
 				}}
 			/>
 			<HeroSection />
+			<Benefits />
 			<FeaturesGrid />
 			<DomainStrip />
 			<TechnicalFaq />

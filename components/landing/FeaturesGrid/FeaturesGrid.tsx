@@ -16,7 +16,7 @@ export function FeaturesGrid({ expanded = false }: FeaturesGridProps) {
 					<Heading>
 						{expanded
 							? "Fitur manajemen gedung GardaVolt"
-							: "Jam kerja berubah. Bagaimana dengan gedung Anda?"}
+							: "Satu gedung, beragam jam operasi."}
 					</Heading>
 					<p className="gv-intro">
 						{expanded
@@ -49,12 +49,12 @@ export function FeaturesGrid({ expanded = false }: FeaturesGridProps) {
 				<div className="gv-wrap gv-readings" data-aos="fade-up">
 					<h2>Membaca pemakaian listrik</h2>
 					<p>
-						Daya (W) menunjukkan beban saat ini. Energi (kWh) menunjukkan jumlah listrik yang
+						Di Ringkasan, daya (W) menunjukkan beban saat ini. Energi (kWh) menunjukkan jumlah listrik yang
 						dipakai selama periode tertentu. Tren arus (A) muncul saat datanya tersedia.
 					</p>
 					<p>
-						Jika diperlukan, ajukan pemantauan tambahan untuk tegangan (V), frekuensi (Hz), dan
-						faktor daya (PF) sesuai kondisi gedung.
+						Tegangan (V), frekuensi (Hz), dan faktor daya (PF) memerlukan dukungan pengukuran tambahan.
+						Tanda “–” berarti data belum tersedia, sedangkan “≈” menandai perkiraan.
 					</p>
 				</div>
 			)}

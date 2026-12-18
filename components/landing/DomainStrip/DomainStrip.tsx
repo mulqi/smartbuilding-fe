@@ -17,7 +17,7 @@ const scope = [
 	{
 		icon: CalendarClock,
 		title: "Jadwal per fasilitas",
-		text: "Tentukan hari, jam aktif, dan pengecualian untuk setiap area. Penjadwalan tersedia untuk pencahayaan. Anda dapat meminta perluasan ke perangkat atau fasilitas lain.",
+		text: "Catat hari dan jam operasi tiap area, termasuk perubahan saat libur. Sebutkan perangkat yang perlu mengikuti jadwal bersama dan yang perlu diatur terpisah.",
 	},
 ];
 
@@ -57,11 +57,12 @@ export function DomainStrip({ expanded = false }: DomainStripProps) {
 			<section className="gv-custom" id="penyesuaian">
 				<div className="gv-wrap gv-block gv-split">
 					<div>
-						<p className="gv-label">Contoh penerapan</p>
-						<h2>Modul yang mengikuti kebutuhan lokasi Anda.</h2>
+						<p className="gv-label">Penyesuaian modul</p>
+						<h2>Apa yang berbeda di gedung Anda?</h2>
 						<p className="gv-intro">
-							Mulai dari fungsi yang paling sering digunakan. Ajukan fungsi tambahan agar
-							cakupan dan kelayakannya bisa ditinjau bersama.
+							Ajukan modul untuk kebutuhan khusus, mulai dari pola jadwal hingga laporan
+							energi. Tim GardaVolt meninjau kelayakan dan menyepakati cakupan dengan Anda
+							sebelum pengembangan.
 						</p>
 						<Link className="gv-link mt-6" href={expanded ? "/features" : "/architecture"}>
 							{expanded ? "Lihat fitur yang tersedia" : "Susun kebutuhan gedung Anda"}{" "}

@@ -3,13 +3,13 @@ export const siteUrl = "https://gardavolt.tech";
 export const publicPages = {
 	"/": {
 		label: "Beranda",
-		title: "GardaVolt BMS | Sistem Manajemen Gedung Terpusat",
+		title: "GardaVolt BMS | Gedung Pintar Berbasis IoT",
 		description:
-			"GardaVolt adalah Building Management System (BMS) untuk memantau energi, mengendalikan area, dan menjadwalkan operasional gedung sesuai kebutuhan tiap lokasi.",
+			"GardaVolt adalah Building Management System (BMS) berbasis IoT untuk memantau energi, mengendalikan fasilitas, dan mengatur jadwal tiap area gedung dari satu dasbor.",
 	},
 	"/features": {
 		label: "Fitur",
-		title: "Fitur GardaVolt BMS | Energi, Kontrol Area dan Jadwal",
+		title: "Fitur GardaVolt BMS | Energi, Kontrol Area, dan Jadwal Otomatis",
 		description:
 			"Pantau beban listrik dan tren daya, atur kendali per area, serta kelola jadwal otomatis untuk berbagai lantai dan lokasi dari satu dasbor GardaVolt.",
 	},
@@ -17,7 +17,7 @@ export const publicPages = {
 		label: "Penyesuaian",
 		title: "Modul dan Penjadwalan Sesuai Kebutuhan | GardaVolt BMS",
 		description:
-			"Tentukan fasilitas, area, dan jam operasional gedung Anda. Pelajari cara mengajukan modul khusus atau perluasan kontrol untuk setiap lokasi.",
+			"Sesuaikan GardaVolt BMS dengan tata ruang dan jam operasional gedung. Susun permintaan modul, jadwal, dan kontrol fasilitas untuk setiap lokasi.",
 	},
 } as const;
 
@@ -27,12 +27,12 @@ export const marketingFeatures = [
 		text: "Bandingkan daya antarlantai dan lihat tren pemakaian sepanjang hari. Saat beban tetap tinggi di luar jam kerja, Anda tahu area mana yang perlu diperiksa.",
 	},
 	{
-		title: "Tentukan area kendali",
-		text: "Pilih gedung, lantai, lalu area yang ingin dikelola. Periksa cakupan sebelum menjalankan perintah dan lihat perubahan status dari dasbor.",
+		title: "Kendalikan fasilitas lintas lantai",
+		text: "Pilih lokasi dan lantai, lalu periksa status fasilitas di area tujuan. Kendalikan perangkat yang terhubung melalui modul aktif dan cek hasilnya di dasbor.",
 	},
 	{
 		title: "Atur jadwal otomatis",
-		text: "Tentukan hari serta jam mulai dan selesai untuk tiap area. Ubah atau jeda jadwal saat jam kerja bergeser, termasuk selama masa libur.",
+		text: "Atur hari dan jam operasi per area atau kelompok perangkat yang didukung. Saat jam kerja berubah, ubah atau jeda jadwal area tersebut tanpa mengganggu lantai lain.",
 	},
 	{
 		title: "Kelola beberapa lokasi",
@@ -62,6 +62,11 @@ export const customizationExamples = [
 export const marketingFaqs = [
 	{ question: "Apa itu GardaVolt BMS?", answer: publicPages["/"].description },
 	{
+		question: "Mengapa gedung perlu BMS?",
+		answer:
+			"BMS membantu tim menemukan beban listrik di luar jam kerja, mengurangi pemeriksaan manual, dan menjalankan jadwal secara konsisten. Pemilik gedung dapat memakai tren energi untuk menentukan prioritas perbaikan.",
+	},
+	{
 		question: "Bisakah saya meminta modul khusus?",
 		answer:
 			"Bisa. Sampaikan kegiatan yang ingin diotomatisasi, cakupan area, dan hasil yang diharapkan. Kelayakan, fungsi, dan lingkup penerapan ditinjau bersama sebelum pengembangan.",
@@ -69,7 +74,7 @@ export const marketingFaqs = [
 	{
 		question: "Apakah jadwal tiap area bisa berbeda?",
 		answer:
-			"Bisa. Jadwal dapat diatur per area atau perangkat yang didukung, berdasarkan hari dan jam setempat. Penjadwalan tersedia untuk pencahayaan. Perluasan ke fasilitas lain dapat diajukan sesuai kebutuhan gedung.",
+			"Bisa. Pilih hari dan jam setempat untuk setiap area pada modul aktif. Jika perangkat atau pola jadwal yang dibutuhkan belum didukung, ajukan penyesuaian untuk ditinjau bersama tim GardaVolt.",
 	},
 	{
 		question: "Bagaimana saya memantau listrik gedung?",
