@@ -63,7 +63,10 @@ export function BuildingDialog({
       const targets = new Set([...Object.keys(storedPhotos), ...Object.keys(photos)]);
       const changes = [...targets]
         .filter((key) => storedPhotos[key] !== photos[key])
-        .map((floor) => ({ floor, data: Object.hasOwn(photos, floor) ? photos[floor] : null }));
+        .map((floor) => Object.hasOwn(photos, floor)
+          ? { floor, filename: "photo.webp", data: photos[floor] }
+          : { floor, data: null },
+        );
       if (JSON.stringify(changes).length > 8_000_000) {
         setError(t.photoLimit);
         return;

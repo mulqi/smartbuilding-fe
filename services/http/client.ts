@@ -79,6 +79,7 @@ http.interceptors.request.use((config) => {
 
 http.interceptors.response.use(
   (response) => {
+    if (response.config.responseType === "blob" && response.data instanceof Blob) return response;
     const payload: unknown = response.data;
     if (!isRecord(payload) || payload.success !== true || !("data" in payload)) {
       throw new ApiClientError(

@@ -47,7 +47,7 @@ export interface UserUpdateInput {
 }
 
 export interface BuildingInput {
-  photos?: { floor: string; data: string | null }[];
+  photos?: { floor: string; filename?: string; data: string | null }[];
   removedFloors?: string[];
   expectedUpdatedAt?: string;
   code: string;
