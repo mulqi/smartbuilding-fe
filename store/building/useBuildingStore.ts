@@ -46,6 +46,8 @@ import type { RealtimeEvent } from "@/services/realtime";
 import {
   ALL_FLOORS,
   ALL_ZONES,
+  buildingPermissions,
+  getUniqueFloorNames,
   getDeviceName,
   getZoneName,
   interpolate,
@@ -55,6 +57,15 @@ import {
 } from "@/lib";
 import { useUiStore } from "../ui/useUIStore";
 import { useAuthStore } from "../auth/useAuthStore";
+
+function canManageDevices(
+  { buildingId, building }: Pick<BuildingState, "buildingId" | "building">,
+  floor?: string,
+) {
+  const permissions = buildingPermissions(useAuthStore.getState().adminUser, buildingId);
+  return permissions.manageDevices && building?.id === buildingId &&
+    (floor === undefined || getUniqueFloorNames(building.floors).includes(floor));
+}
 
 const ACTIVE_BUILDING_STORAGE_KEY = "gardavolt-active-building-id";
 
@@ -236,6 +247,7 @@ export const useBuildingStore = create<BuildingState>((set, get) => ({
   },
   removeControllerNode: async (nodeId) => {
     const buildingId = get().buildingId;
+    if (!canManageDevices(get())) return;
     await deleteControllerNodeRequest(nodeId);
     set((state) => ({
       controllerNodes: state.controllerNodes.filter((node) => node.id !== nodeId),
@@ -272,7 +284,7 @@ export const useBuildingStore = create<BuildingState>((set, get) => ({
           (account?.role === "SUPER_ADMIN" ? "GardaVolt HQ" : buildingId),
         address: account?.building?.address ?? null,
         timezone: "Asia/Jakarta",
-        floors: ["Floor 1", "Floor 2", "Floor 3"],
+        floors: account?.building?.floors ?? ["Floor 1", "Floor 2", "Floor 3"],
       };
       if (requestSequence === buildingFetchSequence) {
         const buildings = [building];
@@ -337,7 +349,7 @@ export const useBuildingStore = create<BuildingState>((set, get) => ({
                 name: account.building?.name ?? account.buildingId,
                 address: account.building?.address ?? null,
                 timezone: "Asia/Jakarta",
-                floors: [],
+                floors: account.building?.floors ?? [],
               }
             : undefined);
     const selectedBuildingId =
@@ -490,9 +502,8 @@ export const useBuildingStore = create<BuildingState>((set, get) => ({
   setActiveBuilding: async (buildingId) => {
     const account = useAuthStore.getState().adminUser;
     const allowed =
-      USE_MOCK ||
-      (account?.role === "SUPER_ADMIN" &&
-        get().buildings.some((building) => building.id === buildingId));
+      buildingPermissions(account, get().buildingId).allBuildings &&
+      get().buildings.some((building) => building.id === buildingId);
     if (!allowed) return;
     persistActiveBuildingId(buildingId);
     if (get().buildingId !== buildingId) {
@@ -525,6 +536,7 @@ export const useBuildingStore = create<BuildingState>((set, get) => ({
     }
   },
   addDevice: async (registration) => {
+    if (!canManageDevices(get(), registration.floor)) return false;
     const t = TRANSLATIONS[useUiStore.getState().locale];
     const controllerId = registration.controllerId.trim();
     const isValidControllerId = /^[A-Za-z0-9._:-]+$/.test(controllerId);
@@ -617,6 +629,7 @@ export const useBuildingStore = create<BuildingState>((set, get) => ({
     }
   },
   updateDevice: async (deviceId, updates) => {
+    if (!canManageDevices(get(), updates.floor)) return false;
     const currentDevice = get().devices.find((device) => device.id === deviceId);
     if (!currentDevice) return false;
 
@@ -846,6 +859,7 @@ export const useBuildingStore = create<BuildingState>((set, get) => ({
     set({ selectedFloor, selectedZone: ALL_ZONES }),
   setSelectedZone: (selectedZone) => set({ selectedZone }),
   removeDevice: async (deviceId) => {
+    if (!canManageDevices(get())) return;
     const device = get().devices.find((item) => item.id === deviceId);
     if (!device) return;
 

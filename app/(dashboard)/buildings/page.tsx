@@ -12,14 +12,14 @@ export default function BuildingsPage() {
 		<>
 			<PageHeader
 				title={t.title}
-				subtitle={t.subtitle}
-				eyebrow={t.eyebrow}
-				action={
+				subtitle={model.allBuildings ? t.subtitle : t.floorSubtitle}
+				eyebrow={model.allBuildings ? t.eyebrow : t.manageFloors}
+				action={model.allBuildings && (
 					<Button className="admin-primary shrink-0" onClick={() => model.edit(null)}>
 						<Plus size={16} strokeWidth={1.75} />
 						{t.add}
 					</Button>
-				}
+				)}
 			/>
 			<BuildingDirectory model={model} />
 			<aside className="status-online rounded-xl border border-signal-emerald/30 p-4 text-sm">

@@ -1,4 +1,5 @@
 "use client";
+import { useBuildingPermissions } from "@/hooks";
 
 import { useEffect, useState } from "react";
 import Image from "next/image";
@@ -68,13 +69,12 @@ export function Sidebar({ className }: SidebarProps) {
 	const buildings = useBuildingStore((state) => state.buildings);
 	const setActiveBuilding = useBuildingStore((state) => state.setActiveBuilding);
 	const online = useBuildingStore((state) => state.connectionStatus === "connected");
-	const visibleItems = activeItems.filter(({ id }) =>
-		id === "buildings"
-			? adminUser?.role === "SUPER_ADMIN"
-			: id === "users"
-				? adminUser?.role === "SUPER_ADMIN" || adminUser?.role === "BUILDING_ADMIN"
-				: true,
-	);
+	const { allBuildings, manageFloors, manageUsers } = useBuildingPermissions();
+	const visibleItems = activeItems.filter(({ id }) => {
+		if (id === "buildings") return manageFloors;
+		if (id === "users") return manageUsers;
+		return true;
+	});
 	const width = collapsed ? "w-16" : "w-16 md:w-60";
 
 	useEffect(() => {
@@ -174,7 +174,7 @@ export function Sidebar({ className }: SidebarProps) {
 						<div className="space-y-3">
 							{building && (
 								<div className="rounded-lg border border-border-subtle bg-bg-primary p-2">
-									{adminUser?.role === "SUPER_ADMIN" && buildings.length > 1 ? (
+									{allBuildings && buildings.length > 1 ? (
 										<Select
 											aria-label={t.topbar.building}
 											options={buildings.map(buildingOption)}

@@ -1,3 +1,4 @@
+import { ALL_FLOORS } from "../config/constants";
 import { clsx, type ClassValue } from "clsx";
 import { twMerge } from "tailwind-merge";
 import type { Locale } from "../i18n/i18n";
@@ -5,6 +6,26 @@ import type { BuildingDevice } from "@/types";
 
 export function cn(...inputs: ClassValue[]): string {
   return twMerge(clsx(inputs));
+}
+
+export function getUniqueFloorNames(floors: string[]): string[] {
+  const seen = new Set<string>();
+  const uniqueFloors: string[] = [];
+  for (const floor of floors) {
+    if (typeof floor !== "string") continue;
+    const trimmedFloor = floor.trim();
+    const normalizedFloor = trimmedFloor.toLowerCase();
+    if (
+      !trimmedFloor ||
+      normalizedFloor === ALL_FLOORS.toLowerCase() ||
+      seen.has(normalizedFloor)
+    ) {
+      continue;
+    }
+    seen.add(normalizedFloor);
+    uniqueFloors.push(trimmedFloor);
+  }
+  return uniqueFloors;
 }
 
 export function groupDevicesByFloor<T extends Pick<BuildingDevice, "floor">>(

@@ -16,8 +16,8 @@ import {
 	getZoneName,
 	TRANSLATIONS,
 } from "@/lib";
-import { useDebouncedValue } from "@/hooks";
-import { useAuthStore, useBuildingStore, useUiStore } from "@/store";
+import { useBuildingPermissions, useDebouncedValue } from "@/hooks";
+import { useBuildingStore, useUiStore } from "@/store";
 import type { SwitchableDevice, SystemCategory } from "@/types";
 import type { CommandPaletteProps } from "./CommandPalette.interface";
 
@@ -40,7 +40,7 @@ export function CommandPalette({ className }: CommandPaletteProps) {
 	const setActiveBuilding = useBuildingStore((state) => state.setActiveBuilding);
 	const setSelectedFloor = useBuildingStore((state) => state.setSelectedFloor);
 	const toggleDevice = useBuildingStore((state) => state.toggleDevice);
-	const adminUser = useAuthStore((state) => state.adminUser);
+	const { allBuildings } = useBuildingPermissions();
 	const locale = useUiStore((state) => state.locale);
 	const t = TRANSLATIONS[locale];
 	const [query, setQuery] = useState("");
@@ -141,7 +141,7 @@ export function CommandPalette({ className }: CommandPaletteProps) {
 				<Command.Empty className="px-3 py-8 text-center text-sm text-text-muted">
 					{t.commandPalette.noMatches}
 				</Command.Empty>
-				{adminUser?.role === "SUPER_ADMIN" && (
+				{allBuildings && (
 					<Command.Group
 						heading={t.commandPalette.buildings}
 						className="px-1 py-2 text-[10px] font-semibold tracking-widest text-text-muted **:[[cmdk-group-items]]:mt-2"

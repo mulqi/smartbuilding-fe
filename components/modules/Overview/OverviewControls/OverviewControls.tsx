@@ -1,4 +1,5 @@
 "use client";
+import { useBuildingPermissions } from "@/hooks";
 
 import type { OverviewControlsProps } from "./OverviewControls.interface";
 import Link from "next/link";
@@ -6,13 +7,13 @@ import { useState } from "react";
 import { ArrowRight, Layers, Power } from "lucide-react";
 import { Button, PanelCard, Select } from "@/components/core";
 import { ALL_FLOORS, interpolate, TRANSLATIONS } from "@/lib";
-import { useAuthStore, useBuildingStore } from "@/store";
+import { useBuildingStore } from "@/store";
 import { AddDeviceModal, DeviceGrid, LightActionButton } from "../../Devices";
 import { OverviewSection } from "../OverviewSection";
 
 export function OverviewControls({ locale, metrics }: OverviewControlsProps) {
 	const [adding, setAdding] = useState(false);
-	const role = useAuthStore((state) => state.adminUser?.role);
+	const { manageDevices } = useBuildingPermissions();
 	const selected = useBuildingStore((state) => state.selectedFloor);
 	const select = useBuildingStore((state) => state.setSelectedFloor);
 	const { ringkasan: t, topbar, addDevice } = TRANSLATIONS[locale];
@@ -29,7 +30,7 @@ export function OverviewControls({ locale, metrics }: OverviewControlsProps) {
 			title={title}
 			action={
 				<div className="flex flex-wrap items-center gap-3 text-xs">
-					{role !== "OPERATOR" && (
+					{manageDevices && (
 						<Button variant="secondary" size="sm" onClick={() => setAdding(true)}>
 							{addDevice.addButton}
 						</Button>

@@ -20,7 +20,7 @@ export function BuildingDirectory({ model }: BuildingDirectoryProps) {
 			<div className="flex flex-wrap items-center justify-between gap-2">
 				<h2 className="text-xl font-semibold tracking-tight">{t.registered}</h2>
 				<span className="status-online rounded-md px-2 py-1 text-xs font-semibold">
-					{t.restricted}
+					{model.allBuildings ? t.restricted : t.assigned}
 				</span>
 			</div>
 			<div className="overflow-hidden rounded-xl border border-border-subtle bg-bg-surface">
@@ -67,20 +67,32 @@ export function BuildingDirectory({ model }: BuildingDirectoryProps) {
 										<Button
 											size="sm"
 											disabled={!!opening}
-											aria-label={t.edit + " " + building.code}
-											onClick={() => model.edit(building)}
+											aria-label={t.manageFloors + " " + building.code}
+											onClick={() => model.editFloors(building)}
 										>
-											{t.edit}
+											{t.manageFloors}
 										</Button>
-										<Button
-											size="sm"
-											disabled={!!opening}
-											variant="danger"
-											aria-label={t.delete + " " + building.code}
-											onClick={() => model.requestDelete(building)}
-										>
-											{t.delete}
-										</Button>
+										{model.allBuildings && (
+											<>
+												<Button
+													size="sm"
+													disabled={!!opening}
+													aria-label={t.edit + " " + building.code}
+													onClick={() => model.edit(building)}
+												>
+													{t.edit}
+												</Button>
+												<Button
+													size="sm"
+													disabled={!!opening}
+													variant="danger"
+													aria-label={t.delete + " " + building.code}
+													onClick={() => model.requestDelete(building)}
+												>
+													{t.delete}
+												</Button>
+											</>
+										)}
 									</div>
 								</td>
 							</tr>
@@ -91,10 +103,11 @@ export function BuildingDirectory({ model }: BuildingDirectoryProps) {
 					<p className="p-8 text-center text-sm text-text-secondary">{t.empty}</p>
 				)}
 			</div>
-			{action?.type === "edit" && (
+			{(action?.type === "edit" || action?.type === "floors") && (
 				<BuildingDialog
 					key={action.building?.id ?? "new"}
 					open
+					floorsOnly={action.type === "floors"}
 					building={action.building}
 					onClose={model.close}
 					onSave={model.save}

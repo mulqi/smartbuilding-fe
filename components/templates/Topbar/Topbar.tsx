@@ -1,9 +1,10 @@
 "use client";
+import { useBuildingPermissions } from "@/hooks";
 
 import { useEffect, useRef, useState } from "react";
 import { Building2, ChevronDown, Command, LogOut, Menu, Power, UserRound } from "lucide-react";
 import { toast } from "sonner";
-import { buildingOption, ALL_FLOORS, TRANSLATIONS, type FloorFilter } from "@/lib";
+import { buildingOption, getUniqueFloorNames, roleKey, ALL_FLOORS, TRANSLATIONS, type FloorFilter } from "@/lib";
 import { useAuthStore, useBuildingStore, useUiStore } from "@/store";
 import {
 	AccountProfileModal,
@@ -13,26 +14,6 @@ import {
 } from "@/components/core";
 import { LightActionButton } from "@/components/modules/Devices";
 import type { TopbarProps } from "./Topbar.interface";
-
-function getUniqueFloorNames(floors: string[]): string[] {
-	const seen = new Set<string>();
-	const uniqueFloors: string[] = [];
-	for (const floor of floors) {
-		if (typeof floor !== "string") continue;
-		const trimmedFloor = floor.trim();
-		const normalizedFloor = trimmedFloor.toLowerCase();
-		if (
-			!trimmedFloor ||
-			normalizedFloor === ALL_FLOORS.toLowerCase() ||
-			seen.has(normalizedFloor)
-		) {
-			continue;
-		}
-		seen.add(normalizedFloor);
-		uniqueFloors.push(trimmedFloor);
-	}
-	return uniqueFloors;
-}
 
 export function Topbar({ className }: TopbarProps) {
 	const accountMenuRef = useRef<HTMLDivElement>(null);
@@ -50,6 +31,7 @@ export function Topbar({ className }: TopbarProps) {
 
 	const toggleCommandPalette = useUiStore((state) => state.toggleCommandPalette);
 	const toggleMobileSidebar = useUiStore((state) => state.toggleMobileSidebar);
+	const { allBuildings } = useBuildingPermissions();
 	const adminUser = useAuthStore((state) => state.adminUser);
 	const authHasHydrated = useAuthStore((state) => state.hasHydrated);
 	const logout = useAuthStore((state) => state.logout);
@@ -59,20 +41,14 @@ export function Topbar({ className }: TopbarProps) {
 		adminUser?.building ?? buildings.find((building) => building.id === adminUser?.buildingId);
 	const activeBuilding = buildings.find((building) => building.id === activeBuildingId);
 	const buildingSummary =
-		adminUser?.role === "SUPER_ADMIN"
+		allBuildings
 			? t.topbar.allBuildings
 			: [accountBuilding?.code, accountBuilding?.name, accountBuilding?.address]
 					.filter(Boolean)
 					.join(" · ") ||
 				adminUser?.buildingId ||
 				"";
-	const roleKey =
-		adminUser?.role === "SUPER_ADMIN"
-			? "superAdmin"
-			: adminUser?.role === "BUILDING_ADMIN"
-				? "buildingAdmin"
-				: "operator";
-	const roleLabel = adminUser ? t.roles[roleKey] : "";
+	const roleLabel = adminUser ? t.roles[roleKey[adminUser.role]] : "";
 	const initials =
 		adminUser?.name
 			.trim()
@@ -143,12 +119,12 @@ export function Topbar({ className }: TopbarProps) {
 					>
 						<Menu size={17} strokeWidth={1.75} />
 					</button>
-					{!authHasHydrated || (adminUser?.role === "SUPER_ADMIN" && buildingsLoading) ? (
+					{!authHasHydrated || (allBuildings && buildingsLoading) ? (
 						<div
 							aria-label={t.topbar.building}
 							className="h-9 w-28 shrink-0 animate-pulse rounded-lg border border-border-subtle bg-bg-elevated"
 						/>
-					) : adminUser?.role === "SUPER_ADMIN" && buildings.length > 0 ? (
+					) : allBuildings && buildings.length > 0 ? (
 						<Select
 							options={buildings.map(buildingOption)}
 							value={activeBuildingId ?? ""}
@@ -161,7 +137,7 @@ export function Topbar({ className }: TopbarProps) {
 							}
 							className="h-9 w-32.5 max-w-32.5 min-w-0 shrink-0 whitespace-nowrap px-2 text-xs md:w-42.5 md:max-w-42.5 lg:w-40 lg:max-w-50 xl:w-50"
 						/>
-					) : adminUser?.role === "SUPER_ADMIN" ? (
+					) : allBuildings ? (
 						<div className="inline-flex h-9 max-w-32.5 shrink-0 items-center rounded-md border border-border-subtle bg-bg-surface px-2 text-xs text-text-secondary md:max-w-42.5 lg:max-w-50">
 							{activeBuilding?.code ?? t.topbar.allBuildings}
 						</div>

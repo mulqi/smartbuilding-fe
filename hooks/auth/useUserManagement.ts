@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
-import { canManageUser, TRANSLATIONS } from "@/lib";
+import { buildingPermissions, canManageUser, TRANSLATIONS } from "@/lib";
 import { useDebouncedValue } from "../common";
 import { createUser, deleteUser, getUsers, updateUser } from "@/services/api/users";
 import { getAdminBuildings } from "@/services/api/buildings";
@@ -29,6 +29,7 @@ export function useUserManagement() {
 	const t = TRANSLATIONS[locale].usersPage;
 	const setAvailableBuildings = useBuildingStore((state) => state.setAvailableBuildings);
 	const activeBuildingId = useBuildingStore((state) => state.buildingId);
+	const { manageUsers, allBuildings } = buildingPermissions(account, activeBuildingId);
 	const [users, setUsers] = useState<UserRecord[]>([]);
 	const [buildings, setBuildings] = useState<BuildingRecord[]>([]);
 	const [selected, setSelected] = useState<UserRecord | null>(null);
@@ -44,8 +45,8 @@ export function useUserManagement() {
 	const [searchQuery, setSearchQuery] = useState("");
 	const debouncedSearchQuery = useDebouncedValue(searchQuery);
 	const effectiveBuildingFilter =
-		account?.role === "BUILDING_ADMIN"
-			? account.buildingId
+		!allBuildings
+			? account?.buildingId
 			: (buildingFilter ?? activeBuildingId ?? "__all__");
 
 	const load = useCallback(async () => {
@@ -74,9 +75,9 @@ export function useUserManagement() {
 				(user) =>
 					effectiveBuildingFilter === "__all__" ||
 					user.buildingId === effectiveBuildingFilter ||
-					(account?.role === "SUPER_ADMIN" && user.role === "SUPER_ADMIN"),
+					(allBuildings && user.role === "SUPER_ADMIN"),
 			),
-		[users, effectiveBuildingFilter, account?.role],
+		[users, effectiveBuildingFilter, allBuildings],
 	);
 	const query = debouncedSearchQuery.trim().toLowerCase();
 	const filteredUsers = scoped.filter(
@@ -87,18 +88,22 @@ export function useUserManagement() {
 	const building = buildings.find((item) => item.id === effectiveBuildingFilter);
 	const scope = building?.code ?? t.allBuildings;
 	useEffect(() => {
-		if (!hasHydrated) return;
-		if (account?.role !== "SUPER_ADMIN" && account?.role !== "BUILDING_ADMIN") {
+		if (!hasHydrated || !dashboardReady) return;
+		if (!manageUsers) {
 			router.replace("/overview");
 			return;
 		}
 		const timeout = window.setTimeout(() => void load(), 0);
 		return () => window.clearTimeout(timeout);
-	}, [account?.role, hasHydrated, load, router]);
+	}, [manageUsers, hasHydrated, dashboardReady, load, router]);
 
 	const save = async (input: UserCreateInput | UserUpdateInput) => {
+		if (!manageUsers || !account) throw new Error(t.error);
+		if (!allBuildings && (input.role !== "OPERATOR" || input.buildingId !== activeBuildingId)) {
+			throw new Error(t.error);
+		}
 		if (selected) {
-			if (!account || !canManageUser(account, selected)) throw new Error(t.error);
+			if (!canManageUser(account, selected)) throw new Error(t.error);
 			await updateUser(selected.id, input);
 		} else {
 			if (!isUserCreateInput(input)) {
@@ -112,7 +117,7 @@ export function useUserManagement() {
 	};
 
 	async function confirm() {
-		if (!pending || !account || !canManageUser(account, pending.user)) return;
+		if (!manageUsers || !pending || !account || !canManageUser(account, pending.user)) return;
 		const { user, action } = pending;
 		try {
 			if (action === "delete") {
@@ -135,11 +140,7 @@ export function useUserManagement() {
 		setSelected(user);
 		setDialogOpen(true);
 	}
-	const ready =
-		hasHydrated &&
-		dashboardReady &&
-		!loading &&
-		(account?.role === "SUPER_ADMIN" || account?.role === "BUILDING_ADMIN");
+	const ready = hasHydrated && dashboardReady && !loading && manageUsers;
 	return {
 		ready,
 		t,
@@ -149,7 +150,7 @@ export function useUserManagement() {
 		scoped,
 		filteredUsers,
 		assignedBuildingId:
-			account?.role === "SUPER_ADMIN" ? (building?.id ?? null) : (account?.buildingId ?? null),
+			allBuildings ? (building?.id ?? null) : (account?.buildingId ?? null),
 		buildingId: effectiveBuildingFilter ?? "",
 		setBuildingFilter,
 		role,

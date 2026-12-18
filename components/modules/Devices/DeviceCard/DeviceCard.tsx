@@ -1,4 +1,5 @@
 "use client";
+import { useBuildingPermissions } from "@/hooks";
 
 import { createElement, useState } from "react";
 import {
@@ -29,7 +30,7 @@ import {
   getZoneName,
   TRANSLATIONS,
 } from "@/lib";
-import { useAuthStore, useBuildingStore, useUiStore } from "@/store";
+import { useBuildingStore, useUiStore } from "@/store";
 import { PanelCard, TactileSwitch } from "@/components/core";
 import type { SystemCategory } from "@/types";
 import { DeleteDeviceModal } from "../DeleteDeviceModal";
@@ -75,7 +76,7 @@ export function DeviceCard({ device, compact }: DeviceCardProps) {
   const toggleDevice = useBuildingStore((state) => state.toggleDevice);
   const removeDevice = useBuildingStore((state) => state.removeDevice);
   const controllerNodes = useBuildingStore((state) => state.controllerNodes);
-  const role = useAuthStore((state) => state.adminUser?.role);
+  const { manageDevices } = useBuildingPermissions();
   const openComingSoonModal = useUiStore((state) => state.openComingSoonModal);
   const locale = useUiStore((state) => state.locale);
   const t = TRANSLATIONS[locale];
@@ -246,7 +247,7 @@ export function DeviceCard({ device, compact }: DeviceCardProps) {
               {t.devices.synchronizing}
             </span>
           )}
-          {role !== "OPERATOR" && (
+          {manageDevices && (
             <button
               type="button"
               aria-label={`${t.deleteDevice.removeFor}: ${getDeviceName(device.id, device.name, t)}`}
@@ -282,7 +283,7 @@ export function DeviceCard({ device, compact }: DeviceCardProps) {
           </span>
         )}
       </div>
-      {role !== "OPERATOR" && (
+      {manageDevices && (
         <DeleteDeviceModal
           device={device}
           open={deleteModalOpen}

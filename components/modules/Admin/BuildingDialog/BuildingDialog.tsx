@@ -10,7 +10,7 @@ import { useUiStore } from "@/store";
 import type { BuildingInput } from "@/types";
 import type { BuildingDialogProps } from "./BuildingDialog.interface";
 
-export function BuildingDialog({ open, building, onClose, onSave }: BuildingDialogProps) {
+export function BuildingDialog({ open, building, floorsOnly, onClose, onSave }: BuildingDialogProps) {
   const dialog = useModalDialog(open);
   const [error, setError] = useState("");
   const locale = useUiStore((state) => state.locale);
@@ -29,9 +29,14 @@ export function BuildingDialog({ open, building, onClose, onSave }: BuildingDial
   const [floorDraft, setFloorDraft] = useState("");
   const [saving, setSaving] = useState(false);
 
+  const floors = form.floors.map((floor) => floor.trim());
+  if (floorDraft.trim()) floors.push(floorDraft.trim());
+  const duplicate = new Set(floors.map((floor) => floor.toLowerCase())).size !== floors.length;
+  const invalidFloors = !floors.length || floors.includes("") || duplicate;
+
   const submit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    if (saving || processing) return;
+    if (saving || processing || invalidFloors) return;
     setError("");
     setSaving(true);
     try {
@@ -42,13 +47,14 @@ export function BuildingDialog({ open, building, onClose, onSave }: BuildingDial
           code: form.code.trim(),
           timezone: form.timezone.trim(),
           address: form.address?.trim() || null,
-          floors: [
-            ...new Set(
-              [...form.floors, floorDraft].map((floor) => floor.trim()).filter(Boolean),
-            ),
-          ],
+          floors,
         },
-        photos,
+        floorsOnly && building
+          ? Object.fromEntries(Object.entries(photos).map(([name, photo]) => {
+              const index = building.floors.indexOf(name);
+              return [index < 0 ? name : floors[index], photo];
+            }))
+          : photos,
       );
       onClose();
     } catch (cause) {
@@ -62,7 +68,7 @@ export function BuildingDialog({ open, building, onClose, onSave }: BuildingDial
     setForm((current) => ({ ...current, [key]: value }));
   const addFloor = () => {
     const floor = floorDraft.trim();
-    if (!floor) return;
+    if (!floor || duplicate) return;
     setForm((current) =>
       current.floors.includes(floor)
         ? current
@@ -92,10 +98,12 @@ export function BuildingDialog({ open, building, onClose, onSave }: BuildingDial
     >
       <div className="p-5">
         <h2 id="building-dialog-title" className="text-lg font-semibold text-text-primary">
-          {building ? t.editTitle : t.add}
+          {floorsOnly ? t.manageFloors : building ? t.editTitle : t.add}
         </h2>
         <form className="mt-5 space-y-3" onSubmit={(event) => void submit(event)}>
-          {(
+          {floorsOnly ? (
+            <p className="text-sm text-text-secondary">{building?.name}</p>
+          ) : (
             [
               ["code", t.code],
               ["name", t.name],
@@ -139,45 +147,71 @@ export function BuildingDialog({ open, building, onClose, onSave }: BuildingDial
                 type="button"
                 variant="secondary"
                 size="sm"
-                disabled={!floorDraft.trim()}
+                disabled={!floorDraft.trim() || duplicate}
                 onClick={addFloor}
               >
                 {t.addFloor}
               </Button>
             </div>
-            <div className="flex flex-wrap gap-2">
-              {form.floors.map((floor) => (
-                <span
-                  key={floor}
-                  className="inline-flex h-7 items-center gap-1.5 rounded border border-border-subtle bg-bg-primary px-2 font-telemetry text-[11px] text-text-secondary"
-                >
-                  {floor}
-                  <button
-                    type="button"
-                    aria-label={`${t.removeFloor}: ${floor}`}
-                    onClick={() =>
+            {duplicate && <p role="alert" className="text-signal-crimson">{t.duplicateFloor}</p>}
+            {floorsOnly ? (
+              <div className="space-y-2">
+                <p className="text-xs text-text-secondary">{t.renameHint}</p>
+                {form.floors.map((floor, index) => (
+                  <input
+                    key={index}
+                    required
+                    disabled={saving}
+                    aria-label={t.floors + " " + (index + 1)}
+                    value={floor}
+                    onChange={(event) => {
+                      const value = event.target.value;
                       setForm((current) => ({
                         ...current,
-                        floors: current.floors.filter((item) => item !== floor),
-                      }))
-                    }
-                    className="text-text-muted hover:text-text-primary"
+                        floors: current.floors.map((item, i) => i === index ? value : item),
+                      }));
+                    }}
+                    className="h-10 w-full rounded-md border border-border-subtle bg-bg-primary px-3 text-sm text-text-primary"
+                  />
+                ))}
+              </div>
+            ) : (
+              <div className="flex flex-wrap gap-2">
+                {form.floors.map((floor) => (
+                  <span
+                    key={floor}
+                    className="inline-flex h-7 items-center gap-1.5 rounded border border-border-subtle bg-bg-primary px-2 font-telemetry text-[11px] text-text-secondary"
                   >
-                    <X size={16} strokeWidth={1.75} />
-                  </button>
-                </span>
-              ))}
-            </div>
+                    {floor}
+                    <button
+                      type="button"
+                      aria-label={`${t.removeFloor}: ${floor}`}
+                      onClick={() =>
+                        setForm((current) => ({
+                          ...current,
+                          floors: current.floors.filter((item) => item !== floor),
+                        }))
+                      }
+                      className="text-text-muted hover:text-text-primary"
+                    >
+                      <X size={16} strokeWidth={1.75} />
+                    </button>
+                  </span>
+                ))}
+              </div>
+            )}
           </div>
-          <fieldset disabled={saving}>
-            <BuildingPhotoField
-              floors={form.floors}
-              photos={photos}
-              onChange={setDraftPhotos}
-              busy={processing}
-              setBusy={setProcessing}
-            />
-          </fieldset>
+          {!floorsOnly && (
+            <fieldset disabled={saving}>
+              <BuildingPhotoField
+                floors={form.floors}
+                photos={photos}
+                onChange={setDraftPhotos}
+                busy={processing}
+                setBusy={setProcessing}
+              />
+            </fieldset>
+          )}
           {error && (
             <p role="alert" className="text-sm text-signal-crimson">
               {error}
@@ -196,10 +230,10 @@ export function BuildingDialog({ open, building, onClose, onSave }: BuildingDial
                 !form.name.trim() ||
                 !form.code.trim() ||
                 !form.timezone.trim() ||
-                (!form.floors.length && !floorDraft.trim())
+                invalidFloors
               }
             >
-              {saving ? t.saving : t.save}
+              {saving ? t.saving : floorsOnly ? t.saveFloors : t.save}
             </Button>
           </div>
         </form>

@@ -5,32 +5,37 @@ import { saveBuildingPhotos } from "./useBuildingPhotos";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
-import { ALL_FLOORS, TRANSLATIONS } from "@/lib";
+import { ALL_FLOORS, buildingPermissions, TRANSLATIONS } from "@/lib";
 import { createBuilding, deleteBuilding, updateBuilding } from "@/services/api/buildings";
 import { useAuthStore, useBuildingStore, useUiStore } from "@/store";
 import type { BuildingInput, BuildingRecord } from "@/types";
 
 type BuildingAction =
 	| { type: "edit"; building: BuildingRecord | null }
+	| { type: "floors"; building: BuildingRecord }
 	| { type: "delete"; building: BuildingRecord };
 
 export function useBuildingManagement() {
 	const router = useRouter();
 	const hydrated = useAuthStore((s) => s.hasHydrated);
-	const allowed = useAuthStore((s) => s.adminUser?.role === "SUPER_ADMIN");
+	const account = useAuthStore((s) => s.adminUser);
 	const ready = useBuildingStore((s) => s.dashboardReady);
-	const buildings = useBuildingStore((s) => s.buildings);
+	const available = useBuildingStore((s) => s.buildings);
+	const active = useBuildingStore((s) => s.building);
 	const activeId = useBuildingStore((s) => s.buildingId);
+	const { allBuildings, manageFloors } = buildingPermissions(account, activeId);
+	const buildings = allBuildings ? available : manageFloors && active?.id === activeId ? [active] : [];
+	const canEditFloors = (id: string) => manageFloors && buildings.some((item) => item.id === id);
 	const locale = useUiStore((s) => s.locale);
 	const t = TRANSLATIONS[locale].buildingsPage;
 	const [action, setAction] = useState<BuildingAction | null>(null);
 	const [opening, setOpening] = useState<string | null>(null);
 	useEffect(() => {
-		if (hydrated && !allowed) router.replace("/overview");
-	}, [hydrated, allowed, router]);
+		if (hydrated && ready && !manageFloors) router.replace("/overview");
+	}, [hydrated, ready, manageFloors, router]);
 
 	async function openBuilding(id: string) {
-		if (opening || !allowed) return;
+		if (opening || !canEditFloors(id)) return;
 		setOpening(id);
 		const store = useBuildingStore.getState();
 		try {
@@ -45,16 +50,20 @@ export function useBuildingManagement() {
 	}
 
 	async function save(input: BuildingInput, photos: BuildingPhotos) {
-		if (!allowed || action?.type !== "edit") return;
+		if (!action || action.type === "delete") throw new Error(t.error);
 		const existing = action.building;
+		const floorsOnly = action.type === "floors";
+		if (floorsOnly ? !canEditFloors(action.building.id) : !allBuildings) {
+			throw new Error(t.error);
+		}
 		const saved = existing
-			? await updateBuilding(existing.id, input)
+			? await updateBuilding(existing.id, floorsOnly ? { floors: input.floors } : input)
 			: await createBuilding(input);
 		const store = useBuildingStore.getState();
 		store.setAvailableBuildings(
-			existing
+			store.buildings.some((item) => item.id === saved.id)
 				? store.buildings.map((item) =>
-						item.id === existing.id ? { ...item, ...saved } : item,
+						item.id === saved.id ? { ...item, ...saved } : item,
 					)
 				: [...store.buildings, saved],
 		);
@@ -75,11 +84,11 @@ export function useBuildingManagement() {
 			toast.error(TRANSLATIONS[locale].buildingPhotos.storageError);
 			return;
 		}
-		toast.success(t.saved);
+		toast.success(floorsOnly ? t.floorsSaved : t.saved);
 	}
 
 	async function remove() {
-		if (!allowed || action?.type !== "delete") return;
+		if (!allBuildings || action?.type !== "delete") return;
 		const { id } = action.building;
 		try {
 			await deleteBuilding(id);
@@ -97,11 +106,15 @@ export function useBuildingManagement() {
 	}
 
 	return {
-		ready: hydrated && ready && allowed,
+		ready: hydrated && ready && manageFloors,
+		allBuildings,
 		buildings,
 		activeId,
 		t,
-		action,
+		action: action?.type === "floors"
+			? (canEditFloors(action.building.id) ? action : null)
+			: (allBuildings ? action : null),
+		editFloors: (building: BuildingRecord) => setAction({ type: "floors", building }),
 		opening,
 		openBuilding,
 		save,

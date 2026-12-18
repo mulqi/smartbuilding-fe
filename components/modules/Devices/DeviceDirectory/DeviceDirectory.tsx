@@ -2,7 +2,7 @@
 import { useState } from "react";
 import { Cpu, Plus, Trash2, Wifi, WifiOff } from "lucide-react";
 import { toast } from "sonner";
-import { useDeviceDirectory } from "@/hooks";
+import { useBuildingPermissions, useDeviceDirectory } from "@/hooks";
 import {
 	Button,
 	ConfirmDialog,
@@ -12,7 +12,7 @@ import {
 } from "@/components/core";
 import { PageHeader } from "@/components/templates";
 import { formatClock, formatReading, TRANSLATIONS } from "@/lib";
-import { useUiStore, useBuildingStore, useAuthStore } from "@/store";
+import { useUiStore, useBuildingStore } from "@/store";
 import { AddDeviceModal } from "../AddDeviceModal";
 import type { DirectoryAction } from "./DeviceDirectory.interface";
 
@@ -21,8 +21,7 @@ export function DeviceDirectory() {
 	const locale = useUiStore((s) => s.locale),
 		t = TRANSLATIONS[locale],
 		labels = t.nodesPage;
-	const role = useAuthStore((s) => s.adminUser?.role),
-		canManage = !!role && role !== "OPERATOR";
+	const { manageDevices: canManage, isOperator } = useBuildingPermissions();
 	const [action, setAction] = useState<DirectoryAction | null>(null);
 	const close = () => setAction(null);
 	const offline = m.total - m.online;
@@ -47,7 +46,7 @@ export function DeviceDirectory() {
 					)
 				}
 			/>
-			{role === "OPERATOR" && <PanelCard padding="sm">{labels.operator}</PanelCard>}
+			{isOperator && <PanelCard padding="sm">{labels.operator}</PanelCard>}
 			<div className="grid gap-3 sm:grid-cols-3">
 				{(
 					[

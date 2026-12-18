@@ -1,10 +1,11 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
-import { useModalDialog } from "@/hooks";
+import { useBuildingPermissions, useModalDialog } from "@/hooks";
 import { Building2, LockKeyhole } from "lucide-react";
 import { Button, Select } from "@/components/core";
 import {
+  getUniqueFloorNames,
   interpolate,
   TECHNICIAN_MODULES,
   TRANSLATIONS,
@@ -15,20 +16,6 @@ import type { AddDeviceModalProps } from "./AddDeviceModal.interface";
 
 const CATEGORIES: SystemCategory[] = ["lighting", "hvac", "cctv", "access"];
 const NEW_MODULE = "new-module";
-
-function getUniqueFloorNames(floors: string[]): string[] {
-  const seen = new Set<string>();
-  const uniqueFloors: string[] = [];
-  for (const floor of floors) {
-    if (typeof floor !== "string") continue;
-    const trimmedFloor = floor.trim();
-    const normalizedFloor = trimmedFloor.toLowerCase();
-    if (!trimmedFloor || seen.has(normalizedFloor)) continue;
-    seen.add(normalizedFloor);
-    uniqueFloors.push(trimmedFloor);
-  }
-  return uniqueFloors;
-}
 
 function getAvailableChannels(
   controllerId: string,
@@ -72,7 +59,11 @@ export function AddDeviceModal({
   onClose,
   device,
 }: AddDeviceModalProps) {
-  return open ? <AddDeviceForm key={device?.id ?? "add-device"} device={device} onClose={onClose} /> : null;
+  const { manageDevices } = useBuildingPermissions();
+  const buildingId = useBuildingStore((state) => state.buildingId);
+  return open && manageDevices ? (
+    <AddDeviceForm key={device?.id ?? buildingId} device={device} onClose={onClose} />
+  ) : null;
 }
 
 function AddDeviceForm({
@@ -87,7 +78,8 @@ function AddDeviceForm({
   const adminUser = useAuthStore((state) => state.adminUser);
   const addDevice = useBuildingStore((state) => state.addDevice);
   const updateDevice = useBuildingStore((state) => state.updateDevice);
-  const activeBuilding = buildings.find((item) => item.id === buildingId);
+  const activeBuilding = useBuildingStore((state) => state.building);
+  const { allBuildings } = useBuildingPermissions();
   const installedModules = controllerNodes.length
     ? controllerNodes.map((node) => ({
         id: node.hardwareUid,
@@ -100,12 +92,7 @@ function AddDeviceForm({
   const canEditWiring = !device || process.env.NEXT_PUBLIC_USE_MOCK !== "false";
   const locale = useUiStore((state) => state.locale);
   const t = TRANSLATIONS[locale];
-  const floorNames = getUniqueFloorNames([
-    ...(activeBuilding?.floors.length ? activeBuilding.floors : ["Floor 1"]),
-    ...devices.map((item) => item.floor),
-    ...controllerNodes.map((node) => node.floor),
-  ]);
-  const availableFloors = floorNames.length ? floorNames : ["Floor 1"];
+  const floorOptions = getUniqueFloorNames(activeBuilding?.floors ?? []);
   const initialControllerId =
     device?.controllerId ??
     device?.nodeCode ??
@@ -121,11 +108,10 @@ function AddDeviceForm({
   const [category, setCategory] = useState<SystemCategory>(
     device?.category ?? "lighting",
   );
-  const [floor, setFloor] = useState(
-    device?.floor.trim() || availableFloors[0] || "Floor 1",
-  );
-  const [extraFloors, setExtraFloors] = useState<string[]>([]);
-  const [floorDraft, setFloorDraft] = useState("");
+  const [selectedFloor, setFloor] = useState(device?.floor.trim() ?? initialModule?.floor);
+  const floor = selectedFloor && floorOptions.includes(selectedFloor)
+    ? selectedFloor
+    : floorOptions[0] ?? "";
   const [area, setArea] = useState(device?.zone ?? "");
   const [moduleOption, setModuleOption] = useState<string>(
     isInstalledModule ? initialControllerId : NEW_MODULE,
@@ -144,7 +130,6 @@ function AddDeviceForm({
       ),
   );
   const [error, setError] = useState("");
-  const floorOptions = getUniqueFloorNames([...availableFloors, ...extraFloors]);
 
   const controllerId =
     moduleOption === NEW_MODULE
@@ -195,23 +180,9 @@ function AddDeviceForm({
     setError("");
   };
 
-  const addFloor = () => {
-    const nextFloor = floorDraft.trim();
-    if (!nextFloor) return;
-    const existingFloor = floorOptions.find(
-      (item) => item.toLowerCase() === nextFloor.toLowerCase(),
-    );
-    if (!existingFloor) {
-      setExtraFloors((current) => [...current, nextFloor]);
-    }
-    setFloor(existingFloor ?? nextFloor);
-    setFloorDraft("");
-    setError("");
-  };
-
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    if (saving) return;
+    if (saving || !floor) return;
     const trimmedName = name.trim();
     const trimmedArea = area.trim();
     if (!trimmedName) {
@@ -267,7 +238,7 @@ function AddDeviceForm({
         <form onSubmit={handleSubmit}><fieldset disabled={saving} className="mt-5 min-w-0 space-y-4">
           <label className="block space-y-1.5 text-xs font-medium text-text-secondary">
             {t.topbar.building}
-            {adminUser?.role === "SUPER_ADMIN" && !device ? (
+            {allBuildings && !device ? (
               <Select
                 options={buildings.map((item) => ({
                   value: item.id,
@@ -275,14 +246,6 @@ function AddDeviceForm({
                 }))}
                 value={buildingId ?? ""}
                 onChange={(value) => {
-                  const selectedBuilding = buildings.find(
-                    (item) => item.id === value,
-                  );
-                  const selectedBuildingFloors = getUniqueFloorNames(
-                    selectedBuilding?.floors ?? [],
-                  );
-                  setExtraFloors([]);
-                  setFloor(selectedBuildingFloors[0] ?? "Floor 1");
                   void setActiveBuilding(value);
                 }}
                 aria-label={t.topbar.building}
@@ -337,36 +300,14 @@ function AddDeviceForm({
                   value: item,
                   label: item,
                 }))}
+                disabled={!floorOptions.length}
+                placeholder={t.buildingsPage.noFloors}
                 value={floor}
                 onChange={setFloor}
                 aria-label={t.addDevice.floor}
                 className="h-10 w-full bg-bg-primary px-3 text-sm"
               />
-              <span className="flex gap-2">
-                <input
-                  type="text"
-                  value={floorDraft}
-                  onChange={(event) => setFloorDraft(event.target.value)}
-                  onKeyDown={(event) => {
-                    if (event.key === "Enter") {
-                      event.preventDefault();
-    if (saving) return;
-                      addFloor();
-                    }
-                  }}
-                  placeholder={t.buildingsPage.floorPlaceholder}
-                  className="h-9 min-w-0 flex-1 rounded-md border border-border-subtle bg-bg-primary px-3 text-xs text-text-primary outline-none placeholder:text-text-muted focus:border-border-active"
-                />
-                <Button
-                  type="button"
-                  size="sm"
-                  variant="secondary"
-                  disabled={!floorDraft.trim()}
-                  onClick={addFloor}
-                >
-                  {t.buildingsPage.addFloor}
-                </Button>
-              </span>
+              {!floorOptions.length && <p>{t.buildingsPage.floorHint}</p>}
             </div>
             <label className="block space-y-1.5 text-xs font-medium text-text-secondary">
               {t.addDevice.area}
@@ -501,6 +442,7 @@ function AddDeviceForm({
               type="submit"
               className="admin-primary"
               disabled={
+                !floor ||
                 !name.trim() ||
                 !area.trim() ||
                 !controllerId ||
