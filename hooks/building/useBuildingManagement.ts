@@ -54,7 +54,7 @@ export function useBuildingManagement() {
 		if (existing ? !canEdit(existing.id) : !allBuildings) throw new Error(t.forbidden);
 		const { name, code, address, timezone, floors, photos, removedFloors } = input;
 		const changes = floorsOnly
-			? { floors, ...(allBuildings && removedFloors?.length ? { removedFloors } : {}) }
+			? { floors, ...(removedFloors?.length ? { removedFloors } : {}) }
 			: { name, photos, ...(allBuildings ? { code, address, timezone } : {}) };
 		const saved = existing
 			? await updateBuilding(existing.id, { ...changes, expectedUpdatedAt: existing.updatedAt })

@@ -6,10 +6,27 @@ import { useBuildingPhotos, useModalDialog } from "@/hooks";
 import { X } from "lucide-react";
 import { Button } from "@/components/core";
 import { ApiClientError } from "@/services/http";
-import { TRANSLATIONS } from "@/lib";
+import { TRANSLATIONS, type TranslationDictionary } from "@/lib";
 import { useUiStore } from "@/store";
 import type { BuildingInput } from "@/types";
 import type { BuildingDialogProps } from "./BuildingDialog.interface";
+
+function floorUsage(details: unknown, labels: TranslationDictionary["buildingsPage"]["floorUsage"]) {
+  if (!details || typeof details !== "object") return "";
+  const usage = details as Record<string, unknown>;
+  const lines: string[] = [];
+  if (Array.isArray(usage.floors)) {
+    const names = usage.floors.filter((name) => typeof name === "string" && name.trim());
+    if (names.length) lines.push(labels.floors + ": " + names.join(", "));
+  }
+  for (const key of ["devices", "nodes", "activeSchedules"] as const) {
+    const count = usage[key];
+    if (typeof count === "number" && Number.isSafeInteger(count) && count > 0) {
+      lines.push(labels[key] + ": " + count);
+    }
+  }
+  return lines.join(" · ");
+}
 
 export function BuildingDialog({
   open,
@@ -85,17 +102,15 @@ export function BuildingDialog({
       });
       onClose();
     } catch (cause) {
-      if (cause instanceof ApiClientError && [403, 404].includes(cause.status)) {
-        setError(t.forbidden);
+      if (!(cause instanceof ApiClientError)) {
+        setError(t.error);
+      } else if (cause.status === 409 && cause.code === "FLOOR_IN_USE") {
+        const usage = floorUsage(cause.details, t.floorUsage);
+        setError([t.floorInUse, usage].filter(Boolean).join("\n"));
+      } else if (cause.code === "BUILDING_CHANGED") {
+        setError(t.floorsChanged);
       } else {
-        const code = cause instanceof ApiClientError ? cause.code : undefined;
-        setError(
-          code === "FLOOR_IN_USE"
-            ? t.floorInUse
-            : code === "BUILDING_CHANGED"
-              ? t.floorsChanged
-              : t.error,
-        );
+        setError([403, 404].includes(cause.status) ? t.forbidden : t.error);
       }
     } finally {
       setSaving(false);
@@ -218,23 +233,21 @@ export function BuildingDialog({
                       }}
                       className="h-10 w-full rounded-md border border-border-subtle bg-bg-primary px-3 text-sm text-text-primary"
                     />
-                    {(allBuildings || origins[index] === null) && (
-                      <Button
-                        type="button"
-                        variant="secondary"
-                        size="sm"
-                        aria-label={t.removeFloor + " " + floor}
-                        onClick={() => {
-                          setForm((current) => ({
-                            ...current,
-                            floors: current.floors.filter((_, i) => i !== index),
-                          }));
-                          setOrigins((current) => current.filter((_, i) => i !== index));
-                        }}
-                      >
-                        <X size={16} strokeWidth={1.75} />
-                      </Button>
-                    )}
+                    <Button
+                      type="button"
+                      variant="secondary"
+                      size="sm"
+                      aria-label={t.removeFloor + " " + floor}
+                      onClick={() => {
+                        setForm((current) => ({
+                          ...current,
+                          floors: current.floors.filter((_, i) => i !== index),
+                        }));
+                        setOrigins((current) => current.filter((_, i) => i !== index));
+                      }}
+                    >
+                      <X size={16} strokeWidth={1.75} />
+                    </Button>
                   </div>
                 ))}
               </div>
@@ -253,7 +266,7 @@ export function BuildingDialog({
             </fieldset>
           )}
           {error && (
-            <p role="alert" className="text-sm text-signal-crimson">
+            <p role="alert" className="whitespace-pre-line break-words text-sm text-signal-crimson">
               {error}
             </p>
           )}
