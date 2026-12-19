@@ -36,8 +36,12 @@ export function useLightCommand(
 				const results = previous.results.map((result) => {
 					if (result.commandStatus !== "pending") return result;
 					const current = devices.get(result.deviceId);
-					if (current?.category !== "lighting" || current.correlationId !== result.correlationId ||
-						current.commandStatus === "pending") return result;
+					if (current?.category !== "lighting" || current.correlationId !== result.correlationId) {
+						// The attempt disappeared before confirmation. Never retry its replacement.
+						changed = true;
+						return { ...result, ok: false, commandStatus: "failed" as const };
+					}
+					if (current.commandStatus === "pending") return result;
 					changed = true;
 					return commandResult(current);
 				});

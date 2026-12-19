@@ -24,6 +24,9 @@ export default function DashboardLayout({
 	const fetchDevices = useBuildingStore((state) => state.fetchDevices);
 	const dashboardReady = useBuildingStore((state) => state.dashboardReady);
 	const activeBuildingId = useBuildingStore((state) => state.buildingId);
+	const commandPending = useBuildingStore((state) =>
+		state.devices.some((device) => device.commandStatus === "pending"),
+	);
 	const refreshActiveBuildingStatus = useBuildingStore(
 		(state) => state.refreshActiveBuildingStatus,
 	);
@@ -115,13 +118,15 @@ export default function DashboardLayout({
 			if (document.visibilityState === "visible") refreshStatus();
 		};
 
-		const intervalId = window.setInterval(refreshStatus, 5000);
+		// Two requests per refresh share the 300 requests / 15 min API budget.
+		// Allow the server's 5s ACK window and 250ms expiry sweep before polling.
+		const intervalId = window.setInterval(refreshStatus, commandPending ? 5250 : 15000);
 		document.addEventListener("visibilitychange", onVisibilityChange);
 		return () => {
 			window.clearInterval(intervalId);
 			document.removeEventListener("visibilitychange", onVisibilityChange);
 		};
-	}, [activeBuildingId, dashboardReady, pathname, refreshActiveBuildingStatus]);
+	}, [activeBuildingId, commandPending, dashboardReady, pathname, refreshActiveBuildingStatus]);
 
 	return (
 		<div

@@ -365,6 +365,8 @@ export async function toggleBackendDevice(
   const result = await apiClient.patch<{
     id: string;
     state: BackendDevice["state"];
+    lastCommandAt?: string | null;
+    lastReportedAt?: string | null;
     commandPublished: boolean;
     commandError?: string | null;
     correlationId: string | null;
@@ -378,6 +380,8 @@ export async function toggleBackendDevice(
   const target = result.state === "ON";
   return {
     deviceId: result.id,
+    lastCommandAt: result.lastCommandAt,
+    lastReportedAt: result.lastReportedAt,
     ok: result.commandPublished === true && result.commandStatus === "acked" &&
       result.id === deviceId && target === targetState && reportedState === target,
     correlationId: result.correlationId ?? null,

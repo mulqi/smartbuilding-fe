@@ -37,19 +37,31 @@ export function reconcileReport(device: SwitchableDevice, update: Report): Switc
   const at = update.lastReportedAt ?? update.lastToggledAt;
   const pending = device.commandStatus === "pending";
   const matches = !!device.correlationId && update.correlationId === device.correlationId;
-  if (isOld(device, at) || (pending && !matches)) return device;
+  if (pending && !matches) return device;
+  // A timeout snapshot can still carry the last report from before this command.
+  const status = update.commandStatus;
+  const failure = status === "failed" || status === "timeout";
+  if (isOld(device, at)) {
+    if (!pending || !failure) return device;
+    return { ...device, commandStatus: status, errorMessage: update.errorMessage };
+  }
   if (!pending && !at && (device.lastCommandAt || device.lastReportedAt)) return device;
   if (!pending && !matches && device.lastCommandAt &&
       (update.correlationId || !update.lastReportedAt)) return device;
 
-  const status = update.commandStatus;
   const source = update.reportSource ?? (update.source === "mqtt" ? "mqtt" : "unknown");
   // A published target by itself is not a device report.
   const raw = update.reportedState === undefined && (source === "mqtt" || status === "acked")
     ? update.state : update.reportedState;
   const reported = raw === true || raw === "ON" ? true :
     raw === false || raw === "OFF" ? false : null;
-  const failure = status === "failed" || status === "timeout";
+  if (!pending && status === "idle" && !update.correlationId && reported !== null && at) {
+    return {
+      ...device, actualState: reported, reportedState: reported, targetState: reported,
+      lastReportedAt: at, reportSource: source, commandStatus: "idle",
+      correlationId: null, errorMessage: undefined,
+    };
+  }
   if (!pending && (failure || status === "pending")) return device;
   if (reported === null && !failure) return device;
   const confirmed = reported === device.targetState && status !== "pending";
@@ -71,14 +83,20 @@ export function mergeSnapshot(previous: BuildingDevice[], incoming: BuildingDevi
   const current = new Map(previous.map((device) => [device.id, device]));
   const merged = incoming.map((next) => {
     const prior = current.get(next.id);
-    current.delete(next.id);
     if (prior?.category !== "lighting" || next.category !== "lighting") return next;
     if (!prior.lastCommandAt && !prior.lastReportedAt && prior.commandStatus !== "pending") {
       return next;
     }
-    if (prior.commandStatus !== "pending" && next.lastCommandAt &&
-        next.lastCommandAt !== prior.lastCommandAt && !isOld(prior, next.lastCommandAt) &&
-        !isOld(prior, next.lastReportedAt)) return next;
+    // A full overview may have advanced past a missed terminal socket event.
+    const waitingForId = prior.commandStatus === "pending" && !prior.correlationId;
+    if (!waitingForId && next.lastCommandAt && next.correlationId !== prior.correlationId &&
+        !isOld(prior, next.lastCommandAt) &&
+        (!prior.lastCommandAt || Date.parse(next.lastCommandAt) > Date.parse(prior.lastCommandAt))) {
+      return next;
+    }
+    if (!waitingForId && prior.commandStatus === "pending" && next.commandStatus === "idle" &&
+        !next.correlationId && next.lastCommandAt === prior.lastCommandAt &&
+        next.lastReportedAt && !isOld(prior, next.lastReportedAt)) return next;
     const staleCommand = next.lastCommandAt && prior.lastCommandAt &&
       Date.parse(next.lastCommandAt) < Date.parse(prior.lastCommandAt);
     const report = staleCommand ? prior : reconcileReport(prior, {
@@ -105,7 +123,7 @@ export function mergeSnapshot(previous: BuildingDevice[], incoming: BuildingDevi
       errorMessage: report.errorMessage,
     };
   });
-  return merged.concat([...current.values()].filter((d) => d.commandStatus === "pending"));
+  return merged;
 }
 
 export function commandResult(device: SwitchableDevice): CommandResult {

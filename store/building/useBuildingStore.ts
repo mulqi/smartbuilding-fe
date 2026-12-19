@@ -207,6 +207,28 @@ function latestSample(previous: number | null, ...timestamps: (string | null | u
   return latest;
 }
 
+function overviewTelemetry(state: BuildingState, overview: BuildingOverview) {
+  const metersByNode: BuildingState["metersByNode"] = {};
+  const nodes = new Set(overview.nodes.map((node) => node.id));
+  for (const meter of overview.meters ?? []) {
+    if (meter.buildingId === state.buildingId && nodes.has(meter.nodeId) &&
+        Number.isFinite(Date.parse(meter.sampledAt))) metersByNode[meter.nodeId] = meter;
+  }
+  // A live sample can arrive while the overview request is in flight.
+  for (const meter of Object.values(state.metersByNode)) {
+    const incoming = metersByNode[meter.nodeId];
+    if (nodes.has(meter.nodeId) && (!incoming || Date.parse(meter.sampledAt) > Date.parse(incoming.sampledAt))) {
+      metersByNode[meter.nodeId] = meter;
+    }
+  }
+  return {
+    metersByNode,
+    telemetryUpdatedAt: latestSample(state.telemetryUpdatedAt,
+      ...Object.values(metersByNode).map((m) => m.sampledAt), ...overview.devices.map((d) => d.wattAt)),
+    lastSyncedAt: Date.now(),
+  };
+}
+
 function deviceChange(state: BuildingState, previous: BuildingDevice, next: BuildingDevice) {
   const delta = Number(!!next.actualState) - Number(!!previous.actualState);
   return {
@@ -415,8 +437,7 @@ export const useBuildingStore = create<BuildingState>((set, get) => ({
       overviewSummary: overview.summary,
       telemetrySummary: telemetrySummary ?? [],
       telemetrySummaryFailed: telemetrySummary === null,
-      telemetryUpdatedAt: latestSample(get().telemetryUpdatedAt, ...overview.devices.map((d) => d.wattAt)),
-      lastSyncedAt: Date.now(),
+      ...overviewTelemetry(get(), overview),
       telemetryLogs,
       lastReconciledAt: Date.now(),
     });
@@ -441,8 +462,7 @@ export const useBuildingStore = create<BuildingState>((set, get) => ({
       devices: mergeSnapshot(get().devices, mapBackendOverviewDevices(overview, controllerNodes)),
       controllerNodes,
       overviewSummary: overview.summary,
-      telemetryUpdatedAt: latestSample(get().telemetryUpdatedAt, ...overview.devices.map((d) => d.wattAt)),
-      lastSyncedAt: Date.now(),
+      ...overviewTelemetry(get(), overview),
       lastReconciledAt: Date.now(),
     });
   },
@@ -962,9 +982,8 @@ export const useBuildingStore = create<BuildingState>((set, get) => ({
       reportedState: reported ?? current.reportedState,
       actualState: reported ?? current.actualState,
       reportSource: reported === null ? current.reportSource : "rest",
-      // A pending response can echo the state from before the command.
-      lastReportedAt: reported === null ? current.lastReportedAt :
-        pending ? lastCommandAt : new Date().toISOString(),
+      lastCommandAt: result.lastCommandAt ?? lastCommandAt,
+      lastReportedAt: result.lastReportedAt ?? (acked ? new Date().toISOString() : current.lastReportedAt),
       errorMessage: result.errorMessage ?? (acked || pending ? undefined : t.notifications.commandFailed),
     };
     for (const update of early) {
@@ -1052,11 +1071,12 @@ export const useBuildingStore = create<BuildingState>((set, get) => ({
       case "device:updated": {
         const update = event.payload;
         const current = get().devices.find((item) => item.id === update.deviceId);
-        if (!current || isOld(current, update.lastReportedAt ?? update.lastToggledAt)) return;
+        if (!current) return;
         if (current.commandStatus === "pending" && !current.correlationId) {
           if (update.correlationId) inFlight.get(current.id)?.push(update);
           return;
         }
+        if (isOld(current, update.lastReportedAt ?? update.lastToggledAt)) return;
         const next = current.category === "lighting" ? reconcileReport(current, update) : current;
         if (next === current && (current.commandStatus === "pending" ||
             (current.correlationId && update.correlationId !== current.correlationId))) return;
@@ -1113,10 +1133,14 @@ export const useBuildingStore = create<BuildingState>((set, get) => ({
         const powerW = available === false ? null : totalBuildingWatt;
         const timestamp = event.payload.sampledAt ?? event.payload.wattAt;
         const sampled = timestamp ? Date.parse(timestamp) : now;
-        if (!Number.isFinite(sampled) || sampled < (get().liveTrend.at(-1)?.timestamp ?? 0)) return;
+        if (!Number.isFinite(sampled)) return;
+        // Different meters can sample out of order. Only the building trend is global.
+        const latest = get().liveTrend.at(-1)?.timestamp ?? 0;
+        const device = get().devices.find((item) => item.id === event.payload.deviceId);
+        if (device?.wattAt && sampled < Date.parse(device.wattAt)) return;
         set((state) => ({
           // Keep the latest building reading per ten seconds for the short ranges.
-          liveTrend: [
+          liveTrend: sampled < latest ? state.liveTrend : [
             ...state.liveTrend.filter(point =>
               point.timestamp > sampled - 3_600_000 &&
               Math.floor(point.timestamp / 10_000) !== Math.floor(sampled / 10_000)

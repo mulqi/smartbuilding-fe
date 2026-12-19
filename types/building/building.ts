@@ -16,6 +16,8 @@ export type WattSource = "learned" | "rated" | "measured" | "none";
 export interface CommandResult {
   deviceId: string;
   ok: boolean;
+  lastCommandAt?: string | null;
+  lastReportedAt?: string | null;
   correlationId: string | null;
   targetState: boolean;
   reportedState: boolean | null;
@@ -162,6 +164,7 @@ export interface BackendDevice {
 }
 
 export interface BuildingOverview extends BackendBuilding {
+  meters?: MeterUpdatedEvent[];
   nodes: Pick<ControllerNode, "id" | "isOnline">[];
   devices: BackendDevice[];
   summary: {
