@@ -7,7 +7,8 @@ export {
   mapBackendOverviewDevices,
   reconcileDeviceState,
   toggleBackendDevice,
+  toggleConfirmedDevice,
   updateBackendDevice,
   updateRegisteredDevice,
 } from "./devices.service";
-export type { BackendDevice, DeviceCreateInput, DeviceUpdateInput } from "./devices.types";
+export type { BackendDevice, CommandResult, DeviceCreateInput, DeviceUpdateInput } from "./devices.types";

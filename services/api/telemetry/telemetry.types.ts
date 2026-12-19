@@ -1,1 +1,1 @@
-export type { TelemetryLog, TelemetrySummaryEntry } from "@/types";
+export type { TelemetryLog, TelemetryPoint, TelemetrySummaryEntry } from "@/types";

@@ -9,7 +9,32 @@ export type ScheduleDay =
   | "SAT"
   | "SUN";
 
+export type CommandStatus = "idle" | "pending" | "acked" | "failed" | "timeout";
+export type ReportSource = "mqtt" | "rest" | "polling" | "unknown";
+export type WattSource = "learned" | "rated" | "measured" | "none";
+
+export interface CommandResult {
+  deviceId: string;
+  ok: boolean;
+  correlationId: string | null;
+  targetState: boolean;
+  reportedState: boolean | null;
+  commandStatus: CommandStatus;
+  errorMessage?: string;
+}
+
 export interface BaseDevice {
+  reportedState: boolean | null;
+  commandStatus: CommandStatus;
+  reportSource: ReportSource;
+  correlationId: string | null;
+  lastCommandAt: string | null;
+  lastReportedAt: string | null;
+  errorMessage?: string;
+  learnedWatt: number | null;
+  wattSource: WattSource;
+  wattAt: string | null;
+  wattAvailable: boolean;
   id: string;
   nodeCode: string;
   controllerId?: string;
@@ -26,7 +51,7 @@ export interface BaseDevice {
   isOnline: boolean;
   isAvailable: boolean;
   lastHeartbeat: string;
-  currentWatt?: number;
+  currentWatt?: number | null;
   targetState?: boolean;
   actualState?: boolean;
 }
@@ -120,7 +145,18 @@ export interface BackendDevice {
   category: "LIGHTING" | "HVAC" | "POWER_OUTLET" | "SECURITY" | "OTHER";
   state: "ON" | "OFF";
   ratedWatt: number;
-  currentWatt: number;
+  currentWatt: number | null;
+  learnedWatt?: number | null;
+  wattSource?: WattSource | null;
+  wattAt?: string | null;
+  wattAvailable?: boolean | null;
+  reportedState?: "ON" | "OFF" | boolean | null;
+  commandStatus?: CommandStatus;
+  reportSource?: ReportSource;
+  correlationId?: string | null;
+  lastCommandAt?: string | null;
+  lastReportedAt?: string | null;
+  errorMessage?: string;
   lastToggledAt: string | null;
   node?: Pick<ControllerNode, "id" | "name" | "hardwareUid" | "isOnline">;
 }
@@ -163,6 +199,34 @@ export interface FloorPowerReading extends PowerReading {
 export type TrendRange = "15m" | "1h" | "24h" | "7h";
 
 export interface TelemetryPoint {
+  /** Unix time in milliseconds. */
+  timestamp: number | null;
+  watts: number | null;
+  voltage: number | null;
+  current: number | null;
+  frequency: number | null;
+  powerFactor: number | null;
+  partial?: boolean;
+  stale?: boolean;
+  alarms?: string[];
+}
+
+export interface MeterUpdatedEvent {
+  buildingId: string;
+  nodeId: string;
+  sampledAt: string;
+  watts: number | null;
+  voltage: number | null;
+  current: number | null;
+  frequency: number | null;
+  powerFactor: number | null;
+  powerAvailable: boolean;
+  partial: boolean;
+  stale: boolean;
+  alarms: string[];
+}
+
+export interface PowerTrendPoint {
   /** Unix time in milliseconds. Missing readings are distinct from zero. */
   timestamp: number;
   powerW: number | null;

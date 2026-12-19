@@ -1,6 +1,6 @@
 import type {
 	SwitchableDevice,
-	TelemetryPoint,
+	PowerTrendPoint,
 	TelemetrySummaryEntry,
 	TrendRange,
 } from "@/types";
@@ -25,7 +25,7 @@ export function summarizeLights(lights: SwitchableDevice[]) {
 	let estimated = false;
 	for (const light of active) {
 		const reading = light.currentWatt;
-		if (reading !== undefined && Number.isFinite(reading) && reading >= 0) {
+		if (reading != null && Number.isFinite(reading) && reading >= 0) {
 			watts += reading;
 		} else {
 			watts += light.ratedWattage ?? light.wattage;
@@ -45,7 +45,7 @@ export const trendWindows: Record<TrendRange, number> = {
 	"7h": 168 * hour,
 };
 
-export function hourlyPoints(entries: TelemetrySummaryEntry[]): TelemetryPoint[] {
+export function hourlyPoints(entries: TelemetrySummaryEntry[]): PowerTrendPoint[] {
 	return entries.map((entry) => ({
 		timestamp: Date.parse(entry.recordedHour),
 		powerW: entry.avgWatt,
@@ -58,13 +58,13 @@ function reading(value: number | null) {
 }
 
 export function powerSeries(
-	samples: readonly TelemetryPoint[],
+	samples: readonly PowerTrendPoint[],
 	range: TrendRange,
 	end: number,
 ) {
 	const duration = trendWindows[range];
 	const start = end - duration;
-	const unique = new Map<number, TelemetryPoint>();
+	const unique = new Map<number, PowerTrendPoint>();
 	for (const { timestamp, powerW, currentA } of samples) {
 		if (!Number.isFinite(timestamp) || timestamp < start || timestamp > end) continue;
 		const point = { timestamp, powerW: reading(powerW), currentA: reading(currentA) };

@@ -1,6 +1,6 @@
-import type { BackendDevice, SystemCategory } from "@/types";
+import type { SystemCategory } from "@/types";
 
-export type { BackendDevice };
+export type { BackendDevice, CommandResult } from "@/types";
 
 export interface DeviceCreateInput {
   buildingId: string;

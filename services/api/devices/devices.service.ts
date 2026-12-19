@@ -2,6 +2,7 @@ import type {
   BackendDevice,
   BuildingOverview,
   BuildingDevice,
+  CommandResult,
   ControllerNode,
   Device,
   DeviceRegistrationInput,
@@ -30,8 +31,28 @@ const categoryToApi: Record<SystemCategory, BackendDevice["category"]> = {
   access: "OTHER",
 };
 
+function readState(state: BackendDevice["reportedState"]): boolean | null {
+  if (state === "ON" || state === true) return true;
+  if (state === "OFF" || state === false) return false;
+  return null;
+}
+
+const deviceDefaults = {
+  reportedState: null,
+  commandStatus: "idle",
+  reportSource: "unknown",
+  correlationId: null,
+  lastCommandAt: null,
+  lastReportedAt: null,
+  learnedWatt: null,
+  wattSource: "none",
+  wattAt: null,
+  wattAvailable: false,
+} as const;
+
 export function mapBackendDevice(device: BackendDevice): BuildingDevice {
   const category = categoryFromApi[device.category];
+  const reportedState = readState(device.reportedState);
   const common = {
     id: device.id,
     nodeCode: device.node?.hardwareUid ?? device.nodeId,
@@ -49,7 +70,19 @@ export function mapBackendDevice(device: BackendDevice): BuildingDevice {
     lastHeartbeat: device.lastToggledAt ?? "Not connected",
     ratedWattage: device.ratedWatt,
     targetState: device.state === "ON",
-    actualState: device.state === "ON",
+    reportedState,
+    // Compatibility for consumers that still require a boolean.
+    actualState: reportedState ?? (device.state === "ON"),
+    commandStatus: device.commandStatus ?? deviceDefaults.commandStatus,
+    reportSource: device.reportSource ?? deviceDefaults.reportSource,
+    correlationId: device.correlationId ?? null,
+    lastCommandAt: device.lastCommandAt ?? null,
+    lastReportedAt: device.lastReportedAt ?? null,
+    errorMessage: device.errorMessage,
+    learnedWatt: device.learnedWatt ?? null,
+    wattSource: device.wattSource ?? deviceDefaults.wattSource,
+    wattAt: device.wattAt ?? null,
+    wattAvailable: device.wattAvailable ?? false,
   };
   if (category === "lighting") {
     return {
@@ -89,6 +122,7 @@ export function mapBackendOverviewDevices(
 
 const initialDevices: BuildingDevice[] = [
   {
+    ...deviceDefaults,
     id: "light-l1-lobby",
     nodeCode: "ESP32_L1_01",
     name: "Lobby downlights",
@@ -103,6 +137,7 @@ const initialDevices: BuildingDevice[] = [
     lastHeartbeat: "2026-11-28T03:07:00+07:00",
   },
   {
+    ...deviceDefaults,
     id: "light-l1-west",
     nodeCode: "ESP32_L1_02",
     name: "West corridor",
@@ -117,6 +152,7 @@ const initialDevices: BuildingDevice[] = [
     lastHeartbeat: "2026-11-28T03:06:52+07:00",
   },
   {
+    ...deviceDefaults,
     id: "light-l1-meeting",
     nodeCode: "ESP32_L1_03",
     name: "Meeting suite",
@@ -131,6 +167,7 @@ const initialDevices: BuildingDevice[] = [
     lastHeartbeat: "2026-11-28T02:51:09+07:00",
   },
   {
+    ...deviceDefaults,
     id: "light-l2-open",
     nodeCode: "ESP32_L2_01",
     name: "Open office",
@@ -145,6 +182,7 @@ const initialDevices: BuildingDevice[] = [
     lastHeartbeat: "2026-11-28T03:06:58+07:00",
   },
   {
+    ...deviceDefaults,
     id: "light-l2-lab",
     nodeCode: "ESP32_L2_02",
     name: "Prototype lab",
@@ -159,6 +197,7 @@ const initialDevices: BuildingDevice[] = [
     lastHeartbeat: "2026-11-28T03:06:55+07:00",
   },
   {
+    ...deviceDefaults,
     id: "light-l3-board",
     nodeCode: "ESP32_L3_01",
     name: "Boardroom",
@@ -173,6 +212,7 @@ const initialDevices: BuildingDevice[] = [
     lastHeartbeat: "2026-11-28T03:06:48+07:00",
   },
   {
+    ...deviceDefaults,
     id: "light-l3-terrace",
     nodeCode: "ESP32_L3_02",
     name: "Terrace perimeter",
@@ -187,6 +227,7 @@ const initialDevices: BuildingDevice[] = [
     lastHeartbeat: "2026-11-28T03:06:42+07:00",
   },
   {
+    ...deviceDefaults,
     id: "hvac-l1",
     nodeCode: "BMS_HVAC_L1",
     name: "Floor 1 climate",
@@ -198,6 +239,7 @@ const initialDevices: BuildingDevice[] = [
     lastHeartbeat: "Not connected",
   },
   {
+    ...deviceDefaults,
     id: "hvac-l2",
     nodeCode: "BMS_HVAC_L2",
     name: "Floor 2 climate",
@@ -209,6 +251,7 @@ const initialDevices: BuildingDevice[] = [
     lastHeartbeat: "Not connected",
   },
   {
+    ...deviceDefaults,
     id: "access-lobby",
     nodeCode: "BMS_ACC_L1",
     name: "Lobby entry",
@@ -220,6 +263,7 @@ const initialDevices: BuildingDevice[] = [
     lastHeartbeat: "Not connected",
   },
   {
+    ...deviceDefaults,
     id: "camera-lobby",
     nodeCode: "CAM_L1_01",
     name: "Lobby overview",
@@ -232,6 +276,7 @@ const initialDevices: BuildingDevice[] = [
     lastHeartbeat: "Not connected",
   },
   {
+    ...deviceDefaults,
     id: "camera-loading",
     nodeCode: "CAM_L1_02",
     name: "Loading bay",
@@ -318,12 +363,43 @@ export async function deleteBackendDevice(deviceId: string): Promise<void> {
 export async function toggleBackendDevice(
   deviceId: string,
   targetState: boolean,
-): Promise<boolean> {
-  const result = await apiClient.patch<{ id: string; state: "ON" | "OFF" }>(
+): Promise<CommandResult> {
+  const result = await apiClient.patch<{
+    id: string;
+    state: BackendDevice["state"];
+    commandPublished: boolean;
+    commandError?: string | null;
+    correlationId: string | null;
+    commandStatus: CommandResult["commandStatus"];
+    reportedState: BackendDevice["reportedState"];
+  }>(
     `/devices/${encodeURIComponent(deviceId)}/toggle`,
     { state: targetState ? "ON" : "OFF" },
   );
-  return result.state === "ON";
+  const reportedState = readState(result.reportedState);
+  const target = result.state === "ON";
+  return {
+    deviceId: result.id,
+    ok: result.commandPublished === true && result.commandStatus === "acked" &&
+      result.id === deviceId && target === targetState && reportedState === target,
+    correlationId: result.correlationId ?? null,
+    targetState: target,
+    reportedState,
+    commandStatus: result.commandStatus,
+    ...(result.commandError && { errorMessage: result.commandError }),
+  };
+}
+
+// Bridge for the boolean store until it handles the command lifecycle.
+export async function toggleConfirmedDevice(
+  deviceId: string,
+  targetState: boolean,
+): Promise<boolean> {
+  const result = await toggleBackendDevice(deviceId, targetState);
+  if (!result.ok || result.reportedState === null) {
+    throw new Error(result.errorMessage ?? `Command not confirmed (${result.commandStatus})`);
+  }
+  return result.reportedState;
 }
 
 export function createRegisteredDevice(
@@ -334,6 +410,7 @@ export function createRegisteredDevice(
     (device) => (device.controllerId ?? device.nodeCode) === input.controllerId,
   );
   const common = {
+    ...deviceDefaults,
     id: crypto.randomUUID(),
     nodeCode: input.controllerId,
     controllerId: input.controllerId,

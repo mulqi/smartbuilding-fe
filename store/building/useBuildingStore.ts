@@ -14,7 +14,7 @@ import type {
   SwitchableDevice,
   TelemetryLog,
   TelemetrySummaryEntry,
-  TelemetryPoint,
+  PowerTrendPoint,
 } from "@/types";
 import {
   createBackendDevice,
@@ -23,7 +23,7 @@ import {
   getDevices,
   mapBackendOverviewDevices,
   reconcileDeviceState,
-  toggleBackendDevice,
+  toggleConfirmedDevice,
   updateBackendDevice,
   updateRegisteredDevice,
 } from "@/services/api/devices";
@@ -95,7 +95,7 @@ interface BuildingState {
   building: BackendBuilding | null;
   controllerNodes: ControllerNode[];
   overviewSummary: BuildingOverview["summary"] | null;
-  liveTrend: TelemetryPoint[];
+  liveTrend: PowerTrendPoint[];
   telemetrySummary: TelemetrySummaryEntry[];
   telemetrySummaryFailed: boolean;
   telemetryUpdatedAt: number | null;
@@ -924,7 +924,7 @@ export const useBuildingStore = create<BuildingState>((set, get) => ({
     try {
       actualState = USE_MOCK
         ? await reconcileDeviceState(device, targetState)
-        : await toggleBackendDevice(deviceId, targetState);
+        : await toggleConfirmedDevice(deviceId, targetState);
     } catch (error) {
       set((state) => ({
         devices: state.devices.map((item) =>

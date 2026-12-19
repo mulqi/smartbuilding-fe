@@ -1,10 +1,10 @@
 import type { Locale } from "@/lib";
-import type { TelemetryPoint, TrendRange } from "@/types";
+import type { PowerTrendPoint, TrendRange } from "@/types";
 
 export interface PowerTrendChartProps {
 	locale: Locale;
 	timezone?: string;
-	samples: readonly TelemetryPoint[];
+	samples: readonly PowerTrendPoint[];
 	range: TrendRange;
 	setRange: (range: TrendRange) => void;
 	end: number;
