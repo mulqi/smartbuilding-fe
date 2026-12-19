@@ -42,6 +42,8 @@ yarn-error.log*
 next-env.d.ts
 
 # Internal AI / Design Docs
-DESIGN.MD
-FRONTEND.md
 AGENTS.md
+DESIGN.MD
+design.md
+FRONTEND.md
+frontend.md
