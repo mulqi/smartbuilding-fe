@@ -76,16 +76,10 @@ export default function DashboardLayout({
 				}
 			}
 		})();
-		const disconnect = realtimeService.connect(
-			applyRealtimeEvent,
-			setConnectionStatus,
-		);
 		return () => {
 			active = false;
-			disconnect();
 		};
 	}, [
-		applyRealtimeEvent,
 		fetchDevices,
 		hasHydrated,
 		isAuthenticated,
@@ -94,8 +88,12 @@ export default function DashboardLayout({
 		restoreActiveBuildingId,
 		router,
 		setDashboardReady,
-		setConnectionStatus,
 	]);
+
+	useEffect(() => {
+		if (!hasHydrated || !isAuthenticated || !isDashboardPath(pathname)) return;
+		return realtimeService.connect(applyRealtimeEvent, setConnectionStatus);
+	}, [activeBuildingId, applyRealtimeEvent, hasHydrated, isAuthenticated, pathname, setConnectionStatus]);
 
 	useEffect(() => {
 		if (!dashboardReady || !activeBuildingId || !isDashboardPath(pathname))

@@ -1,25 +1,39 @@
 import { io } from "socket.io-client";
-import type { BuildingRecord, ControllerNode } from "@/types";
+import type { BuildingRecord, ControllerNode, MeterUpdatedEvent, CommandStatus, ReportSource, WattSource } from "@/types";
 import { getAccessToken, handleUnauthorized } from "../http/authToken";
 import { USE_MOCK } from "../http/config";
 
 const WS_URL = process.env.NEXT_PUBLIC_WS_URL ?? "http://localhost:5000";
 
+interface WattUpdate {
+  currentWatt: number | null;
+  wattSource?: WattSource;
+  wattAvailable?: boolean;
+  learnedWatt?: number | null;
+  wattAt?: string | null;
+}
+
 export type RealtimeEvent =
+  | { type: "meter:updated"; payload: MeterUpdatedEvent }
   | {
       type: "building:updated";
       payload: { buildingId: string; building: BuildingRecord };
     }
   | {
       type: "device:updated";
-      payload: {
+      payload: WattUpdate & {
         deviceId: string;
         buildingId: string;
         floor: string;
         state: "ON" | "OFF";
-        currentWatt: number;
         lastToggledAt: string | null;
         source: string;
+        correlationId?: string | null;
+        commandStatus?: CommandStatus;
+        reportedState?: boolean | "ON" | "OFF" | null;
+        reportSource?: ReportSource;
+        lastReportedAt?: string | null;
+        errorMessage?: string;
       };
     }
   | {
@@ -31,12 +45,12 @@ export type RealtimeEvent =
     }
   | {
       type: "telemetry:updated";
-      payload: {
+      payload: WattUpdate & {
         buildingId: string;
         floor: string;
         deviceId: string;
-        currentWatt: number;
         totalBuildingWatt: number;
+        sampledAt?: string;
         totalBuildingCurrentA?: number;
       };
     }
@@ -49,6 +63,7 @@ export type RealtimeEvent =
         deviceName: string;
         actionState: "ON" | "OFF";
         executedAt: string;
+        correlationId?: string | null;
       };
     };
 
@@ -82,6 +97,9 @@ export const realtimeService = {
         handleUnauthorized();
       }
     });
+    socket.on("meter:updated", (payload: MeterUpdatedEvent) =>
+      onEvent({ type: "meter:updated", payload }),
+    );
     socket.on("building:updated", (payload: Extract<RealtimeEvent, { type: "building:updated" }>["payload"]) =>
       onEvent({ type: "building:updated", payload }),
     );
@@ -98,6 +116,7 @@ export const realtimeService = {
       onEvent({ type: "schedule:triggered", payload }),
     );
     return () => {
+      socket.removeAllListeners();
       socket.disconnect();
       setStatus("disconnected");
     };

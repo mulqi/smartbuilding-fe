@@ -7,7 +7,6 @@ export {
   mapBackendOverviewDevices,
   reconcileDeviceState,
   toggleBackendDevice,
-  toggleConfirmedDevice,
   updateBackendDevice,
   updateRegisteredDevice,
 } from "./devices.service";

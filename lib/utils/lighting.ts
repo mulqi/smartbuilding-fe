@@ -21,6 +21,9 @@ export function isDeviceOnline(
 
 export function lightStatus(device: BuildingDevice, nodes: ControllerNode[]): LightStatus {
   if (!isDeviceOnline(device, nodes)) return "offline";
-  if (device.targetState !== device.actualState) return "syncing";
+  if (
+    device.commandStatus === "pending" ||
+    (device.commandStatus === "idle" && device.targetState !== device.actualState)
+  ) return "syncing";
   return device.actualState ? "on" : "off";
 }

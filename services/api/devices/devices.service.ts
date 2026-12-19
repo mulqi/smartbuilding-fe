@@ -390,18 +390,6 @@ export async function toggleBackendDevice(
   };
 }
 
-// Bridge for the boolean store until it handles the command lifecycle.
-export async function toggleConfirmedDevice(
-  deviceId: string,
-  targetState: boolean,
-): Promise<boolean> {
-  const result = await toggleBackendDevice(deviceId, targetState);
-  if (!result.ok || result.reportedState === null) {
-    throw new Error(result.errorMessage ?? `Command not confirmed (${result.commandStatus})`);
-  }
-  return result.reportedState;
-}
-
 export function createRegisteredDevice(
   input: DeviceRegistrationInput,
   devices: BuildingDevice[],
