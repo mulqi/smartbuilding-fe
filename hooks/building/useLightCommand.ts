@@ -2,7 +2,13 @@
 import { useEffect, useState } from "react";
 import { isDeviceOnline, lightStatus } from "@/lib";
 import { aggregateCommands, commandResult, useBuildingStore } from "@/store";
-import type { BuildingDevice, CommandResult } from "@/types";
+import type { BuildingDevice, CommandResult, ControllerNode } from "@/types";
+
+function canRetry(device: BuildingDevice, result: CommandResult, nodes: ControllerNode[]) {
+	return device.category === "lighting" && device.isAvailable && isDeviceOnline(device, nodes) &&
+		device.targetState === result.targetState && device.correlationId === result.correlationId &&
+		(device.commandStatus === "failed" || device.commandStatus === "timeout");
+}
 
 export function useLightCommand(
 	devices: BuildingDevice[],
@@ -14,6 +20,7 @@ export function useLightCommand(
 	const buildingId = useBuildingStore((s) => s.buildingId);
 	const [batch, setBatch] = useState<{
 		buildingId: string;
+		scope: string;
 		results: CommandResult[];
 	} | null>(null);
 	// Keep terminal results even after a later command replaces the device correlation ID.
@@ -43,7 +50,17 @@ export function useLightCommand(
 		reconcile();
 		return unsubscribe;
 	}, [batch]);
-	const batchResult = batch?.buildingId === buildingId ? aggregateCommands(batch.results) : null;
+	const batchResult = batch?.buildingId === buildingId && batch.scope === scope
+		? aggregateCommands(batch.results) : null;
+	const failures = new Set(batchResult?.failedDeviceIds);
+	const retryIds = (batch?.results ?? [])
+		.filter((result) => {
+			if (!failures.has(result.deviceId)) return false;
+			const device = devices.find((d) => d.id === result.deviceId);
+			return device && canRetry(device, result, nodes);
+		})
+		.map((result) => result.deviceId)
+		.sort();
 	const ids = devices
 		.filter(
 			(d) =>
@@ -56,25 +73,42 @@ export function useLightCommand(
 		.map((d) => d.id)
 		.sort();
 	const [request, setRequest] = useState<{
+		retry: boolean;
 		ids: string[];
 		buildingId: string | null;
 		scope: string;
 	} | null>(null);
+	const selection = request?.retry ? retryIds : ids;
 	const changed =
 		request !== null &&
 		(request.buildingId !== buildingId ||
 			request.scope !== scope ||
-			request.ids.length !== ids.length ||
-			ids.some((id, i) => id !== request.ids[i]));
+			request.ids.length !== selection.length ||
+			selection.some((id, i) => id !== request.ids[i]));
 	async function execute() {
 		const state = useBuildingStore.getState();
 		if (!buildingId || !request || changed || state.buildingId !== request.buildingId) return;
-		setBatch(null);
-		const results = emergency
+		if (!request.ids.length) return;
+		if (request.retry) {
+			const current = new Map(state.devices.map((device) => [device.id, device]));
+			const attempts = new Map(batch?.results.map((result) => [result.deviceId, result]));
+			const valid = request.ids.every((id) => {
+				const device = current.get(id);
+				const result = attempts.get(id);
+				return device && result && result.targetState === target && canRetry(device, result, state.controllerNodes);
+			});
+			if (!valid) return;
+		}
+		// Emergency retries must not resend OFF to the entire building.
+		const results = emergency && !request.retry
 			? await state.emergencyMasterOff()
 			: await state.runLightBatch(request.ids, target);
-		if (useBuildingStore.getState().buildingId === buildingId)
-			setBatch({ buildingId, results });
+		if (useBuildingStore.getState().buildingId !== buildingId) return;
+		setBatch((previous) => {
+			if (!request.retry || !previous) return { buildingId, scope, results };
+			const replacements = new Map(results.map((result) => [result.deviceId, result]));
+			return { buildingId, scope, results: previous.results.map((r) => replacements.get(r.deviceId) ?? r) };
+		});
 	}
 	return {
 		request,
@@ -82,7 +116,9 @@ export function useLightCommand(
 		execute,
 		batchResult,
 		available: ids.length > 0,
-		open: () => setRequest({ ids, buildingId, scope }),
+		open: () => setRequest({ ids, buildingId, scope, retry: false }),
+		retryIds,
+		openRetry: () => setRequest({ ids: retryIds, buildingId, scope, retry: true }),
 		close: () => setRequest(null),
 	};
 }

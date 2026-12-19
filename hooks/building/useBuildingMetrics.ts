@@ -14,7 +14,8 @@ export function useBuildingMetrics() {
 	const meters = useBuildingStore((state) => state.metersByNode);
 	const nodeCount = useBuildingStore((state) => state.controllerNodes.length);
 	const failed = useBuildingStore((state) => state.telemetrySummaryFailed);
-	const updatedAt = useBuildingStore((state) => state.telemetryUpdatedAt);
+	const lastSyncedAt = useBuildingStore((state) => state.lastSyncedAt);
+	const telemetryUpdatedAt = useBuildingStore((state) => state.telemetryUpdatedAt);
 
 	return useMemo(() => {
 		const lights = devices.filter(
@@ -37,11 +38,12 @@ export function useBuildingMetrics() {
 		return {
 			building, total, floors,
 			...meter,
-			updatedAt: meter.sampledAt ?? updatedAt,
+			telemetryUpdatedAt: meter.sampledAt ?? telemetryUpdatedAt,
+			lastSyncedAt,
 			...energy,
 			energyStale: energy.energyStale || failed,
 		};
-	}, [building, devices, entries, summary, meters, nodeCount, failed, updatedAt, locale]);
+	}, [building, devices, entries, summary, meters, nodeCount, failed, telemetryUpdatedAt, lastSyncedAt, locale]);
 }
 
 export type BuildingMetrics = ReturnType<typeof useBuildingMetrics>;

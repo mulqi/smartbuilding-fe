@@ -11,8 +11,9 @@ import {
 	StatusBadge,
 } from "@/components/core";
 import { PageHeader } from "@/components/templates";
-import { formatClock, formatReading, TRANSLATIONS } from "@/lib";
+import { formatClock, formatDevicePower, TRANSLATIONS } from "@/lib";
 import { useUiStore, useBuildingStore } from "@/store";
+import { DeviceCommandStatus } from "../DeviceCommandStatus";
 import { AddDeviceModal } from "../AddDeviceModal";
 import type { DirectoryAction } from "./DeviceDirectory.interface";
 
@@ -105,7 +106,10 @@ export function DeviceDirectory() {
 										{device.floor} · {area}
 									</td>
 									<td data-label={labels.system}>{t.categories[device.category]}</td>
-									<td data-label={labels.status}>{badge(online)}</td>
+									<td data-label={labels.status}>
+										{badge(online)}
+										{device.category === "lighting" && <DeviceCommandStatus device={device} online={online} />}
+									</td>
 									<td data-label={labels.lastHeartbeat} className="font-telemetry">
 										{Number.isFinite(time)
 											? formatClock(time, locale, m.building?.timezone)
@@ -124,9 +128,7 @@ export function DeviceDirectory() {
 												{device.category === "lighting" && (
 													<p>
 														{labels.reading} ·{" "}
-														{device.wattAvailable && device.currentWatt != null && Number.isFinite(device.currentWatt)
-															? formatReading(device.currentWatt, locale) + " W"
-															: labels.waiting}
+														{formatDevicePower(device, online, locale)}
 													</p>
 												)}
 												{canManage && (

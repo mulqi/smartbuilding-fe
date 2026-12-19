@@ -23,8 +23,7 @@ import {
 } from "lucide-react";
 import {
   lightStatus,
-  formatReading,
-  summarizeLights,
+  formatDevicePower,
   cn,
   getDeviceName,
   getZoneName,
@@ -33,6 +32,7 @@ import {
 import { useBuildingStore, useUiStore } from "@/store";
 import { PanelCard, TactileSwitch } from "@/components/core";
 import type { SystemCategory } from "@/types";
+import { DeviceCommandStatus } from "../DeviceCommandStatus";
 import { DeleteDeviceModal } from "../DeleteDeviceModal";
 import type { DeviceCardProps } from "./DeviceCard.interface";
 
@@ -87,7 +87,7 @@ export function DeviceCard({ device, compact }: DeviceCardProps) {
   const isOnline = status !== "offline";
   const isActiveCircuit = isLighting && isOnline && device.actualState;
   const isSyncing = isLighting && status === "syncing";
-  const power = isLighting ? summarizeLights([device]) : null;
+  const unsuccessful = device.commandStatus === "failed" || device.commandStatus === "timeout";
   const connectionLabel = isOnline ? t.devices.online : t.devices.offline;
   const categoryLabel = t.categories[device.category];
   const activeSchedule = useBuildingStore((state) => {
@@ -118,7 +118,7 @@ export function DeviceCard({ device, compact }: DeviceCardProps) {
   const control = isLighting ? (
     <span title={!isOnline ? t.lightingPage.offline : undefined} className="inline-flex">
       <TactileSwitch
-        checked={device.targetState}
+        checked={unsuccessful ? device.actualState : device.targetState}
         disabled={!isOnline || isSyncing}
         isSyncing={isSyncing}
         label={t.devices.toggleLabel.replace(
@@ -159,7 +159,7 @@ export function DeviceCard({ device, compact }: DeviceCardProps) {
           </p>
           <span role="status" className="light-status">
             <StatusIcon size={16} strokeWidth={1.75} />
-            {t.lightingPage[status]}
+            {device.commandStatus === "pending" && isOnline ? t.lightCommand.awaiting : t.lightingPage[status]}
           </span>
         </>
       ) : (
@@ -205,6 +205,9 @@ export function DeviceCard({ device, compact }: DeviceCardProps) {
           </span>
         </div>
       )}
+      {isLighting && (!compact || !isSyncing) && (
+        <DeviceCommandStatus device={device} online={isOnline} />
+      )}
       <div
         className={
           compact
@@ -217,14 +220,11 @@ export function DeviceCard({ device, compact }: DeviceCardProps) {
             <>
               <p
                 className={cn(
-                  "shrink-0 whitespace-nowrap font-mono font-semibold tracking-tight tabular-nums",
-                  device.wattage === 0 ? "text-[10px]" : "text-lg",
+                  "shrink-0 whitespace-nowrap font-mono text-lg font-semibold tracking-tight tabular-nums",
                   isActiveCircuit ? "text-text-primary" : "text-text-muted",
                 )}
               >
-                {power && isOnline
-                  ? `${power.estimated ? "≈ " : ""}${formatReading(power.watts, locale)} W`
-                  : "— W"}
+                {formatDevicePower(device, isOnline, locale)}
               </p>
               <span aria-hidden="true" className="font-mono text-[11px] text-border-active">
                 |
@@ -238,7 +238,7 @@ export function DeviceCard({ device, compact }: DeviceCardProps) {
             {device.nodeCode}
             {device.channel ? ` · CH${device.channel}` : ""}
           </p>
-          {!compact && isSyncing && (
+          {!compact && isSyncing && device.commandStatus !== "pending" && (
             <span className="shrink-0 animate-pulse font-mono text-[10px] text-text-muted">
               {t.devices.synchronizing}
             </span>

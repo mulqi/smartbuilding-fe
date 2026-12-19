@@ -14,8 +14,8 @@ export function formatReading(value: number | null, locale: Locale, digits = 1) 
 	return value.toLocaleString(locale, { maximumFractionDigits: digits });
 }
 
-export function formatClock(time: number, locale: Locale, timeZone?: string) {
-	const options = { hour: "2-digit", minute: "2-digit", hourCycle: "h23" } as const;
+export function formatClock(time: number, locale: Locale, timeZone?: string, seconds = false) {
+	const options = { hour: "2-digit", minute: "2-digit", second: seconds ? "2-digit" : undefined, hourCycle: "h23" } as const;
 	try {
 		return new Date(time).toLocaleTimeString(locale, { ...options, timeZone });
 	} catch {
@@ -46,6 +46,12 @@ export function summarizeLights(lights: SwitchableDevice[]) {
 	};
 }
 
+export function formatDevicePower(device: SwitchableDevice, online: boolean, locale: Locale) {
+	const { watts, estimated } = summarizeLights([device]);
+	if (!online || watts === null) return "— W";
+	return `${estimated ? "≈ " : ""}${formatReading(watts, locale)} W`;
+}
+
 export function summarizeEnergy(entries: TelemetrySummaryEntry[]) {
 	const { value, partial } = sumAvailable(entries.map((entry) => reading(entry.kWh)));
 	return {
@@ -69,6 +75,7 @@ export function meterMetrics(
 	const single = meters.length === 1 && nodeCount <= 1 ? meters[0] : null;
 	return {
 		measured,
+		overPower: meters.some((meter) => meter.alarms?.includes("OVER_POWER")),
 		powerAvailable: measured !== null,
 		partial: !!summary?.partial || partial || meters.some((m) => m.partial) ||
 			(meters.length > 0 && meters.length < nodeCount),

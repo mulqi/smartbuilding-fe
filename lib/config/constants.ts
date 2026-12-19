@@ -39,7 +39,13 @@ export const TECHNICIAN_MODULES = [
   { id: "ESP32_L3_01", floor: "Floor 3" },
 ] as const;
 
-export const CHANNEL_GPIO_PINS = [26, 27, 14, 12, 33, 32, 25, 23] as const;
+// Existing controller capacity always takes precedence over new-node provisioning.
+export function controllerPortCount(totalPorts?: number): number {
+  const count = totalPorts ?? (process.env.NEXT_PUBLIC_USE_MOCK !== "false"
+    ? 4
+    : Number(process.env.NEXT_PUBLIC_NEW_NODE_PORTS));
+  return Number.isSafeInteger(count) && count > 0 ? count : 0;
+}
 
 export function buildingOption({ id, code, name }: BackendBuilding) {
   return { value: id, label: code || name };

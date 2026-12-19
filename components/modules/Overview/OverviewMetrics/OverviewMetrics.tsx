@@ -1,14 +1,14 @@
 "use client";
 
 import type { OverviewMetricsProps } from "./OverviewMetrics.interface";
-import { Activity, Building2, Lightbulb, Wallet, Zap } from "lucide-react";
+import { Activity, AlertTriangle, Building2, Lightbulb, Wallet, Zap } from "lucide-react";
 import { MetricCounter, StatusBadge } from "@/components/core";
 import { formatClock, formatReading, interpolate, TRANSLATIONS } from "@/lib";
 import { useBuildingStore } from "@/store";
 import { OverviewSection } from "../OverviewSection";
 
 export function OverviewMetrics({ locale, metrics }: OverviewMetricsProps) {
-	const { building, total, floors, updatedAt, measured, energy } = metrics;
+	const { building, total, floors, telemetryUpdatedAt, lastSyncedAt, measured, energy } = metrics;
 	const connected = useBuildingStore((state) => state.connectionStatus === "connected");
 	const { overview, ringkasan: t, topbar } = TRANSLATIONS[locale];
 	const { powerAvailable, partial, stale, voltage, current, frequency, powerFactor } = metrics;
@@ -43,14 +43,16 @@ export function OverviewMetrics({ locale, metrics }: OverviewMetricsProps) {
 							className="overview-connection"
 							label={connected ? topbar.brokerCompactOnline : topbar.brokerCompactOffline}
 						/>
-						{updatedAt !== null && (
-							<span>
-								{t.updated}{" "}
-								<time className="font-telemetry">
-									{formatClock(updatedAt, locale, building?.timezone)}
-								</time>
+						{([[t.sample, telemetryUpdatedAt], [t.synced, lastSyncedAt]] as const).map(([label, time]) => (
+							<span key={label}>
+								{label}{" "}
+								{time == null ? "—" : (
+									<time className="font-telemetry" dateTime={new Date(time).toISOString()}>
+										{formatClock(time, locale, building?.timezone, true)}
+									</time>
+								)}
 							</span>
-						)}
+						))}
 					</div>
 					<div className="text-right">
 						<p className="text-[10px] font-semibold uppercase tracking-widest">{t.lights}</p>
@@ -60,9 +62,15 @@ export function OverviewMetrics({ locale, metrics }: OverviewMetricsProps) {
 			</header>
 			<OverviewSection locale={locale} label="condition" title={t.now}>
 				<div
-					className="flex gap-2 font-telemetry text-xs text-text-secondary"
+					className="flex flex-wrap gap-2 font-telemetry text-xs text-text-secondary"
 					title={quality || (frequency === null && powerFactor === null ? t.missing : t.meter)}
 				>
+					{metrics.overPower && (
+						<span role="alert" className="inline-flex items-center gap-1 rounded bg-signal-crimson/10 px-2 py-1 text-signal-crimson">
+							<AlertTriangle size={14} aria-hidden="true" />
+							{t.overPower}
+						</span>
+					)}
 					<span className="rounded bg-bg-elevated px-2 py-1">{formatReading(frequency, locale, 2)} Hz</span>
 					<span className="rounded bg-bg-elevated px-2 py-1">PF {formatReading(powerFactor, locale, 2)}</span>
 				</div>

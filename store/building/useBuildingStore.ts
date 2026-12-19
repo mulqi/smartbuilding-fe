@@ -57,6 +57,7 @@ import {
   type FloorFilter,
   isDeviceOnline,
   lightStatus,
+  controllerPortCount,
 } from "@/lib";
 import {
   aggregateCommands, commandResult, isOld, mergeSnapshot, reconcileReport, withWatts,
@@ -107,6 +108,7 @@ interface BuildingState {
   telemetrySummary: TelemetrySummaryEntry[];
   telemetrySummaryFailed: boolean;
   telemetryUpdatedAt: number | null;
+  lastSyncedAt: number | null;
   telemetryLogs: TelemetryLog[];
   connectionStatus: "connected" | "disconnected";
   selectedFloor: FloorFilter;
@@ -191,14 +193,25 @@ function resetBuildingData() {
   return {
     devices: [], controllerNodes: [], schedules: [], overviewSummary: null,
     telemetrySummary: [], telemetrySummaryFailed: false, liveTrend: [],
-    metersByNode: {}, telemetryUpdatedAt: null, telemetryLogs: [], lastReconciledAt: null,
+    metersByNode: {}, telemetryUpdatedAt: null, lastSyncedAt: null, telemetryLogs: [], lastReconciledAt: null,
   };
+}
+
+function latestSample(previous: number | null, ...timestamps: (string | null | undefined)[]) {
+  let latest = previous;
+  for (const timestamp of timestamps) {
+    if (!timestamp) continue;
+    const time = Date.parse(timestamp);
+    if (Number.isFinite(time) && (latest === null || time > latest)) latest = time;
+  }
+  return latest;
 }
 
 function deviceChange(state: BuildingState, previous: BuildingDevice, next: BuildingDevice) {
   const delta = Number(!!next.actualState) - Number(!!previous.actualState);
   return {
     devices: state.devices.map((item) => item.id === previous.id ? next : item),
+    telemetryUpdatedAt: latestSample(state.telemetryUpdatedAt, next.wattAt),
     overviewSummary: state.overviewSummary && {
       ...state.overviewSummary,
       activeDevices: Math.max(0, state.overviewSummary.activeDevices + delta),
@@ -222,6 +235,7 @@ export const useBuildingStore = create<BuildingState>((set, get) => ({
   liveTrend: [],
   metersByNode: {},
   telemetryUpdatedAt: null,
+  lastSyncedAt: null,
   telemetryLogs: [],
   connectionStatus: USE_MOCK ? "connected" : "disconnected",
   selectedFloor: ALL_FLOORS,
@@ -401,7 +415,8 @@ export const useBuildingStore = create<BuildingState>((set, get) => ({
       overviewSummary: overview.summary,
       telemetrySummary: telemetrySummary ?? [],
       telemetrySummaryFailed: telemetrySummary === null,
-      telemetryUpdatedAt: Date.now(),
+      telemetryUpdatedAt: latestSample(get().telemetryUpdatedAt, ...overview.devices.map((d) => d.wattAt)),
+      lastSyncedAt: Date.now(),
       telemetryLogs,
       lastReconciledAt: Date.now(),
     });
@@ -426,7 +441,8 @@ export const useBuildingStore = create<BuildingState>((set, get) => ({
       devices: mergeSnapshot(get().devices, mapBackendOverviewDevices(overview, controllerNodes)),
       controllerNodes,
       overviewSummary: overview.summary,
-      telemetryUpdatedAt: Date.now(),
+      telemetryUpdatedAt: latestSample(get().telemetryUpdatedAt, ...overview.devices.map((d) => d.wattAt)),
+      lastSyncedAt: Date.now(),
       lastReconciledAt: Date.now(),
     });
   },
@@ -528,7 +544,7 @@ export const useBuildingStore = create<BuildingState>((set, get) => ({
       (node) =>
         node.hardwareUid === controllerId || node.id === controllerId,
     );
-    const totalPorts = selectedModule?.totalPorts ?? 4;
+    const totalPorts = controllerPortCount(selectedModule?.totalPorts);
     if (!isValidControllerId) {
       toast.error(t.addDevice.validation.module);
       return false;
@@ -546,7 +562,7 @@ export const useBuildingStore = create<BuildingState>((set, get) => ({
     const channelInUse = devices.some(
       (device) =>
         (device.controllerId ?? device.nodeCode) === controllerId &&
-        (device.channel ?? 1) === registration.channel,
+        (device.channel ?? device.relayChannel) === registration.channel,
     );
     if (channelInUse) {
       toast.error(t.notifications.channelAlreadyUsed);
@@ -564,16 +580,14 @@ export const useBuildingStore = create<BuildingState>((set, get) => ({
       } else {
         const buildingId = get().buildingId;
         if (!buildingId) throw new Error("No building is available for device registration.");
-        let node = get().controllerNodes.find(
-          (item) => item.hardwareUid === controllerId,
-        );
+        let node = selectedModule;
         if (!node) {
           newlyCreatedNode = await createControllerNode({
             buildingId,
             hardwareUid: controllerId,
             name: `${registration.floor} controller`,
             floor: registration.floor,
-            totalPorts: 4,
+            totalPorts,
           });
           node = newlyCreatedNode;
         }
@@ -627,18 +641,18 @@ export const useBuildingStore = create<BuildingState>((set, get) => ({
       updates.relayChannel ??
       updates.channel ??
       currentDevice.relayChannel ??
-      currentDevice.channel ??
-      1;
+      currentDevice.channel;
     const selectedModule = get().controllerNodes.find(
       (node) =>
         node.hardwareUid === controllerId || node.id === controllerId,
     );
-    const totalPorts = selectedModule?.totalPorts ?? 4;
+    const totalPorts = controllerPortCount(selectedModule?.totalPorts);
     if (!/^[A-Za-z0-9._:-]+$/.test(controllerId)) {
       toast.error(t.addDevice.validation.module);
       return false;
     }
     if (
+      channel === undefined ||
       !Number.isInteger(channel) ||
       channel < 1 ||
       channel > totalPorts
@@ -658,7 +672,7 @@ export const useBuildingStore = create<BuildingState>((set, get) => ({
       (device) =>
         device.id !== deviceId &&
         (device.controllerId ?? device.nodeCode) === controllerId &&
-        (device.relayChannel ?? device.channel ?? 1) === channel,
+        (device.relayChannel ?? device.channel) === channel,
     );
     if (channelInUse) {
       toast.error(t.notifications.channelAlreadyUsed);
@@ -705,9 +719,6 @@ export const useBuildingStore = create<BuildingState>((set, get) => ({
           relayChannel: currentDevice.relayChannel,
           isOnline: currentDevice.isOnline,
           lastHeartbeat: currentDevice.lastHeartbeat,
-          gpioPin: currentDevice.gpioPin,
-          contactMode: currentDevice.contactMode,
-          mqttTopic: currentDevice.mqttTopic,
         };
       }
     } catch (error) {
@@ -1032,7 +1043,10 @@ export const useBuildingStore = create<BuildingState>((set, get) => ({
         const previous = get().metersByNode[meter.nodeId];
         const sampled = Date.parse(meter.sampledAt);
         if (!Number.isFinite(sampled) || (previous && sampled < Date.parse(previous.sampledAt))) return;
-        set({ metersByNode: { ...get().metersByNode, [meter.nodeId]: meter } });
+        set((state) => ({
+          metersByNode: { ...state.metersByNode, [meter.nodeId]: meter },
+          telemetryUpdatedAt: latestSample(state.telemetryUpdatedAt, meter.sampledAt),
+        }));
         return;
       }
       case "device:updated": {
@@ -1097,7 +1111,8 @@ export const useBuildingStore = create<BuildingState>((set, get) => ({
         const { powerAvailable, partial, stale, totalBuildingWatt } = event.payload;
         const available = powerAvailable ?? get().overviewSummary?.powerAvailable;
         const powerW = available === false ? null : totalBuildingWatt;
-        const sampled = event.payload.sampledAt ? Date.parse(event.payload.sampledAt) : now;
+        const timestamp = event.payload.sampledAt ?? event.payload.wattAt;
+        const sampled = timestamp ? Date.parse(timestamp) : now;
         if (!Number.isFinite(sampled) || sampled < (get().liveTrend.at(-1)?.timestamp ?? 0)) return;
         set((state) => ({
           // Keep the latest building reading per ten seconds for the short ranges.
@@ -1128,7 +1143,7 @@ export const useBuildingStore = create<BuildingState>((set, get) => ({
                 stale: stale ?? state.overviewSummary.stale,
               }
             : null,
-          telemetryUpdatedAt: sampled,
+          telemetryUpdatedAt: latestSample(state.telemetryUpdatedAt, timestamp),
           lastReconciledAt: now,
         }));
         return;

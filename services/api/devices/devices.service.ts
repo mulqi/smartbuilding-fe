@@ -9,7 +9,6 @@ import type {
   SwitchableDevice,
   SystemCategory,
 } from "@/types";
-import { CHANNEL_GPIO_PINS } from "@/lib";
 import { apiClient } from "../../http/client";
 
 import { USE_MOCK } from "../../http/config";
@@ -59,9 +58,6 @@ export function mapBackendDevice(device: BackendDevice): BuildingDevice {
     controllerId: device.node?.hardwareUid ?? device.nodeId,
     channel: device.channel,
     relayChannel: device.channel,
-    gpioPin: CHANNEL_GPIO_PINS[device.channel - 1],
-    contactMode: "NO" as const,
-    mqttTopic: `gardavolt/${device.node?.hardwareUid ?? device.nodeId}/ch${device.channel}/command`,
     name: device.name,
     floor: device.floor,
     zone: device.roomZone,
@@ -113,6 +109,8 @@ export function mapBackendOverviewDevices(
     return node
       ? {
           ...mapped,
+          nodeCode: node.hardwareUid || mapped.nodeCode,
+          controllerId: node.hardwareUid || mapped.controllerId,
           isOnline: node.isOnline,
           lastHeartbeat: node.lastSeenAt ?? (node.isOnline ? mapped.lastHeartbeat : "Not connected"),
         }
@@ -404,9 +402,6 @@ export function createRegisteredDevice(
     controllerId: input.controllerId,
     channel: input.channel,
     relayChannel: input.channel,
-    gpioPin: CHANNEL_GPIO_PINS[input.channel - 1],
-    contactMode: "NO" as const,
-    mqttTopic: `gardavolt/${input.controllerId}/ch${input.channel}/command`,
     name: input.name.trim(),
     floor: input.floor,
     zone: input.zone.trim(),
@@ -469,14 +464,6 @@ export function updateRegisteredDevice(
     controllerId,
     channel: relayChannel,
     relayChannel,
-    gpioPin:
-      relayChannel === undefined
-        ? device.gpioPin
-        : CHANNEL_GPIO_PINS[relayChannel - 1],
-    mqttTopic:
-      relayChannel === undefined
-        ? device.mqttTopic
-        : `gardavolt/${controllerId}/ch${relayChannel}/command`,
   };
 
   if (device.category === "lighting") {

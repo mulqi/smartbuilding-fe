@@ -5,6 +5,7 @@ import { useBuildingPermissions, useModalDialog } from "@/hooks";
 import { Building2, LockKeyhole } from "lucide-react";
 import { Button, Select } from "@/components/core";
 import {
+  controllerPortCount,
   getUniqueFloorNames,
   interpolate,
   TECHNICIAN_MODULES,
@@ -20,12 +21,10 @@ const NEW_MODULE = "new-module";
 function getAvailableChannels(
   controllerId: string,
   devices: BuildingDevice[],
-  totalPorts = 4,
+  totalPorts: number,
   excludeDeviceId?: string,
 ): number[] {
-  const portCount = Number.isFinite(totalPorts)
-    ? Math.max(0, Math.floor(totalPorts))
-    : 4;
+  const portCount = controllerPortCount(totalPorts);
   const usedChannels = new Set(
     devices
       .filter(
@@ -33,7 +32,7 @@ function getAvailableChannels(
           device.id !== excludeDeviceId &&
           (device.controllerId ?? device.nodeCode) === controllerId,
       )
-      .map((device) => device.relayChannel ?? device.channel ?? 1),
+      .map((device) => device.relayChannel ?? device.channel),
   );
   return Array.from({ length: portCount }, (_, index) => index + 1).filter(
     (channel) => !usedChannels.has(channel),
@@ -43,7 +42,7 @@ function getAvailableChannels(
 function getNextAvailableChannel(
   controllerId: string,
   devices: BuildingDevice[],
-  totalPorts = 4,
+  totalPorts: number,
   excludeDeviceId?: string,
 ): number {
   return getAvailableChannels(
@@ -87,7 +86,7 @@ function AddDeviceForm({
         totalPorts: node.totalPorts,
       }))
     : process.env.NEXT_PUBLIC_USE_MOCK !== "false"
-      ? TECHNICIAN_MODULES.map((module) => ({ ...module, totalPorts: 4 }))
+      ? TECHNICIAN_MODULES.map((module) => ({ ...module, totalPorts: controllerPortCount() }))
       : [];
   const canEditWiring = !device || process.env.NEXT_PUBLIC_USE_MOCK !== "false";
   const locale = useUiStore((state) => state.locale);
@@ -125,7 +124,7 @@ function AddDeviceForm({
       getNextAvailableChannel(
         initialControllerId,
         devices,
-        initialModule?.totalPorts ?? 4,
+        controllerPortCount(initialModule?.totalPorts),
         device?.id,
       ),
   );
@@ -138,14 +137,11 @@ function AddDeviceForm({
   const selectedModule = installedModules.find(
     (module) => module.id === controllerId,
   );
-  const selectedTotalPorts = selectedModule?.totalPorts ?? 4;
-  const selectedPortCount = Number.isFinite(selectedTotalPorts)
-    ? Math.max(0, Math.floor(selectedTotalPorts))
-    : 4;
+  const selectedPortCount = controllerPortCount(selectedModule?.totalPorts);
   const availableChannels = getAvailableChannels(
     controllerId,
     devices,
-    selectedTotalPorts,
+    selectedPortCount,
     device?.id,
   );
   const portOptions = Array.from(
@@ -170,12 +166,12 @@ function AddDeviceForm({
         getNextAvailableChannel(
           installedModule.id,
           devices,
-          installedModule.totalPorts ?? 4,
+          controllerPortCount(installedModule.totalPorts),
           device?.id,
         ),
       );
     } else {
-      setSelectedChannel(1);
+      setSelectedChannel(0);
     }
     setError("");
   };
@@ -381,7 +377,7 @@ function AddDeviceForm({
                       getNextAvailableChannel(
                         moduleCode,
                         devices,
-                        4,
+                        controllerPortCount(installedModules.find((m) => m.id === moduleCode)?.totalPorts),
                         device?.id,
                       ),
                     );
@@ -419,6 +415,9 @@ function AddDeviceForm({
                 className="h-10 w-full bg-bg-primary px-3 text-sm"
               />
             </label>
+            {controllerId && !selectedPortCount && (
+              <p role="status" className="overview-warning text-xs">{t.addDevice.portsUnknown}</p>
+            )}
             {controllerId && channel > 0 && (
               <p className="font-mono text-[10px] tabular-nums text-text-muted">
                 {interpolate(t.addDevice.autoConfigured, {
