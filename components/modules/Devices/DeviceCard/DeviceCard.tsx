@@ -87,7 +87,7 @@ export function DeviceCard({ device, compact }: DeviceCardProps) {
   const isOnline = status !== "offline";
   const isActiveCircuit = isLighting && isOnline && device.actualState;
   const isSyncing = isLighting && status === "syncing";
-  const power = compact && isLighting ? summarizeLights([device]) : null;
+  const power = isLighting ? summarizeLights([device]) : null;
   const connectionLabel = isOnline ? t.devices.online : t.devices.offline;
   const categoryLabel = t.categories[device.category];
   const activeSchedule = useBuildingStore((state) => {
@@ -222,13 +222,9 @@ export function DeviceCard({ device, compact }: DeviceCardProps) {
                   isActiveCircuit ? "text-text-primary" : "text-text-muted",
                 )}
               >
-                {compact && power
-                  ? !isOnline
-                    ? "– W"
-                    : `${power.estimated ? "≈ " : ""}${formatReading(power.watts, locale)} W`
-                  : device.wattage === 0
-                    ? t.devices.powerNotConfigured
-                    : `${isActiveCircuit ? device.wattage : 0} W`}
+                {power && isOnline
+                  ? `${power.estimated ? "≈ " : ""}${formatReading(power.watts, locale)} W`
+                  : "— W"}
               </p>
               <span aria-hidden="true" className="font-mono text-[11px] text-border-active">
                 |

@@ -124,7 +124,7 @@ export function DeviceDirectory() {
 												{device.category === "lighting" && (
 													<p>
 														{labels.reading} ·{" "}
-														{device.currentWatt != null && Number.isFinite(device.currentWatt)
+														{device.wattAvailable && device.currentWatt != null && Number.isFinite(device.currentWatt)
 															? formatReading(device.currentWatt, locale) + " W"
 															: labels.waiting}
 													</p>

@@ -11,6 +11,10 @@ export function OverviewMetrics({ locale, metrics }: OverviewMetricsProps) {
 	const { building, total, floors, updatedAt, measured, energy } = metrics;
 	const connected = useBuildingStore((state) => state.connectionStatus === "connected");
 	const { overview, ringkasan: t, topbar } = TRANSLATIONS[locale];
+	const { powerAvailable, partial, stale, voltage, current, frequency, powerFactor } = metrics;
+	const quality = [partial && t.partial, stale && t.stale].filter(Boolean).join(" · ");
+	const energyQuality = [metrics.energyPartial && t.partial, metrics.energyStale && t.stale]
+		.filter(Boolean).join(" · ");
 	const name = building?.code || building?.name || topbar.allBuildings;
 	return (
 		<>
@@ -39,7 +43,7 @@ export function OverviewMetrics({ locale, metrics }: OverviewMetricsProps) {
 							className="overview-connection"
 							label={connected ? topbar.brokerCompactOnline : topbar.brokerCompactOffline}
 						/>
-						{updatedAt && (
+						{updatedAt !== null && (
 							<span>
 								{t.updated}{" "}
 								<time className="font-telemetry">
@@ -57,19 +61,19 @@ export function OverviewMetrics({ locale, metrics }: OverviewMetricsProps) {
 			<OverviewSection locale={locale} label="condition" title={t.now}>
 				<div
 					className="flex gap-2 font-telemetry text-xs text-text-secondary"
-					title={t.missing}
+					title={quality || (frequency === null && powerFactor === null ? t.missing : t.meter)}
 				>
-					<span className="rounded bg-bg-elevated px-2 py-1">– Hz</span>
-					<span className="rounded bg-bg-elevated px-2 py-1">PF –</span>
+					<span className="rounded bg-bg-elevated px-2 py-1">{formatReading(frequency, locale, 2)} Hz</span>
+					<span className="rounded bg-bg-elevated px-2 py-1">PF {formatReading(powerFactor, locale, 2)}</span>
 				</div>
 				<div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
 					<MetricCounter
 						label={overview.totalPower}
 						icon={Zap}
 						tone="positive"
-						value={formatReading(measured ?? total.watts, locale)}
+						value={powerAvailable ? formatReading(measured, locale) : "—"}
 						suffix="W"
-						detail={measured == null && total.estimated ? t.estimate : t.power}
+						detail={powerAvailable ? quality || t.power : t.missing}
 					/>
 					<MetricCounter
 						label={overview.activeDevices}
@@ -82,16 +86,16 @@ export function OverviewMetrics({ locale, metrics }: OverviewMetricsProps) {
 					<MetricCounter
 						label={t.voltage}
 						icon={Activity}
-						value="– V / – A"
-						detail={t.missing}
+						value={`${formatReading(voltage, locale)} V / ${formatReading(current, locale, 3)} A`}
+						detail={voltage === null && current === null ? t.missing : quality || t.meter}
 					/>
 					<MetricCounter
 						label={t.energy}
 						icon={Wallet}
 						tone="energy"
-						value={energy === null ? "–" : formatReading(energy, locale, 3)}
+						value={formatReading(energy, locale, 3)}
 						suffix="kWh"
-						detail={energy === null ? t.missing : t.period}
+						detail={energy === null ? t.missing : [t.period, energyQuality].filter(Boolean).join(" · ")}
 					/>
 				</div>
 			</OverviewSection>

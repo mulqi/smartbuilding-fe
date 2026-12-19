@@ -6,7 +6,7 @@ import { formatReading, TRANSLATIONS } from "@/lib";
 
 export function FloorPowerChart({ locale, floors, total }: FloorPowerChartProps) {
 	const t = TRANSLATIONS[locale].ringkasan;
-	const maximum = Math.max(0, ...floors.map((floor) => floor.watts)) || 1;
+	const maximum = Math.max(0, ...floors.map((floor) => floor.watts).filter((watts) => watts !== null)) || 1;
 	return (
 		<PanelCard className="col-span-12 flex min-w-0 flex-col rounded-xl xl:col-span-5">
 			<h3 className="text-base font-bold">{t.floorPower}</h3>
@@ -14,19 +14,19 @@ export function FloorPowerChart({ locale, floors, total }: FloorPowerChartProps)
 				{total.estimated ? t.estimate : t.floorReadings} (W)
 			</p>
 			{!floors.length && <p className="power-empty">{t.noFloors}</p>}
-			{floors.map(({ name, watts, estimated, zones }) => (
+			{floors.map(({ name, watts, estimated, partial, zones }) => (
 				<div key={name} className="power-floor mt-4 text-xs">
 					<div className="flex justify-between gap-2 font-semibold">
 						{name}
 						<span className="shrink-0 font-telemetry">
 							{estimated && "≈ "}
-							{formatReading(watts, locale)} W
+							{formatReading(watts, locale)} W{partial && watts !== null && ` · ${t.partial}`}
 						</span>
 					</div>
 					<div className="power-track my-1.5 rounded-full" aria-hidden="true">
 						<div
 							className="h-full rounded-full"
-							style={{ width: (watts / maximum) * 100 + "%" }}
+							style={{ width: watts === null ? "0%" : (watts / maximum) * 100 + "%" }}
 						/>
 					</div>
 					{zones.length > 0 && (
@@ -38,7 +38,7 @@ export function FloorPowerChart({ locale, floors, total }: FloorPowerChartProps)
 				{t.total}
 				<span className="font-telemetry text-overview-accent">
 					{total.estimated && "≈ "}
-					{floors.length ? formatReading(total.watts, locale) : "–"} W
+					{formatReading(total.watts, locale)} W{total.partial && total.watts !== null && ` · ${t.partial}`}
 				</span>
 			</div>
 		</PanelCard>

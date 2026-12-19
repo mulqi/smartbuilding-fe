@@ -1094,6 +1094,9 @@ export const useBuildingStore = create<BuildingState>((set, get) => ({
         return;
       }
       case "telemetry:updated": {
+        const { powerAvailable, partial, stale, totalBuildingWatt } = event.payload;
+        const available = powerAvailable ?? get().overviewSummary?.powerAvailable;
+        const powerW = available === false ? null : totalBuildingWatt;
         const sampled = event.payload.sampledAt ? Date.parse(event.payload.sampledAt) : now;
         if (!Number.isFinite(sampled) || sampled < (get().liveTrend.at(-1)?.timestamp ?? 0)) return;
         set((state) => ({
@@ -1105,7 +1108,9 @@ export const useBuildingStore = create<BuildingState>((set, get) => ({
             ),
             {
               timestamp: sampled,
-              powerW: event.payload.totalBuildingWatt,
+              powerW,
+              partial,
+              stale,
               currentA: event.payload.totalBuildingCurrentA ?? null,
             },
           ],
@@ -1117,7 +1122,10 @@ export const useBuildingStore = create<BuildingState>((set, get) => ({
           overviewSummary: state.overviewSummary
             ? {
                 ...state.overviewSummary,
-                totalCurrentWatts: event.payload.totalBuildingWatt,
+                totalCurrentWatts: powerW,
+                powerAvailable: available,
+                partial: partial ?? state.overviewSummary.partial,
+                stale: stale ?? state.overviewSummary.stale,
               }
             : null,
           telemetryUpdatedAt: sampled,

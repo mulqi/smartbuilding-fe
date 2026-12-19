@@ -168,7 +168,10 @@ export interface BuildingOverview extends BackendBuilding {
     totalDevices: number;
     activeDevices: number;
     onlineNodes: number;
-    totalCurrentWatts: number;
+    totalCurrentWatts: number | null;
+    powerAvailable?: boolean;
+    partial?: boolean;
+    stale?: boolean;
   };
 }
 
@@ -187,7 +190,8 @@ export interface BackendSchedule {
 }
 
 export interface PowerReading {
-  watts: number;
+  watts: number | null;
+  partial: boolean;
   estimated: boolean;
 }
 
@@ -231,14 +235,18 @@ export interface PowerTrendPoint {
   timestamp: number;
   powerW: number | null;
   currentA: number | null;
+  partial?: boolean;
+  stale?: boolean;
 }
 
 export interface TelemetrySummaryEntry {
   avgCurrentA?: number | null;
   recordedHour: string;
-  energyWh: number;
-  kWh: number;
-  avgWatt: number;
+  energyWh: number | null;
+  kWh: number | null;
+  avgWatt: number | null;
+  partial?: boolean;
+  stale?: boolean;
 }
 
 export interface TelemetryLog {

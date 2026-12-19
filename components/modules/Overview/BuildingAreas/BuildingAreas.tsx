@@ -32,7 +32,7 @@ export function BuildingAreas({ locale, metrics }: BuildingAreasProps) {
 	return (
 		<OverviewSection locale={locale} label="location" title={t.areas}>
 			<div className="grid auto-rows-fr grid-cols-[repeat(auto-fill,minmax(min(100%,14rem),1fr))] items-stretch gap-4">
-				{areas.map(({ name, title, detail, image, watts, estimated, on, count }) => (
+				{areas.map(({ name, title, detail, image, watts, estimated, partial, on, count }) => (
 					<button
 						key={name}
 						type="button"
@@ -53,7 +53,7 @@ export function BuildingAreas({ locale, metrics }: BuildingAreasProps) {
 							</span>
 							<span className="whitespace-nowrap" title={estimated ? t.estimate : undefined}>
 								{estimated && "≈ "}
-								{formatReading(watts, locale)} W
+								{formatReading(watts, locale)} W{partial && watts !== null && ` · ${t.partial}`}
 							</span>
 						</span>
 					</button>

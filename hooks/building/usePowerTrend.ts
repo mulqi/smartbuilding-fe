@@ -1,11 +1,11 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { hourlyPoints } from "@/lib";
+import { hourlyPoints, historyPoints, shortTrendPoints } from "@/lib";
 import { useBuildingStore } from "@/store";
-import { getTelemetrySummary } from "@/services/api/telemetry";
+import { getTelemetryHistory, getTelemetrySummary } from "@/services/api/telemetry";
 import { USE_MOCK } from "@/services/http";
-import type { TelemetrySummaryEntry, TrendRange } from "@/types";
+import type { PowerTrendPoint, TrendRange } from "@/types";
 
 export function usePowerTrend() {
 	const [range, setRange] = useState<TrendRange>("24h");
@@ -15,39 +15,44 @@ export function usePowerTrend() {
 	const entries = useBuildingStore((s) => s.telemetrySummary);
 	const failed = useBuildingStore((s) => s.telemetrySummaryFailed);
 	const live = useBuildingStore((s) => s.liveTrend);
-	const [week, setWeek] = useState<{
+	const [history, setHistory] = useState<{
 		id: string;
-		entries: TelemetrySummaryEntry[];
+		range: TrendRange;
+		points: PowerTrendPoint[];
 		failed: boolean;
 	}>();
-	const weekly = range === "7h" && !USE_MOCK;
+	const short = range === "15m" || range === "1h";
+	const fetchHistory = range !== "24h" && !USE_MOCK;
 	useEffect(() => {
 		if (!buildingId) return;
 		let active = true;
 		let pending = false;
-		async function loadWeek(id: string) {
-			if (pending) return;
+		async function loadHistory(id: string) {
+			if (!fetchHistory || pending) return;
 			pending = true;
 			try {
-				const data = await getTelemetrySummary(id, 168);
-				if (active) setWeek({ id, entries: data, failed: false });
+				const points = short
+					? historyPoints(await getTelemetryHistory(id, range))
+					: hourlyPoints(await getTelemetrySummary(id, 168));
+				if (active) {
+					setHistory({ id, range, points, failed: false });
+					setNow(Date.now());
+				}
 			} catch {
-				if (active)
-					setWeek((previous) => ({
-						id,
-						entries: previous?.id === id ? previous.entries : [],
-						failed: true,
-					}));
+				if (active) setHistory((previous) => ({
+					id, range, failed: true,
+					points: previous?.id === id && previous.range === range ? previous.points : [],
+				}));
 			} finally {
 				pending = false;
 			}
 		}
-		if (weekly) void loadWeek(buildingId);
+		void loadHistory(buildingId);
 		const update = () => {
 			if (document.visibilityState !== "visible") return;
 			setNow(Date.now());
 			void refresh();
-			if (weekly) void loadWeek(buildingId);
+			void loadHistory(buildingId);
 		};
 		const timer = window.setInterval(update, 30000);
 		document.addEventListener("visibilitychange", update);
@@ -56,16 +61,18 @@ export function usePowerTrend() {
 			window.clearInterval(timer);
 			document.removeEventListener("visibilitychange", update);
 		};
-	}, [buildingId, refresh, weekly]);
-	const history = weekly ? (week?.id === buildingId ? week?.entries : undefined) : entries;
-	const hourly = useMemo(() => hourlyPoints(history ?? []), [history]);
-	const short = range === "15m" || range === "1h";
+	}, [buildingId, refresh, range, short, fetchHistory]);
+	const current = history?.id === buildingId && history.range === range ? history : undefined;
+	const samples = useMemo(() => {
+		if (short) return shortTrendPoints(current?.points ?? [], live);
+		return fetchHistory ? current?.points ?? [] : hourlyPoints(entries);
+	}, [short, current, live, fetchHistory, entries]);
 	return {
 		range,
 		setRange,
-		samples: short ? live : hourly,
+		samples,
 		end: Math.max(now, live.at(-1)?.timestamp ?? 0),
-		failed: !short && (weekly ? week?.id === buildingId && !!week?.failed : failed),
-		loading: weekly && !history,
+		failed: fetchHistory ? !!current?.failed : !short && failed,
+		loading: fetchHistory && !current,
 	};
 }

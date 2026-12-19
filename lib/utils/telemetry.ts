@@ -1,4 +1,7 @@
 import type {
+	BuildingOverview,
+	MeterUpdatedEvent,
+	TelemetryPoint,
 	SwitchableDevice,
 	PowerTrendPoint,
 	TelemetrySummaryEntry,
@@ -6,7 +9,8 @@ import type {
 } from "@/types";
 import type { Locale } from "../i18n";
 
-export function formatReading(value: number, locale: Locale, digits = 1) {
+export function formatReading(value: number | null, locale: Locale, digits = 1) {
+	if (value === null || !Number.isFinite(value)) return "—";
 	return value.toLocaleString(locale, { maximumFractionDigits: digits });
 }
 
@@ -19,25 +23,68 @@ export function formatClock(time: number, locale: Locale, timeZone?: string) {
 	}
 }
 
+function sumAvailable(values: (number | null)[]) {
+	const available = values.filter((value) => value !== null);
+	return {
+		value: available.length ? available.reduce((sum, value) => sum + value, 0) : null,
+		partial: available.length < values.length,
+	};
+}
+
 export function summarizeLights(lights: SwitchableDevice[]) {
-	const active = lights.filter((light) => light.actualState);
-	let watts = 0;
-	let estimated = false;
-	for (const light of active) {
-		const reading = light.currentWatt;
-		if (reading != null && Number.isFinite(reading) && reading >= 0) {
-			watts += reading;
-		} else {
-			watts += light.ratedWattage ?? light.wattage;
-			estimated = true;
-		}
-	}
-	return { on: active.length, count: lights.length, watts, estimated };
+	const readings = lights.map((light) =>
+		light.wattAvailable ? reading(light.currentWatt ?? null) : null,
+	);
+	const { value, partial } = sumAvailable(readings);
+	return {
+		on: lights.filter((light) => light.actualState).length,
+		count: lights.length,
+		watts: value,
+		partial,
+		estimated: lights.some((light, i) => readings[i] !== null &&
+			(light.wattSource === "learned" || light.wattSource === "rated")),
+	};
+}
+
+export function summarizeEnergy(entries: TelemetrySummaryEntry[]) {
+	const { value, partial } = sumAvailable(entries.map((entry) => reading(entry.kWh)));
+	return {
+		energy: value,
+		energyPartial: partial || entries.some((entry) => entry.partial),
+		energyStale: entries.some((entry) => entry.stale),
+	};
+}
+
+export function meterMetrics(
+	meters: MeterUpdatedEvent[],
+	summary: BuildingOverview["summary"] | null,
+	nodeCount: number,
+) {
+	const { value, partial } = sumAvailable(meters.map((m) =>
+		m.powerAvailable ? reading(m.watts) : null,
+	));
+	const measured = summary?.powerAvailable === false ? null :
+		meters.length ? value : reading(summary?.totalCurrentWatts ?? null);
+	// Voltage, frequency, PF and current have no defined multi-meter aggregate.
+	const single = meters.length === 1 && nodeCount <= 1 ? meters[0] : null;
+	return {
+		measured,
+		powerAvailable: measured !== null,
+		partial: !!summary?.partial || partial || meters.some((m) => m.partial) ||
+			(meters.length > 0 && meters.length < nodeCount),
+		stale: !!summary?.stale || meters.some((m) => m.stale),
+		sampledAt: meters.length ? Math.max(...meters.map((m) => Date.parse(m.sampledAt))) : null,
+		voltage: reading(single?.voltage ?? null),
+		current: reading(single?.current ?? null),
+		frequency: reading(single?.frequency ?? null),
+		powerFactor: reading(single?.powerFactor ?? null),
+	};
 }
 
 export const scaleTicks = [0, 25, 50, 75, 100] as const;
 
 const hour = 3_600_000;
+const shortInterval = 10_000;
 export const trendWindows: Record<TrendRange, number> = {
 	"15m": hour / 4,
 	"1h": hour,
@@ -50,7 +97,27 @@ export function hourlyPoints(entries: TelemetrySummaryEntry[]): PowerTrendPoint[
 		timestamp: Date.parse(entry.recordedHour),
 		powerW: entry.avgWatt,
 		currentA: entry.avgCurrentA ?? null,
+		partial: entry.partial,
+		stale: entry.stale,
 	}));
+}
+
+export function historyPoints(history: TelemetryPoint[]): PowerTrendPoint[] {
+	const points: PowerTrendPoint[] = [];
+	for (const sample of history) {
+		if (sample.timestamp === null || !Number.isFinite(sample.timestamp)) continue;
+		const { timestamp, watts, current, partial, stale } = sample;
+		points.push({ timestamp, powerW: watts, currentA: current, partial, stale });
+	}
+	return points;
+}
+
+export function shortTrendPoints(history: PowerTrendPoint[], live: PowerTrendPoint[]) {
+	// Keep explicit server gaps and quality flags when receipt times drift within a slot.
+	const slots = new Map<number, PowerTrendPoint>();
+	for (const point of live) slots.set(Math.floor(point.timestamp / shortInterval), point);
+	for (const point of history) slots.set(Math.floor(point.timestamp / shortInterval), point);
+	return [...slots.values()].sort((a, b) => a.timestamp - b.timestamp);
 }
 
 function reading(value: number | null) {
@@ -65,14 +132,22 @@ export function powerSeries(
 	const duration = trendWindows[range];
 	const start = end - duration;
 	const unique = new Map<number, PowerTrendPoint>();
-	for (const { timestamp, powerW, currentA } of samples) {
+	for (const sample of samples) {
+		const { timestamp, powerW, currentA } = sample;
 		if (!Number.isFinite(timestamp) || timestamp < start || timestamp > end) continue;
-		const point = { timestamp, powerW: reading(powerW), currentA: reading(currentA) };
-		if (point.powerW !== null || point.currentA !== null) unique.set(timestamp, point);
+		unique.set(timestamp, { ...sample, powerW: reading(powerW), currentA: reading(currentA) });
 	}
-	const points = [...unique.values()]
-		.sort((a, b) => a.timestamp - b.timestamp)
-		.map((point) => ({ ...point, x: (100 * (point.timestamp - start)) / duration }));
+	const interval = range === "15m" || range === "1h" ? shortInterval : hour;
+	const ordered = [...unique.values()].sort((a, b) => a.timestamp - b.timestamp);
+	// A missing bucket must break both the SVG stroke and its fill, even when omitted by the API.
+	const points = ordered.flatMap((point, i): PowerTrendPoint[] => {
+		const previous = ordered[i - 1];
+		if (!previous) return [point];
+		const nextSlot = Math.floor(previous.timestamp / interval) + 1;
+		return Math.floor(point.timestamp / interval) > nextSlot
+			? [{ timestamp: nextSlot * interval, powerW: null, currentA: null }, point]
+			: [point];
+	}).map((point) => ({ ...point, x: (100 * (point.timestamp - start)) / duration }));
 	function metric(key: "powerW" | "currentA") {
 		const values = points.map((p) => p[key]).filter((v) => v !== null);
 		const maximum = Math.max(0, ...values);

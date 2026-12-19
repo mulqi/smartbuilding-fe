@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo } from "react";
-import { getZoneName, groupDevicesByFloor, summarizeLights, TRANSLATIONS } from "@/lib";
+import { getZoneName, groupDevicesByFloor, summarizeLights, meterMetrics, summarizeEnergy, TRANSLATIONS } from "@/lib";
 import { useBuildingStore, useUiStore } from "@/store";
 import type { SwitchableDevice } from "@/types";
 
@@ -10,7 +10,10 @@ export function useBuildingMetrics() {
 	const devices = useBuildingStore((state) => state.devices);
 	const building = useBuildingStore((state) => state.building);
 	const entries = useBuildingStore((state) => state.telemetrySummary);
-	const measured = useBuildingStore((state) => state.overviewSummary?.totalCurrentWatts);
+	const summary = useBuildingStore((state) => state.overviewSummary);
+	const meters = useBuildingStore((state) => state.metersByNode);
+	const nodeCount = useBuildingStore((state) => state.controllerNodes.length);
+	const failed = useBuildingStore((state) => state.telemetrySummaryFailed);
 	const updatedAt = useBuildingStore((state) => state.telemetryUpdatedAt);
 
 	return useMemo(() => {
@@ -29,16 +32,16 @@ export function useBuildingMetrics() {
 			return { name, devices, zones, ...summarizeLights(devices) };
 		});
 		const total = summarizeLights(lights);
-		const energy = entries.filter(({ kWh }) => Number.isFinite(kWh) && kWh >= 0);
+		const meter = meterMetrics(Object.values(meters), summary, nodeCount);
+		const energy = summarizeEnergy(entries);
 		return {
-			building,
-			total,
-			floors,
-			updatedAt,
-			measured: updatedAt !== null ? measured : undefined,
-			energy: energy.length ? energy.reduce((sum, item) => sum + item.kWh, 0) : null,
+			building, total, floors,
+			...meter,
+			updatedAt: meter.sampledAt ?? updatedAt,
+			...energy,
+			energyStale: energy.energyStale || failed,
 		};
-	}, [building, devices, entries, measured, updatedAt, locale]);
+	}, [building, devices, entries, summary, meters, nodeCount, failed, updatedAt, locale]);
 }
 
 export type BuildingMetrics = ReturnType<typeof useBuildingMetrics>;

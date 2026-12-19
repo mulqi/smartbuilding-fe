@@ -49,9 +49,12 @@ export type RealtimeEvent =
         buildingId: string;
         floor: string;
         deviceId: string;
-        totalBuildingWatt: number;
+        totalBuildingWatt: number | null;
+        powerAvailable?: boolean;
+        partial?: boolean;
+        stale?: boolean;
         sampledAt?: string;
-        totalBuildingCurrentA?: number;
+        totalBuildingCurrentA?: number | null;
       };
     }
   | {

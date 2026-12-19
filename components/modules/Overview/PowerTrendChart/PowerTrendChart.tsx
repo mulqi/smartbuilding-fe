@@ -29,6 +29,7 @@ export function PowerTrendChart({
 		() => powerSeries(samples, range, end),
 		[samples, range, end],
 	);
+	const hasReadings = series.some((metric) => metric.available);
 	const [hover, setHover] = useState<number | null>(null);
 	const index = points.findIndex((p) => p.timestamp === hover);
 	const selected = points[index];
@@ -54,7 +55,7 @@ export function PowerTrendChart({
 		[locale],
 	);
 	const reading = (value: number | null, digits: number) => {
-		if (value === null) return "–";
+		if (value === null) return "—";
 		return value < 10 ** -digits ? scaleFormat.format(value) : formatReading(value, locale, digits);
 	};
 	const describe = (point: (typeof points)[number]) =>
@@ -63,6 +64,8 @@ export function PowerTrendChart({
 			clock(point.timestamp),
 			reading(point.powerW, 1) + " W",
 			reading(point.currentA, 3) + " A",
+			point.partial && t.partial,
+			point.stale && t.stale,
 		]
 			.filter(Boolean)
 			.join(" · ");
@@ -121,7 +124,9 @@ export function PowerTrendChart({
 							{key === "powerW" ? t.activePower : t.currentLabel}
 						</span>
 					))}
-					{points.length > 0 && !series[1].available && <span>{t.missingCurrent}</span>}
+					{points.some((p) => p.partial) && <span>{t.partial}</span>}
+					{points.some((p) => p.stale) && <span>{t.stale}</span>}
+					{hasReadings && !series[1].available && <span>{t.missingCurrent}</span>}
 				</figcaption>
 				<div className="power-grid mt-2 font-telemetry text-[11px] text-text-secondary">
 					<span className="text-right">W</span>
@@ -158,7 +163,7 @@ export function PowerTrendChart({
 									),
 							)}
 						</svg>
-						{!points.length ? (
+						{!hasReadings ? (
 							<p role="status" className="power-message">
 								{loading ? t.loadingTrend : failed ? t.historyFailed : t.noReadings}
 							</p>
@@ -253,9 +258,9 @@ export function PowerTrendChart({
 				</div>
 				<p className="mt-2 text-center text-xs text-text-secondary">
 					{t.hour} ({zone}) · {t.ranges[range]}
-					{points.length === 1 && " · " + t.firstSample}
+					{hasReadings && points.length === 1 && " · " + t.firstSample}
 				</p>
-				{failed && points.length > 0 && (
+				{failed && hasReadings && (
 					<p role="status" className="overview-warning text-xs">
 						{t.historyFailed}
 					</p>
